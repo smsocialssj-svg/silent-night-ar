@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>할로윈 캔들 18개 패턴 받침판 &amp; 고딕 규칙판 (A4 인쇄용) — 사일런트 나이트</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./game-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --poster-font: 'MaruBuri', '마루 부리', 'Gowun Batang', 'Noto Serif KR', serif;
+      --poster-title-font: 'Cafe24Oneprettynight', '카페24 고운밤', 'MaruBuri', '마루 부리', 'Noto Serif KR', serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0d0a12;
+      color: #f8fafc;
+      font-family: 'Noto Serif KR', 'Malgun Gothic', sans-serif;
+    }
+    .pages-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 18px 12px 40px;
+    }
+    .poster-sheet {
+      width: 190mm;
+      height: 277mm;
+      padding: 9mm 10mm;
+      border-radius: 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: var(--poster-font);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .poster-sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .poster-sheet.theme-dark {
+      background: radial-gradient(circle at 50% 20%, #24131c 0%, #110b14 60%, #09060c 100%);
+      color: #fef3c7;
+      border: 3px double #d97706;
+    }
+    .poster-sheet.theme-light {
+      background: radial-gradient(circle at 50% 20%, #fffdf7 0%, #f5eedc 75%, #ebe1c8 100%);
+      color: #1c1917;
+      border: 3px double #7f1d1d;
+    }
+    .poster-inner-frame {
+      position: absolute;
+      inset: 4.5mm;
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      pointer-events: none;
+    }
+    .poster-sheet.theme-light .poster-inner-frame {
+      border-color: rgba(127, 29, 29, 0.35);
+    }
+    .poster-title {
+      font-family: var(--poster-title-font);
+      letter-spacing: 0.05em;
+    }
+    .grid-wrap {
+      position: relative;
+      width: 168mm;
+      height: 168mm;
+      margin: 0 auto;
+    }
+    .candle-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4.5mm;
+      width: 100%;
+      height: 100%;
+    }
+    .cell-card {
+      border-radius: 3.5mm;
+      padding: 2mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .theme-dark .cell-card {
+      background: linear-gradient(180deg, rgba(30, 20, 36, 0.96), rgba(14, 9, 18, 0.98));
+      border: 2px solid rgba(245, 158, 11, 0.58);
+      box-shadow: inset 0 0 16px rgba(245, 158, 11, 0.12);
+    }
+    .theme-light .cell-card {
+      background: linear-gradient(180deg, #ffffff, #faf4e6);
+      border: 2px solid #7f1d1d;
+      box-shadow: inset 0 0 12px rgba(127, 29, 29, 0.07);
+    }
+
+    /* 실물 다이소 캔들(지름 40mm) 2개가 한 칸(53x53mm)에 대각선/나란히 들어가는 자리 표시 */
+    .candle-pair {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5mm;
+      width: 100%;
+      height: 100%;
+    }
+    .candle-spot {
+      width: 22mm;
+      height: 22mm;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 7.5pt;
+      font-weight: 800;
+      position: relative;
+    }
+    .theme-dark .candle-spot {
+      border: 1.8px dashed rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.07);
+      color: rgba(254, 243, 199, 0.72);
+    }
+    .theme-light .candle-spot {
+      border: 1.8px dashed rgba(127, 29, 29, 0.55);
+      background: rgba(127, 29, 29, 0.04);
+      color: rgba(127, 29, 29, 0.75);
+    }
+    .spot-on-preview {
+      border-style: solid !important;
+      border-color: #f59e0b !important;
+      background: rgba(245, 158, 11, 0.28) !important;
+      color: #fef08a !important;
+    }
+    .theme-light .spot-on-preview {
+      background: rgba(245, 158, 11, 0.25) !important;
+      color: #9a3412 !important;
+    }
+
+    .cell-corner {
+      position: absolute;
+      width: 3mm;
+      height: 3mm;
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+    .theme-light .cell-corner { border-color: rgba(127, 29, 29, 0.45); }
+    .c-tl { top: 1.6mm; left: 1.6mm; border-top: 1.5px solid; border-left: 1.5px solid; }
+    .c-tr { top: 1.6mm; right: 1.6mm; border-top: 1.5px solid; border-right: 1.5px solid; }
+    .c-bl { bottom: 1.6mm; left: 1.6mm; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+    .c-br { bottom: 1.6mm; right: 1.6mm; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+    .answer-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .staff-badge {
+      position: absolute;
+      top: 1.4mm;
+      right: 1.6mm;
+      font-size: 7.8pt;
+      font-weight: 900;
+      padding: 0.4mm 1.8mm;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      font-family: monospace;
+      z-index: 10;
+    }
+    .poem-box {
+      border-radius: 4.5mm;
+      padding: 12mm 10mm;
+      text-align: center;
+      position: relative;
+    }
+    .theme-dark .poem-box {
+      background: linear-gradient(180deg, rgba(36, 17, 28, 0.92), rgba(14, 8, 18, 0.96));
+      border: 2px solid rgba(245, 158, 11, 0.65);
+      box-shadow: inset 0 0 28px rgba(245, 158, 11, 0.14);
+    }
+    .theme-light .poem-box {
+      background: linear-gradient(180deg, #ffffff, #faf2df);
+      border: 2px solid #7f1d1d;
+      box-shadow: inset 0 0 20px rgba(127, 29, 29, 0.08);
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    @media print {
+      body { background: #fff !important; }
+      .no-print, .answer-overlay, .staff-badge { display: none !important; }
+      .pages-container { padding: 0 !important; gap: 0 !important; }
+      .poster-sheet {
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 190mm !important;
+        height: 277mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 상단 스태프 인쇄 컨트롤 바 (인쇄 시 자동 숨김) -->
+  <div class="no-print sticky top-0 z-50 bg-slate-950/95 backdrop-blur border-b border-amber-500/40 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2">
+        <a href="./device-hub.html" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300">🏠 허브</a>
+        <div>
+          <div class="text-sm font-black text-amber-300">🕯️ 할로윈 캔들 18개 패턴 받침판 &amp; 고딕 규칙 안내판 (A4 2장)</div>
+          <div class="text-[11px] text-slate-400">1장: 현장 게시용 고딕 규칙판 · 2장: 캔들 18개 양면테이프 고정용 3×3 받침판 (리셋 0초!)</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <select id="sel-theme" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-amber-500/50 text-amber-200 font-bold">
+          <option value="dark" selected>🌙 고딕 다크 석판 (분위기 최강)</option>
+          <option value="light">📜 밝은 양피지 (어두운 홀 시인성·잉크 절약)</option>
+        </select>
+
+        <select id="sel-font" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sky-200 font-bold">
+          <option value="'MaruBuri','마루 부리','Gowun Batang',serif" selected>글꼴: 마루 부리</option>
+          <option value="'Cafe24Oneprettynight','카페24 고운밤','Gowun Batang',serif">글꼴: 카페24 고운밤</option>
+          <option value="'NanumBrush','나눔손글씨 붓','Gowun Batang',serif">글꼴: 나눔손글씨 붓</option>
+          <option value="'NanumPen','나눔손글씨 철필','Gowun Batang',serif">글꼴: 나눔손글씨 철필</option>
+          <option value="'Cafe24Dangdanghae','카페24 당당해','Noto Serif KR',serif">글꼴: 카페24 당당해</option>
+          <option value="'SeoulHangang','서울한강체','Noto Serif KR',serif">글꼴: 서울한강체</option>
+          <option value="'KoPubBatang','KoPub바탕','Noto Serif KR',serif">글꼴: KoPub바탕</option>
+        </select>
+
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-red-950/70 border border-red-500/50 text-red-200 font-bold cursor-pointer">
+          <input id="chk-staff" type="checkbox" checked class="accent-red-500" />
+          <span>스태프 캔들 ON/OFF 세팅 가이드 보기 (인쇄 시 자동 숨김)</span>
+        </label>
+
+        <button id="btn-print" type="button" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black shadow">
+          🖨️ PDF 저장 / 인쇄
+        </button>
+      </div>
+    </div>
+    <div class="max-w-5xl mx-auto mt-2 text-[11px] text-slate-300 flex flex-wrap gap-x-4 gap-y-1">
+      <span>📌 <strong>정답 패턴 (6칸 · 양방향):</strong> <strong class="font-mono text-amber-300">7 → 4 → 5 → 2 → 3 → 6</strong> (역: 6 → 3 → 2 → 5 → 4 → 7)</span>
+      <span>🕯️ <strong>점등 수:</strong> 총 18개 배치 (<strong>10개 ON</strong> · 8개 OFF) · 양면테이프는 <strong>바닥 테두리</strong>에만 붙여 스위치 보호!</span>
+    </div>
+  </div>
+
+  <!-- 출력 페이지 컨테이너 -->
+  <div id="pages-container" class="pages-container"></div>
+
+  <script>
+    (() => {
+      // 캔들 18개 배치 설정 (각 칸 2개 배치 · 1=누워 가기(━) / 2=서서 가기(┃) / 0=어둠)
+      // 패턴: 7 → 4 → 5 → 2 → 3 → 6 (양방향 허용)
+      const CANDLE_MAP = {
+        1: { on: 0, label: '꺼짐 (빈칸)' },
+        2: { on: 1, label: '1개 ON (누워 ━)' },
+        3: { on: 2, label: '2개 ON (서서 ┃)' },
+        4: { on: 1, label: '1개 ON (누워 ━)' },
+        5: { on: 2, label: '2개 ON (서서 ┃)' },
+        6: { on: 2, label: '2개 ON (서서 ┃)' },
+        7: { on: 2, label: '2개 ON (서서 ┃)' },
+        8: { on: 0, label: '꺼짐 (빈칸)' },
+        9: { on: 0, label: '꺼짐 (빈칸)' }
+      };
+      const PATTERN = [7, 4, 5, 2, 3, 6];
+
+      const pagesEl = document.getElementById('pages-container');
+      const selTheme = document.getElementById('sel-theme');
+      const selFont = document.getElementById('sel-font');
+      const chkStaff = document.getElementById('chk-staff');
+
+      function buildAnswerSvg() {
+        const pt = (id) => {
+          const idx = id - 1;
+          return { x: 50 + (idx % 3) * 100, y: 50 + Math.floor(idx / 3) * 100 };
+        };
+        let svg = '';
+        for (let i = 0; i < PATTERN.length - 1; i++) {
+          const a = pt(PATTERN[i]);
+          const b = pt(PATTERN[i + 1]);
+          svg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#ef4444" stroke-width="5" stroke-dasharray="8 5" opacity="0.88"/>`;
+        }
+        PATTERN.forEach((id, i) => {
+          const p = pt(id);
+          svg += `<circle cx="${p.x}" cy="${p.y}" r="14" fill="${i === 0 ? '#10b981' : (i === PATTERN.length - 1 ? '#f59e0b' : '#dc2626')}" opacity="0.92"/>`;
+          svg += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">${i + 1}</text>`;
+        });
+        return `<svg class="answer-overlay" viewBox="0 0 300 300">${svg}</svg>`;
+      }
+
+      function render() {
+        const isLight = selTheme.value === 'light';
+        const showStaff = chkStaff.checked;
+        const themeCls = isLight ? 'theme-light' : 'theme-dark';
+        const accentColor = isLight ? '#991b1b' : '#fbbf24';
+        const hintBg = isLight ? 'rgba(127,29,29,0.06)' : 'rgba(0,0,0,0.28)';
+        const hintBd = isLight ? 'rgba(127,29,29,0.4)' : 'rgba(245,158,11,0.5)';
+
+        // 1페이지: 현장 게시용 고딕 규칙 안내판 (책장 또는 캔들 옆 부착)
+        const page1 = `
+          <article class="poster-sheet ${themeCls}" style="--poster-font:${selFont.value}; --poster-title-font:${selFont.value};">
+            <div class="poster-inner-frame"></div>
+
+            <header style="text-align:center; padding-top:8mm; position:relative; z-index:2;">
+              <div style="font-size:11pt; letter-spacing:0.3em; font-weight:700; opacity:0.8;">
+                SILENT NIGHT · THE PATH OF CANDLES
+              </div>
+              <h1 class="poster-title" style="font-size:32pt; font-weight:900; margin:4mm 0 2mm; line-height:1.15;">
+                🕯️ 촛불의 길 · 봉인의 서
+              </h1>
+              <div style="width:45mm; height:2px; background:${accentColor}; margin:4mm auto; opacity:0.65;"></div>
+            </header>
+
+            <main style="position:relative; z-index:2; padding:0 4mm;">
+              <div class="poem-box">
+                <span class="cell-corner c-tl"></span><span class="cell-corner c-tr"></span>
+                <span class="cell-corner c-bl"></span><span class="cell-corner c-br"></span>
+
+                <div style="font-size:34pt; margin-bottom:6mm; letter-spacing:0.25em;">🕯️ &nbsp; 🕯️🕯️</div>
+
+                <p class="poster-title" style="font-size:24pt; font-weight:900; line-height:1.85; margin:0; color:${accentColor};">
+                  “불이 하나면 누워 가고,<br/>
+                  불이 둘이면 서서 가라.<br/>
+                  어둠에 잠긴 자리는 지나지 마라.”
+                </p>
+
+                <div style="margin-top:8mm; padding-top:6mm; border-top:1px solid ${hintBd}; font-size:12pt; line-height:1.7; opacity:0.92; font-weight:700;">
+                  3×3 공간에 놓인 촛불의 불빛을 따라 길을 찾은 뒤,<br/>
+                  소파 앞 모형책 속 <strong>입장폰 패턴</strong>에 그 길을 한 번에 연결하세요.<br/>
+                  <span style="font-size:10.5pt; opacity:0.8;">(어느 끝에서 시작해도 봉인이 풀립니다)</span>
+                </div>
+              </div>
+            </main>
+
+            <footer style="text-align:center; padding-bottom:6mm; position:relative; z-index:2;">
+              <div style="display:inline-block; padding:3.5mm 7mm; border-radius:3mm; border:2px solid #dc2626; background:rgba(220,38,38,0.12); font-size:12pt; font-weight:900; color:${isLight ? '#991b1b' : '#fca5a5'};">
+                ⚠️ 촛불은 절대 손대거나 끄지 말고, 눈으로만 확인하세요!
+              </div>
+              <div style="margin-top:4mm; font-size:8.5pt; opacity:0.55; letter-spacing:0.16em;">
+                사일런트 나이트: 버려진 성에서의 하룻밤 · EXHIBITION CLUE #01
+              </div>
+            </footer>
+          </article>
+        `;
+
+        // 2페이지: 캔들 18개 양면테이프 고정용 3x3 받침판 (책장 위 / 테이블 부착용)
+        let cellsHtml = '';
+        for (let cellId = 1; cellId <= 9; cellId++) {
+          const info = CANDLE_MAP[cellId];
+          const pIdx = PATTERN.indexOf(cellId);
+          const s1On = showStaff && info.on >= 1;
+          const s2On = showStaff && info.on >= 2;
+          cellsHtml += `
+            <div class="cell-card">
+              <span class="cell-corner c-tl"></span><span class="cell-corner c-tr"></span>
+              <span class="cell-corner c-bl"></span><span class="cell-corner c-br"></span>
+              ${showStaff ? `<span class="staff-badge">${pIdx >= 0 ? (pIdx + 1) + '번 · ' + info.on + 'ON' : 'OFF×2'}</span>` : ''}
+              <div class="candle-pair">
+                <div class="candle-spot ${s1On ? 'spot-on-preview' : ''}">
+                  ${showStaff ? (s1On ? '🕯️<br>ON' : '⚫<br>OFF') : '✦'}
+                </div>
+                <div class="candle-spot ${s2On ? 'spot-on-preview' : ''}">
+                  ${showStaff ? (s2On ? '🕯️<br>ON' : '⚫<br>OFF') : '✦'}
+                </div>
+              </div>
+              ${showStaff ? `<div style="position:absolute; bottom:1.2mm; font-size:7.5pt; font-weight:800; opacity:0.85;">칸${cellId}: ${info.label}</div>` : ''}
+            </div>
+          `;
+        }
+
+        const page2 = `
+          <article class="poster-sheet ${themeCls}" style="--poster-font:${selFont.value}; --poster-title-font:${selFont.value};">
+            <div class="poster-inner-frame"></div>
+
+            <header style="text-align:center; padding-top:2.5mm; position:relative; z-index:2;">
+              <div style="font-size:10pt; letter-spacing:0.25em; font-weight:700; opacity:0.8;">
+                3×3 CANDLE ALTAR MAT (2 / 2)
+              </div>
+              <h2 class="poster-title" style="font-size:21pt; font-weight:900; margin:1.5mm 0 1mm;">
+                🕯️ 촛불의 제단 (3×3 격자 받침판)
+              </h2>
+              <p style="font-size:10pt; margin:0; opacity:0.88; font-weight:700;">
+                “불이 하나면 누워 가고, 불이 둘이면 서서 가라. 어둠에 잠긴 자리는 지나지 마라.”
+              </p>
+            </header>
+
+            <main class="grid-wrap" style="z-index:2;">
+              <div class="candle-grid">${cellsHtml}</div>
+              ${showStaff ? buildAnswerSvg() : ''}
+            </main>
+
+            <footer style="text-align:center; padding-bottom:2mm; position:relative; z-index:2;">
+              <div style="display:inline-block; padding:2.5mm 5mm; border-radius:3mm; border:1px solid ${hintBd}; background:${hintBg}; font-size:9.5pt; font-weight:700; line-height:1.45;">
+                ⚠️ 촛불은 손대지 말고 눈으로만 확인하세요 · 소파 앞 입장폰에 6개 점을 연결하세요!
+              </div>
+              <div style="margin-top:2mm; font-size:8pt; opacity:0.55;">
+                ※ 스태프 팁: 코팅한 이 받침판의 18개 원 위에 할로윈 캔들 바닥 테두리에 양면테이프를 붙여 고정하세요 (가구 자국 0%)
+              </div>
+            </footer>
+          </article>
+        `;
+
+        pagesEl.innerHTML = page1 + page2;
+      }
+
+      selTheme.addEventListener('change', render);
+      selFont.addEventListener('change', render);
+      chkStaff.addEventListener('change', render);
+      document.getElementById('btn-print').addEventListener('click', () => {
+        chkStaff.checked = false;
+        render();
+        setTimeout(() => window.print(), 120);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

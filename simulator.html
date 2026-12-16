@@ -1,0 +1,892 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사일런트 나이트: 버려진 성에서의 하룻밤 — 학생 1인칭 최종 시뮬레이터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #09060d;
+      --foreground: #f8fafc;
+      --card: #130e1c;
+      --content: #1a1426;
+      --border: #312545;
+      --muted-foreground: #a1a1aa;
+      --primary: #e11d48;
+      --primary-foreground: #ffffff;
+      --warning: #fbbf24;
+      --success: #34d399;
+      --error: #f87171;
+      --link: #38bdf8;
+    }
+    @keyframes scareShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-8px, 6px); }
+      50% { transform: translate(8px, -6px); }
+      75% { transform: translate(-6px, -4px); }
+    }
+    .shake-now { animation: scareShake 0.08s infinite; }
+    @keyframes stampPop {
+      0% { transform: scale(1.7) rotate(-14deg); opacity: 0; }
+      70% { transform: scale(0.95) rotate(-6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+    }
+    .stamp-pop { animation: stampPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-6">
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- 상단 컨트롤 -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">최종 설정 100% 동기화</span>
+          <span id="step-counter" class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)]">단계 1 / 6</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border border-[var(--border)] text-[var(--success)]">첫 조작 후 1분 30초 자동 힌트</span>
+          <div class="inline-flex items-center gap-1 ml-1">
+            <button type="button" data-cmin="10" class="course-min-btn px-2 py-0.5 rounded-lg text-[11px] font-bold border border-[var(--border)] bg-[var(--content)]">10분</button>
+            <button type="button" data-cmin="15" class="course-min-btn px-2 py-0.5 rounded-lg text-[11px] font-bold border border-[var(--border)] bg-[var(--content)]">15분</button>
+            <button type="button" data-cmin="20" class="course-min-btn px-2 py-0.5 rounded-lg text-[11px] font-bold border border-[var(--warning)] bg-[var(--warning)] text-black">20분</button>
+          </div>
+        </div>
+        <h1 class="text-lg font-bold">🏰 사일런트 나이트: 버려진 성에서의 하룻밤 — 학생 1인칭 시뮬레이터</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="./device-hub.html" class="px-3 py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--content)] text-[var(--success)] hover:opacity-90">🏠 허브</a>
+        <button id="prev-scene-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--content)] hover:opacity-90">◀ 이전</button>
+        <button id="autoplay-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">▶ 전체 흐름 자동 보기</button>
+        <button id="next-scene-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--content)] hover:opacity-90">다음 ▶</button>
+      </div>
+    </header>
+
+    <!-- 6단계 탭 -->
+    <nav class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-2.5 overflow-x-auto">
+      <div id="scene-tabs" class="flex items-center gap-1.5 min-w-max"></div>
+    </nav>
+
+    <!-- 메인 2컬럼 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- 좌측 (7칸): 학생 시점 인터랙티브 디바이스 화면 -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3 text-xs text-[var(--muted-foreground)]">
+          <span id="device-title" class="font-bold text-[var(--foreground)]">📲 학생 손안의 기기 화면 (직접 조작 가능!)</span>
+          <span id="device-badge" class="font-mono font-bold text-[var(--link)]">ENTRY PHONE</span>
+        </div>
+
+        <div class="rounded-2xl border-4 border-[var(--border)] bg-[var(--background)] overflow-hidden shadow-lg">
+          <!-- 상단 상태 바 -->
+          <div class="px-3 py-2 border-b border-[var(--border)] bg-[var(--card)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 font-bold">
+              <span>현재 기기: <span id="hud-dev" class="text-[var(--primary)]">모형책 속 입장폰</span></span>
+              <span class="text-[var(--border)]">|</span>
+              <span>PC 암호: <span id="hud-alpha" class="font-mono tracking-widest text-[var(--warning)]">_____</span></span>
+            </div>
+            <div class="flex items-center gap-2 font-mono font-bold">
+              <span id="hud-clock" class="text-[var(--link)]">20:00</span>
+              <span class="text-xs text-[var(--muted-foreground)]">5회오답=1분잠금</span>
+            </div>
+          </div>
+
+          <!-- 동적 인터랙티브 화면 -->
+          <div id="stage-screen" class="p-4 sm:p-5 min-h-[470px] flex flex-col justify-between bg-[var(--content)]"></div>
+        </div>
+      </section>
+
+      <!-- 우측 (5칸): 현장 행동 + 5단계 미션 진행 현황 -->
+      <section class="lg:col-span-5 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="info-time" class="text-xs font-mono font-bold text-[var(--link)]">00:00 ~ 02:30</span>
+            <span id="info-zone" class="px-2.5 py-0.5 rounded-lg text-xs font-bold border border-[var(--border)] bg-[var(--content)]">소파 모형책 · 9칸 책장</span>
+          </div>
+          <h2 id="info-title" class="text-base font-bold">장면 제목</h2>
+          <p id="info-desc" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 space-y-1 text-xs">
+            <div class="font-bold">🖐️ 현장에서 학생 4명이 하는 행동</div>
+            <div id="info-offline" class="text-[var(--muted-foreground)] leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- 전체 5단계 미션 흐름 체크리스트 -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">🔐 최종 코스 전체 잠금 &amp; 진행 현황</h3>
+            <span class="text-[11px] text-[var(--success)] font-bold">탭 S6 Lite · S20 FE · 21" PC</span>
+          </div>
+          <div id="unlock-board" class="space-y-1.5"></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      let courseMinutes = 20;
+      const clearedRoomsGlobal = new Set();
+
+      const LOCKS = [
+        { id: 'entry',  label: '📖📱 모형책 속 입장폰 (S20 FE)', way: '안내문 숙지 + 할로윈 캔들 18개 패턴(6칸) → 입장코드 [0202]' },
+        { id: 'tabs',   label: '📚 책장 태블릿 4대 (탭 S6 Lite)', way: '① 입장코드 [0202] → ② 사칙연산 3~6자리 (1분30초 힌트)' },
+        { id: 'booths', label: '🚪 커튼 탈의실 4칸 동시 AR', way: '방별 4그림(무기1·함정2·전투1) + 마크 함정 8종 → G·H·O·S·T' },
+        { id: 'pc',     label: '💻 좌측 하단 21" PC 터미널', way: '로그인 [GHOST] → 배너 없는 대형 양분할 틀린그림 5곳' },
+        { id: 'safe',   label: '🔑 PC 옆 키 보관함 → 📖 시작 테이블 책 금고', way: '키 보관함 [0770] 열쇠 → 소파 앞 책 금고 (스탬프·금화초콜릿·젤리!)' }
+      ];
+
+      // markers.html의 최신 명판 제목 8종과 100% 동기화
+      const TRAP_SEALS = [
+        { code: 'SN:T1', room: '방① #1', title: '《붉은 밀랍의 외눈》', scare: '좀비 A 돌진 + 쾅! 그르렁 공포 스팅어 (50% 볼륨)' },
+        { code: 'SN:T2', room: '방① #2', title: '《어둠 속 창백한 손길》', scare: '좀비 B 돌진 + 단2도 현악 스팅어' },
+        { code: 'SN:T3', room: '방② #1', title: '《금이 간 거울 속 손자국》', scare: '서리 원혼 급습 + 귓가 찬 숨결 스팅어' },
+        { code: 'SN:T4', room: '방② #2', title: '《눈을 뜬 진열장의 인형》', scare: '흑백 반전 링 + 유리 쨍! 어긋난 오르골' },
+        { code: 'SN:T5', room: '방③ #1', title: '《응시하는 석조 천사》', scare: '좀비 A 돌진 (전투 중에도 즉시 발동!)' },
+        { code: 'SN:T6', room: '방③ #2', title: '《다락방 문 위의 서리 손자국》', scare: '좀비 B 돌진 (어느 방에 붙여도 전체 인식!)' },
+        { code: 'SN:T7', room: '방④ #1', title: '《자정에 멈춘 저주의 시계》', scare: '서리 원혼 급습 (리미터 적용 · 옆 칸 방해 없음)' },
+        { code: 'SN:T8', room: '방④ #2', title: '《금지된 봉인의 눈빛》', scare: '흑백 반전 링 (어느 방에 붙여도 전체 인식!)' }
+      ];
+
+      const TABLETS = [
+        {
+          id: 1, tier: '하 (3자리)', room: '방① 얼어붙은 서재', pin: '263', letter: 'G',
+          weapon: '🔫 은빛 퇴마 권총', monster: '👻 서리 유령', otherCode: 'SN:06 (방② 그림)',
+          lines: ['7 , 4   →   328', '9 , 3   →   627', '9 , 7   →   ? ? ?'],
+          hint: '앞 숫자에서 뒤 숫자를 뺀 값 뒤에, 두 숫자를 곱한 값을 이어 붙여 보세요! (예: 7-4=3, 7×4=28 → 328)',
+          rule: '9-7 = 2, 9×7 = 63 → 263',
+          walls: [
+            { pos: '정면 벽 (SN:03)', kind: 'weapon', icon: '🔫', name: '《퇴마사의 유품함》 [무기]', msg: '은빛 퇴마 권총 장착! (해머+화약 파열음 · 유령 특화)' },
+            { pos: '좌측 벽 (SN:04)', kind: 'trap',   icon: '😱', name: '《웃는 가족 초상화》 [좀비 A]', msg: '눈동자 확대 → 서리 좀비 A 돌진! (50% 볼륨 공포 스팅어)' },
+            { pos: '우측 벽 (SN:08)', kind: 'trap',   icon: '😱', name: '《깨진 서재의 붉은 거울》 [좀비 B]', msg: '거울 속 창백한 손 → 뻗는 손 좀비 B 돌진!' },
+            { pos: '입구 문쪽 (SN:05)', kind: 'battle', icon: '👻', name: '《얼어붙은 창가》 [유령전]', msg: '서리 유령·망령 5체 정화 완료! PC 암호 알파벳 [ G ] 획득!' }
+          ]
+        },
+        {
+          id: 2, tier: '중 (4자리)', room: '방② 웃는 초상화의 방', pin: '5630', letter: 'H',
+          weapon: '💥 축성 산탄총', monster: '🧟 서리 좀비', otherCode: 'SN:11 (방③ 그림)',
+          lines: ['7 , 4   →   2822', '9 , 5   →   4528', '8 , 7   →   ? ? ? ?'],
+          hint: '4자리를 두 자리씩(28 / 22) 나눠 보세요! 앞 두 자리는 곱한 값(7×4=28), 뒤 두 자리는 [두 숫자의 합 × 2]예요! ((7+4)×2=22 → 2822)',
+          rule: '8×7 = 56, (8+7)×2 = 30 → 5630',
+          walls: [
+            { pos: '정면 벽 (SN:06)', kind: 'weapon', icon: '💥', name: '《고성의 촛대와 벽면 산탄총》 [무기]', msg: '축성 산탄총 장착! (6갈래 산탄 폭발 + 펌프 찰칵음)' },
+            { pos: '좌측 벽 (SN:09)', kind: 'trap',   icon: '😱', name: '《목이 꺾인 인형 진열장》 [좀비 A]', msg: '인형 시선 확대 → 서리 좀비 A 점프스케어 발동!' },
+            { pos: '우측 벽 (SN:10)', kind: 'trap',   icon: '😱', name: '《피눈물 흘리는 석조 천사》 [좀비 B]', msg: '석조 천사 확대 → 뻗는 손 좀비 B 돌진!' },
+            { pos: '입구 문쪽 (SN:01)', kind: 'battle', icon: '🧟', name: '《화가의 어두운 작업실》 [좀비전]', msg: '서리 좀비·뻗는 손 좀비 5체 격파! PC 암호 [ H ] 획득!' }
+          ]
+        },
+        {
+          id: 3, tier: '상 (5자리)', room: '방③ 멈춘 오르골의 방', pin: '48262', letter: 'O',
+          weapon: '🏹 은화살 석궁', monster: '🧛 고성 뱀파이어', otherCode: 'SN:14 (방④ 그림)',
+          lines: ['7 , 4   →   28339', '9 , 4   →   36549', '8 , 6   →   ? ? ? ? ?'],
+          hint: '5자리를 [2자리 / 1자리 / 2자리]로 나눠 보세요! 앞=곱한 값(7×4=28), 가운데=뺀 값(7-4=3), 뒤=곱한 값+(더한 값)(28+11=39)!',
+          rule: '8×6 = 48, 8-6 = 2, 48+(8+6) = 62 → 48262',
+          walls: [
+            { pos: '정면 벽 (SN:11)', kind: 'weapon', icon: '🏹', name: '《꺼진 벽난로와 은빛 석궁》 [무기]', msg: '은화살 석궁 장착! (시위 튕김 + 화살 휘익 관통 저격)' },
+            { pos: '좌측 벽 (SN:12)', kind: 'trap',   icon: '😱', name: '《빈 의자의 심야 만찬》 [좀비 A]', msg: '만찬장 확대 → 서리 좀비 A 점프스케어 발동!' },
+            { pos: '우측 벽 (SN:13)', kind: 'trap',   icon: '😱', name: '《손자국 남은 다락방 문》 [좀비 B]', msg: '서리 손자국 클릭 → 뻗는 손 좀비 B 돌진!' },
+            { pos: '입구 문쪽 (SN:02)', kind: 'battle', icon: '🧛', name: '《기이한 인형의 고성 오르골》 [뱀파이어전]', msg: '고성 뱀파이어·망령 5체 처치! PC 암호 [ O ] 획득!' }
+          ]
+        },
+        {
+          id: 4, tier: '최상 (6자리)', room: '방④ 자정의 종탑', pin: '674285', letter: 'S·T',
+          weapon: '🪓 축성 은도끼', monster: '👹 구울 & 자정 대악령', otherCode: 'SN:03 (방① 그림)',
+          lines: ['①  341225', '②  452041', '③  563061', '④  ? ? ? ? ? ?'],
+          hint: '6자리를 두 자리씩(34 / 12 / 25) 나눠 보세요! ① 앞 두 자리 +11씩 증가 ② 가운데 = 앞 두 숫자 곱(3×4=12) ③ 뒤 = 앞 두 숫자 제곱의 합(3²+4²=25)!',
+          rule: '앞: 56+11=67, 중간: 6×7=42, 끝: 6²+7²=85 → 674285',
+          walls: [
+            { pos: '정면 벽 (SN:14)', kind: 'weapon', icon: '🪓', name: '《버려진 성의 중세 무기고》 [무기]', msg: '축성 은도끼 장착! (장전 없는 무한 회전 투척 + 광역 참격)' },
+            { pos: '좌측 벽 (SN:15)', kind: 'trap',   icon: '😱', name: '《멈춘 12시 괘종시계》 [좀비 A]', msg: '시계 추 확대 → 서리 좀비 A 점프스케어 발동!' },
+            { pos: '우측 벽 (SN:16)', kind: 'trap',   icon: '😱', name: '《눈보라 속 지하 예배당》 [좀비 B]', msg: '제단 그림자 확대 → 뻗는 손 좀비 B 돌진!' },
+            { pos: '입구 문쪽 (SN:07)', kind: 'battle', icon: '👹', name: '《버려진 성의 자정화》 [최종 보스전]', msg: '지하 구울 + 자정의 대악령 봉인! 마지막 [ S, T ] 획득!' }
+          ]
+        }
+      ];
+
+      function fmtMMSS(sec) {
+        const s = Math.max(0, Math.round(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function computeAlphaProgress() {
+        const g = clearedRoomsGlobal.has(1) ? 'G' : '_';
+        const h = clearedRoomsGlobal.has(2) ? 'H' : '_';
+        const o = clearedRoomsGlobal.has(3) ? 'O' : '_';
+        const st = clearedRoomsGlobal.has(4) ? 'ST' : '__';
+        return g + h + o + st;
+      }
+
+      const SCENES = [
+        {
+          tab: '1. 모형책 입장폰',
+          rangeFrac: [0.0, 0.125],
+          zone: '소파 앞 테이블 [모형책] ↔ 3×3 할로윈 캔들 18개',
+          devTitle: '📖📱 모형책 속 입장폰 (S20 FE · 할로윈 캔들 18개 패턴 → 입장코드 0202)',
+          devBadge: 'ENTRY PHONE',
+          hudDev: '모형책 입장폰',
+          hudAlpha: () => '_____',
+          unlocked: [],
+          title: '안내문 숙지 → 촛불 18개(“하나면 누워 가고, 둘이면 서서 가라”) 6칸 패턴 해제 → [0202]!',
+          desc: '입장폰 첫 화면에서 안내문 숙지 체크 후 [시작하기]를 누르면, 3×3 공간에 양면테이프로 고정된 할로윈 캔들 18개(각 칸 2개)를 보고 “불이 하나면 누워 가고(━), 불이 둘이면 서서 가라(┃). 어둠에 잠긴 자리는 지나지 마라” 규칙으로 6개 점을 연결합니다! (리셋 0초!)',
+          offline: '캔들 30개(10세트) 중 18개는 3×3 패턴 고정(10개 ON · 8개 OFF), 9개는 어두운 홀 동선 유도등, 3개는 예비용으로 활용합니다. 양면테이프를 바닥 테두리에 붙여 스위치를 보호하면 회차 리셋 0초!',
+          render(el, next) {
+            let phase = 'intro'; // intro -> pattern -> unlocked
+            let acked = false;
+            let picked = [];
+            let wrongs = 0;
+            let showHint = false;
+            const fwd = [7, 4, 5, 2, 3, 6];
+            const rev = [...fwd].reverse();
+            const candleCells = [
+              { n: 1, on: 0, txt: '어둠(꺼짐)' },  { n: 2, on: 1, txt: '누워(━)' },  { n: 3, on: 2, txt: '서서(┃)' },
+              { n: 4, on: 1, txt: '누워(━)' },     { n: 5, on: 2, txt: '서서(┃)' },  { n: 6, on: 2, txt: '서서(┃)' },
+              { n: 7, on: 2, txt: '서서(┃)' },     { n: 8, on: 0, txt: '어둠(꺼짐)' }, { n: 9, on: 0, txt: '어둠(꺼짐)' }
+            ];
+            const draw = () => {
+              if (phase === 'intro') {
+                el.innerHTML = `
+                  <div class="my-auto space-y-2.5 text-xs">
+                    <div class="text-center space-y-1">
+                      <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🏰 고딕 호러 AR 방탈출 · ${courseMinutes}분 코스</span>
+                      <h3 class="text-base font-bold">사일런트 나이트: 버려진 성에서의 하룻밤</h3>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1 text-[11px] leading-snug">
+                      <div class="font-bold text-[var(--warning)]">📜 체험 진행 안내 (선생님 구두 설명 최소화!)</div>
+                      <div>① 3×3 촛불 18개(“하나면 누워 가고, 둘이면 서서 가라”)로 패턴 해제</div>
+                      <div>② 책장 속 태블릿 4대(1인 1대) 입장코드 + 숫자 암호 풀기</div>
+                      <div>③ 탈의실 4칸 AR 무기 장착 → 문쪽 괴물 퇴치(알파벳 5글자)</div>
+                      <div>④ 좌측 하단 PC 로그인 → 틀린그림 5곳 → 키 보관함 [0770] → 책 금고!</div>
+                    </div>
+                    <div class="p-2 rounded-xl border border-[var(--error)] bg-[var(--card)] text-[11px] text-[var(--error)] font-bold">
+                      ⚠️ 뛰지 않기 · 기기 소중히 · 5회 오답=1분 잠금 / 10회=실패 (1분 30초 자동 힌트)
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-[var(--warning)] bg-[var(--card)] space-y-2">
+                      <div class="font-bold text-center text-[var(--warning)]">위의 내용을 모두 숙지하였습니까?</div>
+                      <label class="flex items-center gap-2 p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] cursor-pointer">
+                        <input id="sim-ack" type="checkbox" ${acked ? 'checked' : ''} class="w-4 h-4 accent-amber-400" />
+                        <span class="font-bold">네, 위 안내문과 안전 수칙을 모두 숙지하였습니다.</span>
+                      </label>
+                      <button id="sim-start" type="button" ${acked ? '' : 'disabled'} class="w-full py-2.5 rounded-xl text-xs font-bold ${acked ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] opacity-60 cursor-not-allowed'}">
+                        ${acked ? '▶ 시작하기 (촛불의 길 패턴 풀기)' : '체크박스를 먼저 선택해 주세요'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+                el.querySelector('#sim-ack').onchange = (e) => { acked = e.target.checked; draw(); };
+                const btnS = el.querySelector('#sim-start');
+                if (btnS) btnS.onclick = () => { if (acked) { phase = 'pattern'; draw(); } };
+              } else if (phase === 'pattern') {
+                el.innerHTML = `
+                  <div class="space-y-2.5">
+                    <div class="p-2.5 rounded-xl border border-[var(--warning)] bg-[var(--card)] text-xs font-bold text-[var(--warning)]">
+                      🕯️ “불이 하나면 누워 가고, 불이 둘이면 서서 가라.”
+                      <div class="text-[11px] font-normal text-[var(--muted-foreground)] mt-0.5">어둠에 잠긴 자리는 지나지 마라. — 불빛이 켜진 6개 점을 연결하세요! (양방향 인정)</div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs">
+                      <button id="pat-back" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--border)] text-[11px] font-bold">← 안내문</button>
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-mono font-bold text-[var(--error)]">오답 ${wrongs}/5</span>
+                        <button id="pat-hint" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--link)] text-[11px] font-bold text-[var(--link)]">💡 1분30초 힌트</button>
+                      </div>
+                    </div>
+
+                    ${showHint ? `<div class="p-2 rounded-xl border border-[var(--link)] bg-[var(--card)] text-[11px] text-[var(--link)] font-bold">💡 “누워 가고”=가로(━), “서서 가라”=세로(┃), “어둠에 잠긴 자리”=꺼진 칸! 불이 켜진 6칸(7→4→5→2→3→6 또는 역방향)을 연결하세요!</div>` : ''}
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+                        <div class="text-[11px] font-bold mb-1.5 text-center">🕯️ 3×3 할로윈 캔들 18개 배치</div>
+                        <div class="grid grid-cols-3 gap-1 text-center text-[11px]">
+                          ${candleCells.map(c => `
+                            <div class="p-1.5 rounded-lg border ${c.on > 0 ? 'border-[var(--warning)]' : 'border-[var(--border)] opacity-55'} bg-[var(--content)]">
+                              <div class="font-bold text-xs leading-none">${c.on === 2 ? '🕯️🕯️' : (c.on === 1 ? '🕯️⚫' : '⚫⚫')}</div>
+                              <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5">${c.n}·${c.txt}</div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      </div>
+                      <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+                        <div class="text-[11px] font-bold mb-1.5 text-center">📱 켜진 6개 칸 순서대로 클릭</div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                          ${[1,2,3,4,5,6,7,8,9].map(n => {
+                            const idx = picked.indexOf(n);
+                            return `<button type="button" data-p="${n}" class="pat-btn h-11 rounded-xl border text-xs font-mono font-bold ${idx >= 0 ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] border-[var(--border)]'}">${idx >= 0 ? (idx+1)+'번' : '● '+n}</button>`;
+                          }).join('')}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <button id="pat-reset" type="button" class="py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--card)]">초기화</button>
+                      <button id="pat-fwd" type="button" class="py-2 rounded-xl text-xs font-bold bg-[var(--success)] text-black">⚡ 정방향 (7→…→6)</button>
+                      <button id="pat-rev" type="button" class="py-2 rounded-xl text-xs font-bold bg-[var(--link)] text-black">⚡ 역방향 (6→…→7)</button>
+                    </div>
+                  </div>
+                `;
+                el.querySelectorAll('.pat-btn').forEach(b => {
+                  b.onclick = () => {
+                    const n = Number(b.dataset.p);
+                    if (!picked.includes(n)) picked.push(n);
+                    if (picked.length === 6) {
+                      const s = picked.join(',');
+                      if (s === fwd.join(',') || s === rev.join(',')) phase = 'unlocked';
+                      else { wrongs++; picked = []; }
+                    }
+                    draw();
+                  };
+                });
+                el.querySelector('#pat-back').onclick = () => { phase = 'intro'; draw(); };
+                el.querySelector('#pat-hint').onclick = () => { showHint = !showHint; draw(); };
+                el.querySelector('#pat-reset').onclick = () => { picked = []; draw(); };
+                el.querySelector('#pat-fwd').onclick = () => { phase = 'unlocked'; draw(); };
+                el.querySelector('#pat-rev').onclick = () => { phase = 'unlocked'; draw(); };
+              } else {
+                el.innerHTML = `
+                  <div class="my-auto space-y-3 text-center">
+                    <div class="p-4 rounded-2xl border-2 border-[var(--success)] bg-[var(--card)] space-y-2 text-left text-xs">
+                      <div class="font-bold text-sm text-[var(--success)]">🔓 패턴 해제 완료! — 입장코드 &amp; 다음 동선 안내</div>
+                      <div class="p-3 rounded-xl border border-[var(--warning)] bg-[var(--content)] text-center">
+                        <div class="text-[var(--muted-foreground)]">책장 태블릿 1차 입장코드 (4자리)</div>
+                        <div class="text-2xl font-mono font-bold tracking-[0.35em] text-[var(--warning)] mt-1">0 2 0 2</div>
+                      </div>
+                      <p class="leading-relaxed">1) B구간 9칸 책장에 꽂힌 <strong>태블릿 4대(하·중·상·최상)</strong>를 1인 1대씩 꺼내 <strong>입장코드 [0202]</strong>를 입력하세요.</p>
+                      <p class="leading-relaxed">2) 숫자 규칙 암호를 푼 뒤 <strong>2×2 커튼 탈의실 4칸</strong>으로 들어가 정면 무기 → 문쪽 괴물 퇴치로 5글자를 모으세요!</p>
+                      <p class="leading-relaxed">3) 모은 5글자로 <strong>좌측 하단 PC</strong> 로그인 → 틀린그림 5곳 → PC 옆 키 보관함 열쇠로 <strong>시작 테이블 책 금고</strong> 개봉!</p>
+                    </div>
+                    <button id="go-next" type="button" class="w-full py-3 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">
+                      📚 입장코드 [0202] 들고 책장 태블릿 4대 해제하러 가기 →
+                    </button>
+                  </div>
+                `;
+                el.querySelector('#go-next').onclick = next;
+              }
+            };
+            draw();
+          }
+        },
+        {
+          tab: '2. 책장 탭 4대 암호',
+          rangeFrac: [0.125, 0.30],
+          zone: 'B구간 9칸 책장 → 태블릿 4대',
+          devTitle: '📚 책장 속 태블릿 4대 (갤럭시 탭 S6 Lite · 2단계 잠금)',
+          devBadge: '4 TABLETS PIN',
+          hudDev: '책장 태블릿 4대',
+          hudAlpha: () => '_____',
+          unlocked: ['entry'],
+          title: '태블릿 4대 각각 ① 입장코드 [0202] 인증 → ② 사칙연산 암호(3~6자리) 해제!',
+          desc: '입장폰 없이 태블릿만 바로 여는 스킵을 막기 위해 4대 모두 1단계 입장코드 [0202]를 먼저 입력합니다. 2단계 숫자 규칙 암호는 첫 숫자 입력 후 1분 30초 경과 시 자동 힌트가 열립니다.',
+          offline: '4명이 책장에서 탭 S6 Lite를 1대씩 꺼내 각자 [0202]를 입력한 뒤, 하(3자리)·중(4자리)·상(5자리)·최상(6자리) 암호를 해독합니다.',
+          render(el, next) {
+            let activeIdx = 0;
+            const entryPassed = new Set();
+            const solved = new Set();
+            let showHint = false;
+            let errMsg = '';
+
+            const draw = () => {
+              const t = TABLETS[activeIdx];
+              const isEntryOk = entryPassed.has(t.id);
+              const isSolved = solved.has(t.id);
+              el.innerHTML = `
+                <div class="space-y-3">
+                  <div class="grid grid-cols-4 gap-1.5">
+                    ${TABLETS.map((tb, i) => `
+                      <button type="button" data-ti="${i}" class="tab-pick py-2 px-1.5 rounded-xl border text-xs font-bold ${i === activeIdx ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">
+                        <div>탭 ${tb.id} ${solved.has(tb.id) ? '✓' : '🔒'}</div>
+                        <div class="opacity-85">${tb.tier}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+
+                  ${!isEntryOk ? `
+                    <div class="p-4 rounded-2xl border-2 border-[var(--warning)] bg-[var(--card)] space-y-2.5 text-center">
+                      <div class="text-xs font-bold text-[var(--warning)]">🔒 STEP 1 / 2 · 탭 ${t.id} (${t.room}) 1차 입장코드 인증</div>
+                      <p class="text-xs text-[var(--muted-foreground)]">모형책 입장폰 패턴을 해제해 받은 <strong>4자리 입장코드</strong>를 먼저 입력하세요.</p>
+                      <form id="entry-code-form" class="flex gap-2">
+                        <input id="entry-code-in" type="text" inputmode="numeric" maxlength="4" placeholder="입장코드 4자리 (0202)"
+                               class="flex-1 text-center font-mono font-bold text-sm px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)]" />
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">인증</button>
+                      </form>
+                      <button id="btn-entry-auto" type="button" class="w-full py-1.5 rounded-xl text-xs font-bold bg-[var(--success)] text-black">⚡ 4대 모두 입장코드 [0202] 통과</button>
+                      ${errMsg ? `<div class="text-xs font-bold text-[var(--error)]">${errMsg}</div>` : ''}
+                    </div>
+                  ` : `
+                    <div class="p-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] space-y-2.5 text-center">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-[var(--success)]">✓ 입장코드 [0202] 통과 · ${t.tier}</span>
+                        <span class="text-[var(--muted-foreground)]">${t.room}</span>
+                      </div>
+
+                      <div class="p-3 rounded-xl border border-[var(--warning)] bg-[var(--content)] font-mono text-sm font-bold space-y-1">
+                        ${t.lines.map(l => `<div>${l}</div>`).join('')}
+                      </div>
+
+                      ${showHint ? `<div class="p-2.5 rounded-xl border border-[var(--link)] bg-[var(--content)] text-xs text-left text-[var(--link)] font-bold">💡 1분 30초 자동 힌트: ${t.hint}</div>` : ''}
+
+                      ${!isSolved ? `
+                        <form id="tab-pin-form" class="flex gap-2">
+                          <input id="tab-pin-in" type="text" inputmode="numeric" placeholder="${t.pin.length}자리 숫자 입력"
+                                 class="flex-1 text-center font-mono font-bold text-sm px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)]" />
+                          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">확인</button>
+                        </form>
+                        <div class="flex gap-2">
+                          <button id="btn-thint" type="button" class="flex-1 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--content)]">💡 1분 30초 힌트</button>
+                          <button id="btn-tauto" type="button" class="flex-1 py-1.5 rounded-xl text-xs font-bold bg-[var(--success)] text-black">⚡ 정답 입력 (${t.pin})</button>
+                        </div>
+                        ${errMsg ? `<div class="text-xs font-bold text-[var(--error)]">${errMsg}</div>` : ''}
+                      ` : `
+                        <div class="p-3 rounded-xl border-2 border-[var(--success)] bg-[var(--content)] text-xs space-y-1">
+                          <div class="font-bold text-[var(--success)]">🔓 태블릿 ${t.id} AR 카메라 해제! (정답: ${t.pin})</div>
+                          <div class="text-[var(--muted-foreground)]">규칙: ${t.rule} · 전용 무기: ${t.weapon}</div>
+                        </div>
+                      `}
+                    </div>
+                  `}
+
+                  <button id="go-next" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold ${solved.size > 0 ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)] bg-[var(--card)]'}">
+                    🚪 태블릿 4대 들고 2×2 커튼 탈의실로 동시 진입 (${solved.size}/4 체험 완료) →
+                  </button>
+                </div>
+              `;
+              el.querySelectorAll('.tab-pick').forEach(b => {
+                b.onclick = () => { activeIdx = Number(b.dataset.ti); showHint = false; errMsg = ''; draw(); };
+              });
+              const eForm = el.querySelector('#entry-code-form');
+              if (eForm) {
+                eForm.onsubmit = (e) => {
+                  e.preventDefault();
+                  if (el.querySelector('#entry-code-in').value.trim() === '0202') { entryPassed.add(t.id); errMsg = ''; draw(); }
+                  else { errMsg = '❌ 입장코드가 틀렸습니다! 입장폰 패턴을 먼저 해제해 [0202]를 확인하세요.'; draw(); }
+                };
+                el.querySelector('#btn-entry-auto').onclick = () => { [1,2,3,4].forEach(id => entryPassed.add(id)); errMsg = ''; draw(); };
+              }
+              const form = el.querySelector('#tab-pin-form');
+              if (form) {
+                form.onsubmit = (e) => {
+                  e.preventDefault();
+                  const v = el.querySelector('#tab-pin-in').value.trim();
+                  if (v === t.pin) { solved.add(t.id); errMsg = ''; draw(); }
+                  else { errMsg = '❌ 암호가 틀렸습니다! 5회 연속 오답 시 1분 잠금됩니다.'; draw(); }
+                };
+                el.querySelector('#btn-thint').onclick = () => { showHint = true; draw(); };
+                el.querySelector('#btn-tauto').onclick = () => { solved.add(t.id); errMsg = ''; draw(); };
+              }
+              el.querySelector('#go-next').onclick = next;
+            };
+            draw();
+          }
+        },
+        {
+          tab: '3. 탈의실 4칸 AR',
+          rangeFrac: [0.30, 0.65],
+          zone: '2×2 커튼 탈의실 ①·②·③·④',
+          devTitle: '🚪 방별 4그림 전용 인식 + 마크 함정 8종 전체 · 50% 볼륨 상황별 효과음',
+          devBadge: '4 BOOTHS AR',
+          hudDev: '태블릿 ①~④',
+          hudAlpha: () => computeAlphaProgress(),
+          unlocked: ['entry', 'tabs'],
+          title: '각 방 그림 4장(무기 1 · 좀비 함정 2 · 전투 1) 전용 인식 + 마크 함정 8종 전체!',
+          desc: '각 방 태블릿(?room=1~4)은 자기 방 그림 4장만 인식하고 다른 방 12장은 차단하며, 소형 마크 함정 8종(SN:T1~T8)은 어느 방에 붙여도 탐색·전투 중 즉시 발동합니다! 태블릿 볼륨 50% 기준 옆 칸 방해 없는 상황별 효과음(무기 4종·근접 숨소리·공포 스팅어)이 적용되었습니다.',
+          offline: '4명이 각자 탈의실 커튼을 닫고 정면 그림에서 전용 무기(권총·산탄총·석궁·은도끼)를 장착한 뒤, 좌·우 좀비 함정 2장과 주변 소형 표식을 조심하며 입구 문쪽 괴물을 정화해 G, H, O, S·T를 모읍니다.',
+          render(el, next) {
+            let rIdx = 0;
+            let wallMsg = '① 정면 벽에서 전용 무기를 장착한 뒤, ② 입구 문쪽 그림으로 괴물을 퇴치해 보세요! (마크 함정 8종·타 방 그림 차단도 테스트 가능)';
+            let isScare = false;
+            const armed = new Set();
+
+            const draw = () => {
+              const r = TABLETS[rIdx];
+              const hasWeapon = armed.has(r.id);
+              document.getElementById('hud-alpha').textContent = computeAlphaProgress();
+              el.innerHTML = `
+                <div class="space-y-2.5 ${isScare ? 'shake-now' : ''}">
+                  <div class="grid grid-cols-4 gap-1.5">
+                    ${TABLETS.map((tb, i) => `
+                      <button type="button" data-ri="${i}" class="room-pick py-1.5 px-1 rounded-xl border text-xs font-bold ${i === rIdx ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--border)]'}">
+                        <div>방${tb.id} ${clearedRoomsGlobal.has(tb.id) ? '✓' : ''}</div>
+                        <div class="font-mono text-[11px]">[${tb.letter}]</div>
+                      </button>
+                    `).join('')}
+                  </div>
+
+                  <div class="px-2.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                    <span class="font-bold text-[var(--success)]">✅ 방${r.id} 전용: 그림 4종 + 마크 함정 8종</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-bold ${hasWeapon ? 'text-[var(--warning)]' : 'text-[var(--muted-foreground)]'}">${hasWeapon ? r.weapon : '무기 미장착'}</span>
+                      <button id="other-room-test" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[10px] font-bold text-[var(--muted-foreground)]">🚫 타 방 그림 테스트</button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    ${r.walls.map((w, wi) => `
+                      <button type="button" data-wi="${wi}" class="wall-btn p-2.5 rounded-xl border text-left text-xs space-y-0.5 transition hover:opacity-90 ${
+                        w.kind === 'weapon' ? 'border-[var(--success)] bg-[var(--card)]' :
+                        w.kind === 'trap' ? 'border-[var(--error)] bg-[var(--card)]' : 'border-[var(--warning)] bg-[var(--card)]'
+                      }">
+                        <div class="flex items-center justify-between text-[11px] font-bold">
+                          <span class="text-[var(--muted-foreground)]">${w.pos}</span>
+                          <span>${w.icon}</span>
+                        </div>
+                        <div class="font-bold leading-snug">${w.name}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+
+                  <div class="p-2 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1.5">
+                    <div class="text-[11px] font-bold text-[var(--error)]">⚠️ 마크 함정 8종 (어느 방·전투 중에도 전체 인식 · 새 작품 명판 적용)</div>
+                    <div class="grid grid-cols-4 gap-1">
+                      ${TRAP_SEALS.map((tr, ti) => `
+                        <button type="button" data-tri="${ti}" title="${tr.title}" class="trap-seal-btn py-1 px-1 rounded-lg border border-[var(--error)] bg-[var(--content)] text-[10px] font-bold text-[var(--error)] truncate hover:opacity-85">
+                          ${tr.code.replace('SN:', '')}·${tr.title.replace(/[《》]/g, '').slice(0, 5)}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="p-2.5 rounded-xl border-2 ${isScare ? 'border-[var(--error)] text-[var(--error)]' : 'border-[var(--border)]'} bg-[var(--card)] text-xs font-bold leading-relaxed">
+                    ${wallMsg}
+                  </div>
+
+                  <button id="go-next" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">
+                    💻 4개 방 합류 완료! 모은 5글자 [GHOST]로 PC 로그인하러 가기 →
+                  </button>
+                </div>
+              `;
+              el.querySelectorAll('.room-pick').forEach(b => {
+                b.onclick = () => {
+                  rIdx = Number(b.dataset.ri);
+                  isScare = false;
+                  wallMsg = `${TABLETS[rIdx].room} 입장! (전용 무기: ${TABLETS[rIdx].weapon} / 괴물: ${TABLETS[rIdx].monster})`;
+                  draw();
+                };
+              });
+              el.querySelector('#other-room-test').onclick = () => {
+                isScare = false;
+                wallMsg = `🚫 [방${r.id} 전용 차단] 다른 방 그림(${r.otherCode})은 방${r.id} 태블릿에서 인식되지 않습니다! (마크 함정 8종만 전 방 공통 인식)`;
+                draw();
+              };
+              el.querySelectorAll('.wall-btn').forEach(b => {
+                b.onclick = () => {
+                  const w = r.walls[Number(b.dataset.wi)];
+                  if (w.kind === 'weapon') {
+                    isScare = false;
+                    armed.add(r.id);
+                    wallMsg = `✨ [무기 장착 완료!] ${w.msg}`;
+                    draw();
+                  } else if (w.kind === 'trap') {
+                    isScare = true;
+                    wallMsg = `😱 [점프스케어 발동!!] ${w.msg}`;
+                    draw();
+                    setTimeout(() => { isScare = false; draw(); }, 900);
+                  } else {
+                    if (!armed.has(r.id)) {
+                      isScare = true;
+                      wallMsg = `⚠️ [경고음!] 무기가 없습니다! 먼저 정면 벽 그림을 비춰 ${r.weapon}을 장착하세요!`;
+                      draw();
+                      setTimeout(() => { isScare = false; draw(); }, 700);
+                    } else {
+                      isScare = false;
+                      clearedRoomsGlobal.add(r.id);
+                      wallMsg = `⚔️ [전투 클리어!] ${w.msg}`;
+                      draw();
+                    }
+                  }
+                };
+              });
+              el.querySelectorAll('.trap-seal-btn').forEach(b => {
+                b.onclick = () => {
+                  const tr = TRAP_SEALS[Number(b.dataset.tri)];
+                  isScare = true;
+                  wallMsg = `😱 [${tr.code} ${tr.title} 즉발!] ${tr.scare}`;
+                  draw();
+                  setTimeout(() => { isScare = false; draw(); }, 900);
+                };
+              });
+              el.querySelector('#go-next').onclick = next;
+            };
+            draw();
+          }
+        },
+        {
+          tab: '4. PC 로그인(GHOST)',
+          rangeFrac: [0.65, 0.725],
+          zone: '좌측 하단 21인치 PC 데스크',
+          devTitle: '💻 좌측 하단 21인치 PC 터미널 — 5글자 [GHOST] 로그인',
+          devBadge: 'PC LOGIN',
+          hudDev: '좌측 하단 PC',
+          hudAlpha: () => 'GHOST',
+          unlocked: ['entry', 'tabs', 'booths'],
+          title: '4명이 모은 5글자 [G·H·O·S·T] 조합 → 컴퓨터 PC 비밀번호 해제!',
+          desc: '탈의실 4칸에서 나온 팀원들이 21인치 PC 모니터 앞에 모여 알파벳 5글자(GHOST)를 입력합니다. 첫 입력 후 1분 30초 경과 시 자동 힌트가 열리며, 5회 오답 시 1분 잠금됩니다.',
+          offline: '4명이 모니터 앞에 모여 각 방에서 얻은 G, H, O, S·T를 조합해 "GHOST"를 키보드로 입력합니다.',
+          render(el, next) {
+            let err = '';
+            const draw = () => {
+              el.innerHTML = `
+                <div class="my-auto space-y-3 text-center">
+                  <div class="text-3xl">💻</div>
+                  <h3 class="text-base font-bold">전시실 보안 PC 터미널 잠김</h3>
+                  <p class="text-xs text-[var(--muted-foreground)]">4개 탈의실에서 획득한 5글자(<strong>G · H · O · S · T</strong>)를 조합해 입력하세요.</p>
+                  <form id="pc-form" class="max-w-xs mx-auto space-y-2">
+                    <input id="pc-in" type="text" placeholder="비밀번호 5글자 입력" class="w-full text-center uppercase tracking-[0.25em] font-mono font-bold px-3 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]" />
+                    <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🔓 PC 로그인</button>
+                  </form>
+                  <button id="pc-auto" type="button" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-[var(--success)] text-black">⚡ [GHOST] 바로 입력하고 입장</button>
+                  ${err ? `<div class="text-xs font-bold text-[var(--error)]">${err}</div>` : ''}
+                </div>
+              `;
+              el.querySelector('#pc-form').onsubmit = (e) => {
+                e.preventDefault();
+                if (el.querySelector('#pc-in').value.trim().toUpperCase() === 'GHOST') next();
+                else { err = '❌ 비밀번호가 틀렸습니다! 힌트: 유령을 뜻하는 5글자 영단어!'; draw(); }
+              };
+              el.querySelector('#pc-auto').onclick = next;
+            };
+            draw();
+          }
+        },
+        {
+          tab: '5. PC 틀린그림 5곳',
+          rangeFrac: [0.725, 0.90],
+          zone: '좌측 하단 21인치 PC 데스크',
+          devTitle: '👁️ 배너 없는 대형 양분할 심령 틀린그림 5곳 (3×3 영역별 9종 원혼 반응)',
+          devBadge: 'PC DIFF GAME',
+          hudDev: '좌측 하단 PC',
+          hudAlpha: () => 'GHOST',
+          unlocked: ['entry', 'tabs', 'booths', 'pc'],
+          title: '21인치 전체화면 양분할 심령사진 5곳 봉인 → PC 옆 키 보관함 암호 [0770] 해금!',
+          desc: '상단 설명 배너를 없애고 원본·저주받은 초상화 2장을 양분할 대형 캔버스로 꽉 채웠습니다. 오답 클릭 시 클릭한 3×3 위치 방향에 맞춰 9종 원혼이 전체 화면 반투명 오버레이로 튀어나옵니다(천사상 빨간선 제거 완료).',
+          offline: '4명이 21인치 대형 화면을 함께 보며 어둠 속 심령 형체 5곳을 클릭하고, 하단 1줄 상태바에서 발견 수·오답 수·힌트를 확인합니다.',
+          render(el, next) {
+            const spots = [
+              { name: '좌측 그림 속에 빙의된 여성의 형체', hint: '왼쪽 위, 아버지 뒤쪽 벽면 그림(태피스트리) 안쪽!' },
+              { name: '부모님 사이 뒤편에 숨은 그림자 형체', hint: '아버지와 어머니 머리 사이, 트리 왼쪽 뒤 어두운 틈!' },
+              { name: '트리 옆으로 고개를 내민 남자의 모습', hint: '오른쪽 위, 트리 나뭇가지 옆 어두운 틈!' },
+              { name: '남자아이 어깨에 올려진 창백한 손', hint: '오른쪽 아래, 남자아이의 오른쪽 어깨 위!' },
+              { name: '벽난로 안에 웅크린 어린 아기의 형체', hint: '오른쪽 끝, 어두운 벽난로 아궁이 안쪽!' }
+            ];
+            const found = new Set();
+            let miss = 0;
+            let scare = false;
+            let hintMsg = '🕯️ 왼쪽 원본과 비교해 오른쪽 저주받은 초상화에서 달라진 5곳을 찾으세요!';
+            const draw = () => {
+              el.innerHTML = `
+                <div class="space-y-2.5 ${scare ? 'shake-now' : ''}">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--warning)] text-[var(--warning)]">발견 ${found.size}/5</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--error)] text-[var(--error)]">오답 ${miss}</span>
+                      <button id="diff-hint" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--link)] text-[var(--link)]">💡 힌트</button>
+                    </div>
+                    <button id="wrong-spot" type="button" class="px-2.5 py-0.5 rounded-lg border border-[var(--error)] text-[var(--error)]">😱 오답 원혼 반응 테스트</button>
+                  </div>
+
+                  ${scare ? `
+                    <div class="p-6 rounded-2xl border-2 border-[var(--error)] bg-[var(--card)] text-center space-y-1">
+                      <div class="text-4xl opacity-80">👻</div>
+                      <div class="text-sm font-bold text-[var(--error)]">거기가 아니야...!! (클릭 방향 3×3 전체화면 반투명 원혼 반응!)</div>
+                    </div>
+                  ` : `
+                    <div class="grid grid-cols-1 gap-1.5">
+                      ${spots.map((s, i) => `
+                        <button type="button" data-si="${i}" class="spot-btn p-2.5 rounded-xl border text-left text-xs font-bold ${found.has(i) ? 'border-[var(--success)] text-[var(--success)] bg-[var(--card)]' : 'border-[var(--border)] bg-[var(--card)]'}">
+                          ${found.has(i) ? '✓ 봉인 완료: ' : '🔍 심령 #' + (i+1) + ': '}${s.name}
+                        </button>
+                      `).join('')}
+                    </div>
+                  `}
+
+                  <div class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[11px] font-bold text-[var(--warning)]">${hintMsg}</div>
+
+                  ${found.size === 5 ? `
+                    <div class="p-3 rounded-xl border-2 border-[var(--success)] bg-[var(--card)] text-center space-y-1">
+                      <div class="text-xs font-bold text-[var(--success)]">✨ 5곳 봉인 완료! PC 바로 옆 키 보관함 4자리 암호 공개!</div>
+                      <div class="text-2xl font-mono font-bold tracking-[0.3em] text-[var(--warning)]">0 7 7 0</div>
+                    </div>
+                    <button id="go-next" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🔑 PC 옆 키 보관함 [0770] → 시작 테이블 책 금고 열기 →</button>
+                  ` : `
+                    <button id="auto-diff" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--card)]">⚡ 5곳 모두 봉인한 상태로 넘어가기</button>
+                  `}
+                </div>
+              `;
+              el.querySelector('#wrong-spot').onclick = () => {
+                miss++; scare = true;
+                hintMsg = '😱 오답 클릭! 클릭한 3×3 영역 방향에서 전체화면 반투명 원혼이 나타납니다!';
+                draw();
+                setTimeout(() => { scare = false; draw(); }, 950);
+              };
+              el.querySelector('#diff-hint').onclick = () => {
+                const rem = spots.find((_, i) => !found.has(i));
+                if (rem) { hintMsg = '💡 힌트: ' + rem.hint; draw(); }
+              };
+              el.querySelectorAll('.spot-btn').forEach(b => {
+                b.onclick = () => {
+                  const idx = Number(b.dataset.si);
+                  found.add(idx);
+                  hintMsg = `✨ 봉인 완료 (${found.size}/5): ${spots[idx].name}`;
+                  draw();
+                };
+              });
+              const ad = el.querySelector('#auto-diff');
+              if (ad) ad.onclick = () => { [0,1,2,3,4].forEach(i => found.add(i)); draw(); };
+              const gn = el.querySelector('#go-next');
+              if (gn) gn.onclick = next;
+            };
+            draw();
+          }
+        },
+        {
+          tab: '6. 키 보관함 & 책 금고',
+          rangeFrac: [0.90, 1.0],
+          zone: 'PC 옆 키 보관함 → 소파 앞 시작 테이블 책 모형 금고',
+          devTitle: '🔑 키 보관함 [0770] 열쇠 → 📖 시작 테이블 책 모형 금고 개봉!',
+          devBadge: 'KEY BOX & BOOK SAFE',
+          hudDev: '키 보관함 & 책 금고',
+          hudAlpha: () => '0770',
+          unlocked: ['entry', 'tabs', 'booths', 'pc', 'safe'],
+          title: '키 보관함 [0770] 열쇠 획득 → 시작 테이블 책 금고 개봉 & 도장!',
+          desc: 'PC 바로 옆 작은 키 보관함에 [0770]을 입력해 열쇠를 꺼낸 뒤, 처음 시작했던 소파 앞 테이블의 [책 모형 금고]를 엽니다! 🏆 탈출 성공 스탬프와 🪙 금화 초콜릿 · 🍬 젤리를 챙겨 퇴장합니다!',
+          offline: '체험 종료 후 모든 기기는 자동 초기화되며, 선생님은 PC 옆 키 보관함(열쇠 투입·0770 잠금) + 시작 테이블 책 금고(간식·도장 보충·잠금) + 태블릿·모형책 원위치만 하면 다음 팀 바로 입장 가능합니다!',
+          render(el) {
+            let opened = false;
+            const draw = () => {
+              el.innerHTML = `
+                <div class="my-auto space-y-3 text-center">
+                  ${!opened ? `
+                    <div class="text-5xl">🔑📖</div>
+                    <h3 class="text-base font-bold">PC 옆 키 보관함 → 시작 테이블 책 모형 금고</h3>
+                    <p class="text-xs text-[var(--muted-foreground)]">PC 옆 작은 키 보관함에 <strong class="font-mono text-[var(--warning)]">[ 0 7 7 0 ]</strong> 입력 → 열쇠를 꺼내 <strong>소파 앞 시작 테이블의 책 모형 금고</strong>를 여세요!</p>
+                    <button id="open-safe" type="button" class="w-full py-3 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">
+                      🔓 키 보관함 [0770] 열쇠로 책 모형 금고 개봉하기!
+                    </button>
+                  ` : `
+                    <div class="p-4 rounded-2xl border-2 border-[var(--success)] bg-[var(--card)] space-y-2">
+                      <div class="stamp-pop inline-block px-4 py-1.5 rounded-xl border-2 border-[var(--warning)] text-sm font-bold text-[var(--warning)]">
+                        🏆 탈출 성공 스탬프 쾅!!
+                      </div>
+                      <div class="text-sm font-bold text-[var(--success)]">🎉 버려진 성에서의 하룻밤 (${courseMinutes}분 코스) 완벽 탈출!</div>
+                      <div class="grid grid-cols-2 gap-2 text-xs text-left pt-2">
+                        <div class="p-2.5 rounded-xl border border-[var(--success)] bg-[var(--content)]">
+                          <div class="font-bold text-[var(--success)]">🏆 성공 팀</div>
+                          <div class="text-[var(--muted-foreground)]">책 금고 속 성공 스탬프 + 🪙 금화 초콜릿 & 🍬 젤리</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)]">
+                          <div class="font-bold">👻 시간초과·실패 팀</div>
+                          <div class="text-[var(--muted-foreground)]">출구 스태프 체험 완료 스탬프</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="text-xs text-[var(--muted-foreground)]">
+                      ⏱ 스태프 1인 리셋: 모든 웹 기기 ${courseMinutes}분 자동 초기화 + PC 옆 키 보관함(0770) & 시작 테이블 책 금고 재잠금!
+                    </div>
+                  `}
+                </div>
+              `;
+              const btn = el.querySelector('#open-safe');
+              if (btn) btn.onclick = () => { opened = true; draw(); };
+            };
+            draw();
+          }
+        }
+      ];
+
+      let cur = 0;
+      let autoTimer = null;
+
+      const tabsEl = document.getElementById('scene-tabs');
+      const boardEl = document.getElementById('unlock-board');
+      const stageEl = document.getElementById('stage-screen');
+      const autoBtn = document.getElementById('autoplay-btn');
+
+      function stopAuto() {
+        if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+        autoBtn.textContent = '▶ 전체 흐름 자동 보기';
+      }
+
+      function syncCourseBtns() {
+        document.querySelectorAll('.course-min-btn').forEach(btn => {
+          const m = Number(btn.dataset.cmin);
+          if (m === courseMinutes) {
+            btn.className = 'course-min-btn px-2 py-0.5 rounded-lg text-[11px] font-bold border border-[var(--warning)] bg-[var(--warning)] text-black';
+          } else {
+            btn.className = 'course-min-btn px-2 py-0.5 rounded-lg text-[11px] font-bold border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]';
+          }
+        });
+      }
+
+      function renderScene(idx) {
+        cur = Math.max(0, Math.min(SCENES.length - 1, idx));
+        const s = SCENES[cur];
+        const totalSec = courseMinutes * 60;
+        const startSec = totalSec * s.rangeFrac[0];
+        const endSec = totalSec * s.rangeFrac[1];
+        const remSec = Math.max(45, totalSec - startSec);
+
+        document.getElementById('step-counter').textContent = `단계 ${cur + 1} / ${SCENES.length}`;
+        document.getElementById('device-title').textContent = s.devTitle;
+        document.getElementById('device-badge').textContent = s.devBadge;
+        document.getElementById('hud-dev').textContent = s.hudDev;
+        document.getElementById('hud-alpha').textContent = typeof s.hudAlpha === 'function' ? s.hudAlpha() : s.hudAlpha;
+        document.getElementById('hud-clock').textContent = fmtMMSS(remSec);
+        document.getElementById('info-time').textContent = `${fmtMMSS(startSec)} ~ ${fmtMMSS(endSec)} (남은 ${fmtMMSS(remSec)})`;
+        document.getElementById('info-zone').textContent = s.zone;
+        document.getElementById('info-title').textContent = s.title;
+        document.getElementById('info-desc').textContent = s.desc;
+        document.getElementById('info-offline').textContent = s.offline;
+
+        tabsEl.innerHTML = SCENES.map((sc, i) => `
+          <button type="button" data-i="${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+            i === cur ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : i < cur ? 'bg-[var(--content)] text-[var(--success)] border-[var(--success)]'
+            : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]'
+          }">${sc.tab}</button>
+        `).join('');
+        tabsEl.querySelectorAll('button').forEach(b => b.onclick = () => { stopAuto(); renderScene(Number(b.dataset.i)); });
+
+        boardEl.innerHTML = LOCKS.map(lk => {
+          const ok = s.unlocked.includes(lk.id);
+          return `
+            <div class="p-2.5 rounded-xl border ${ok ? 'border-[var(--success)]' : 'border-[var(--border)]'} bg-[var(--content)] flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold truncate">${lk.label}</div>
+                <div class="text-[var(--muted-foreground)] truncate">${lk.way}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg font-bold shrink-0 ${ok ? 'bg-[var(--success)] text-black' : 'border border-[var(--border)] text-[var(--muted-foreground)]'}">
+                ${ok ? '완료' : '대기'}
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        s.render(stageEl, () => renderScene(cur + 1));
+      }
+
+      document.querySelectorAll('.course-min-btn').forEach(btn => {
+        btn.onclick = () => {
+          courseMinutes = Number(btn.dataset.cmin);
+          syncCourseBtns();
+          renderScene(cur);
+        };
+      });
+
+      document.getElementById('prev-scene-btn').onclick = () => { stopAuto(); renderScene(cur - 1); };
+      document.getElementById('next-scene-btn').onclick = () => { stopAuto(); renderScene(cur + 1); };
+      autoBtn.onclick = () => {
+        if (autoTimer) { stopAuto(); return; }
+        if (cur === SCENES.length - 1) renderScene(0);
+        autoBtn.textContent = '⏸ 자동 재생 중지';
+        autoTimer = setInterval(() => {
+          if (cur < SCENES.length - 1) renderScene(cur + 1);
+          else stopAuto();
+        }, 3800);
+      };
+
+      syncCourseBtns();
+      renderScene(0);
+    })();
+  </script>
+</body>
+</html>
+

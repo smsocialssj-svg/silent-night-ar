@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#040207">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>사일런트 나이트 PC 터미널 — 보안 로그인 &amp; 심령 틀린그림찾기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./game-config.js"></script>
+  <script src="./booth-sync.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #040207;
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .title-font { font-family: 'Black Han Sans', sans-serif; }
+    .serif-font { font-family: 'Gowun Batang', serif; }
+
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background:
+        radial-gradient(circle at center, transparent 48%, rgba(3, 1, 8, 0.78) 100%),
+        linear-gradient(rgba(18, 10, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
+      background-size: 100% 100%, 100% 3px;
+    }
+
+    /* 오답 클릭 시 9분할 칸 한정 점프스케어 오버레이 (화면 전체 암전·흔들림 제거!) */
+    #jumpscare-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: transparent;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #jumpscare-overlay.active {
+      display: flex;
+    }
+    @keyframes scareShake {
+      0% { transform: translate(0, 0) scale(1.04); }
+      25% { transform: translate(-16px, 10px) scale(1.09); }
+      50% { transform: translate(16px, -12px) scale(1.06); }
+      75% { transform: translate(-12px, -8px) scale(1.12); }
+      100% { transform: translate(12px, 11px) scale(1.04); }
+    }
+
+    canvas.diff-canvas {
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    /* 21인치 PC(16:9 FHD)에서 제목 배너 없이 좌·우 정사각형 캔버스가 화면을 양분할로 최대 크기 채움 */
+    .pc-canvas-fit {
+      width: min(79vh, 46vw, 820px);
+      height: min(79vh, 46vw, 820px);
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="crt-overlay"></div>
+
+  <!-- 오답 클릭 시 즉각 9분할 칸 한정 점프스케어 오버레이 -->
+  <div id="jumpscare-overlay">
+    <canvas id="scare-canvas" class="w-full h-full"></canvas>
+    <div id="jumpscare-label" class="hidden"></div>
+  </div>
+
+  <!-- 상단 고정 바 (슬림화: 21인치 PC 한 화면 최적화) -->
+  <header class="relative z-20 px-4 py-2 bg-black/85 border-b border-red-900/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-red-950 border border-red-500/60 text-red-300">PC TERMINAL</span>
+      <span id="header-title" class="title-font text-lg sm:text-xl text-amber-200 tracking-wide">사일런트 나이트: 버려진 성에서의 하룻밤</span>
+      <span id="pc-auto-reset-pill" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-950/90 border border-amber-400/50 text-amber-200">
+        ⏱ 자동 리셋 10:00
+      </span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="./device-hub.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 text-xs font-bold">
+        🏠 목록
+      </a>
+      <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/95 border border-red-500/40">
+        <button id="ambient-toggle-btn" type="button" class="px-2.5 py-0.5 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-black transition">
+          🔊 스피커 배경음 켜기
+        </button>
+        <select id="pc-bgm-track" class="bg-black/80 text-amber-200 text-[11px] font-bold px-2 py-0.5 rounded border border-slate-700 outline-none">
+          <option value="./assets/bgm_silent_night_musicbox.wav">🎵 단조 오르골 (고요한 밤)</option>
+          <option value="./assets/bgm_dark_gallery_ambient.wav">🌫️ 자정의 전시실 (무멜로디)</option>
+        </select>
+        <input id="pc-bgm-volume" type="range" min="0" max="100" value="70" title="배경음 볼륨" class="w-16 accent-amber-400">
+      </div>
+      <button id="staff-cfg-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold">
+        ⚙️ 스태프 설정
+      </button>
+      <button id="fullscreen-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-xs font-bold">
+        ⛶ 전체화면
+      </button>
+      <button id="relock-btn" type="button" class="px-3 py-1.5 rounded-lg bg-red-950 hover:bg-red-900 border border-red-500/50 text-red-200 text-xs font-bold hidden">
+        🔒 다음 팀 잠금 초기화
+      </button>
+      <audio id="pc-bgm-audio" src="./assets/bgm_silent_night_musicbox.wav" loop preload="auto"></audio>
+    </div>
+  </header>
+
+  <!-- 2분 자동 힌트 배너 -->
+  <div id="pc-hint-banner" class="hidden relative z-20 mx-auto max-w-2xl w-[94%] mt-3 p-3.5 rounded-2xl bg-sky-950/95 border border-sky-400/60 shadow-lg">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div id="pc-hint-title" class="text-xs font-black text-sky-300 mb-1">💡 2분 자동 힌트</div>
+        <p id="pc-hint-body" class="text-xs text-slate-100 leading-relaxed"></p>
+      </div>
+      <button id="pc-hint-close" type="button" class="text-sky-300 hover:text-white text-sm font-black px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- 1단계: PC 보안 로그인 잠금 화면 -->
+  <main id="screen-login" class="relative z-10 flex-1 flex items-center justify-center p-6">
+    <div id="login-card" class="max-w-md w-full bg-gradient-to-b from-[#140d1a]/95 to-[#09050e]/95 border-2 border-red-500/45 rounded-3xl p-7 text-center shadow-[0_0_60px_rgba(185,28,28,0.25)]">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-red-950/80 border border-red-400/50 flex items-center justify-center text-3xl shadow-lg">
+        💻
+      </div>
+      <div class="text-xs font-black tracking-widest text-red-400 mb-1">GALLERY SECURITY TERMINAL</div>
+      <h1 id="login-title" class="title-font text-3xl text-white mb-2">전시실 보안 터미널 잠김</h1>
+      <p id="login-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+        커튼 탈의실 4칸(A조·B조)에서 모은 영문 5글자를 조합해<br>
+        <strong class="text-amber-300">컴퓨터 로그인 비밀번호</strong>를 입력하세요.
+      </p>
+
+      <div class="flex items-center justify-center gap-2 mb-4 text-xs">
+        <span id="login-attempt-pill" class="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300 font-bold">
+          남은 시도: 5회 (1차)
+        </span>
+      </div>
+
+      <form id="login-form" class="space-y-3">
+        <input id="login-input" type="password" autocomplete="off" placeholder="5글자 영문 비밀번호 입력"
+               class="w-full text-center tracking-[0.25em] uppercase bg-black/85 border-2 border-slate-600 focus:border-amber-400 rounded-2xl px-4 py-3.5 text-lg font-mono font-black text-white focus:outline-none" />
+        <div id="login-error" class="text-xs font-bold text-red-400 min-h-[18px]"></div>
+        <button id="login-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white font-black text-base border border-amber-300/50 shadow-xl transition active:scale-95">
+          🔓 터미널 로그인 (ENTER)
+        </button>
+      </form>
+
+      <div id="pc-lockout-box" class="hidden mt-4 p-4 rounded-2xl bg-red-950/90 border border-red-400/70">
+        <div class="text-xs font-black text-red-300 mb-1">⚠️ 5회 연속 오답 — 1분 보안 잠금!</div>
+        <div id="pc-lockout-timer" class="title-font text-4xl text-white my-1">01:00</div>
+        <p class="text-[11px] text-red-200">잠금 해제 후 5회 추가 오답(누적 10회) 시 미션 실패 처리됩니다.</p>
+      </div>
+
+      <div id="pc-failed-box" class="hidden mt-4 p-4 rounded-2xl bg-red-950 border-2 border-red-500">
+        <div class="title-font text-2xl text-red-300 mb-1">🚨 누적 10회 오답 — 미션 실패</div>
+        <p class="text-xs text-slate-200 leading-relaxed">
+          터미널 보안이 영구 봉쇄되었습니다.<br>출구 스태프에게 <strong class="text-amber-300">👻 체험 완료 스탬프</strong>를 받아주세요!
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2단계: 최종 미션 — 심령 틀린그림찾기 5곳 (배너 없이 양분할 초대형 그림 중심!) -->
+  <main id="screen-diff" class="relative z-10 flex-1 flex flex-col items-center justify-center px-3 py-1.5 sm:px-4 sm:py-2 hidden">
+    <div class="max-w-[1760px] w-full space-y-2">
+      <!-- 좌/우 양분할 초대형 캔버스 -->
+      <div class="flex flex-col md:flex-row items-center justify-center gap-3">
+        <div class="bg-black/80 border-2 border-slate-700 rounded-2xl p-2">
+          <div class="flex justify-between items-center text-[11px] font-bold mb-1 px-1">
+            <span class="text-slate-300">🖼️ 원본 초상화</span>
+            <span class="text-slate-500">ORIGINAL</span>
+          </div>
+          <canvas id="canvas-orig" width="600" height="600" class="pc-canvas-fit aspect-square rounded-xl block bg-black mx-auto"></canvas>
+        </div>
+
+        <div class="bg-black/80 border-2 border-red-500/60 rounded-2xl p-2 shadow-[0_0_30px_rgba(220,38,38,0.2)]">
+          <div class="flex justify-between items-center text-[11px] font-bold mb-1 px-1">
+            <span class="text-red-300">👻 저주받은 초상화 (다른 5곳 클릭!)</span>
+            <span class="text-amber-300">오답 클릭 시 원혼 반응</span>
+          </div>
+          <canvas id="canvas-cursed" width="600" height="600" class="diff-canvas pc-canvas-fit aspect-square rounded-xl block bg-black mx-auto"></canvas>
+        </div>
+      </div>
+
+      <!-- 하단 통합 1줄 바 (발견 수 + 오답 수 + 힌트 + 상태 메시지 + 체크리스트) -->
+      <div id="diff-status-bar" class="bg-black/85 border border-slate-700 rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-amber-400/50 text-amber-300 font-bold">
+            발견 <strong id="found-counter" class="text-white font-mono text-sm ml-1">0 / 5</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-red-500/40 text-red-400 font-bold">
+            오답 <strong id="miss-counter" class="text-red-200 font-mono text-sm ml-1">0</strong>
+          </span>
+          <button id="diff-hint-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-400/50 text-sky-300 text-xs font-black transition">
+            💡 힌트
+          </button>
+        </div>
+        <div id="diff-message" class="font-bold text-amber-200 text-xs truncate">
+          🕯️ 왼쪽 원본과 비교해 오른쪽 그림에서 달라진 5곳을 클릭하세요!
+        </div>
+        <div id="found-pills" class="flex flex-wrap gap-1"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3단계: 최종 해독 성공 (PC 옆 키 보관함 0770 열쇠 → 시작 테이블 책 모형 금고 안내) -->
+  <main id="screen-clear" class="relative z-10 flex-1 flex items-center justify-center p-6 hidden">
+    <div class="max-w-lg w-full bg-gradient-to-b from-[#1a1019]/95 to-[#09050e]/95 border-2 border-amber-400/70 rounded-3xl p-8 text-center shadow-[0_0_70px_rgba(251,191,36,0.3)] space-y-5">
+      <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black">
+        FINAL MISSION CLEAR!
+      </div>
+      <h2 id="final-title" class="title-font text-4xl text-white">저주의 그림 봉인 완료!</h2>
+      <p id="final-subtitle" class="serif-font text-sm text-amber-100/90 leading-relaxed">
+        PC 바로 옆 작은 <strong>키 보관함</strong>에 아래 4자리 암호를 입력해 열쇠를 꺼낸 뒤,<br>
+        처음 시작했던 <strong>소파 앞 테이블의 [책 모형 금고]</strong>를 여세요!
+      </p>
+
+      <div class="py-5 px-6 rounded-2xl bg-gradient-to-r from-amber-950/95 via-red-950/95 to-amber-950/95 border-2 border-amber-400 shadow-2xl">
+        <div class="text-xs font-bold text-amber-300 tracking-widest">🔑 PC 바로 옆 키 보관함 암호 (4자리)</div>
+        <div id="final-box-code" class="title-font text-6xl text-white tracking-[0.28em] mt-2">0770</div>
+        <div id="stamp-success-guide" class="text-xs text-amber-100 mt-3 leading-relaxed">
+          🔑 PC 옆 키 보관함[0770] 열쇠 획득 → 📖 시작 테이블 책 모형 금고 개봉 → 🏆 탈출 성공 스탬프 + 🪙 금화 초콜릿 &amp; 🍬 젤리!
+        </div>
+      </div>
+
+      <div id="clear-stats" class="text-xs text-slate-300 font-mono"></div>
+
+      <button id="clear-relock-btn" type="button" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-600 text-slate-200 font-black text-sm transition">
+        🔄 다음 팀을 위해 PC 터미널 다시 잠그기 (RESET)
+      </button>
+    </div>
+  </main>
+
+  <!-- 스태프용 암호 변경 모달 -->
+  <div id="cfg-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="bg-[#120e18] border-2 border-amber-400/50 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h3 class="title-font text-xl text-amber-200">⚙️ 스태프용 부스 암호 설정</h3>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">PC 로그인 비밀번호 (영문/숫자)</label>
+          <input id="cfg-login-pw" type="text" class="w-full bg-black border border-slate-600 rounded-xl px-3 py-2 text-white font-mono font-bold uppercase" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">PC 옆 키 보관함 암호 (4자리)</label>
+          <input id="cfg-box-code" type="text" class="w-full bg-black border border-slate-600 rounded-xl px-3 py-2 text-white font-mono font-bold" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-slate-300 font-bold">심령 형체 명도 강도 (현장 모니터 조절)</label>
+            <span id="cfg-intensity-val" class="font-mono font-bold text-amber-300">1.0</span>
+          </div>
+          <input id="cfg-intensity" type="range" min="0.6" max="1.6" step="0.1" value="1.0" class="w-full accent-amber-500" />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+            <span>0.6 (극악 심령)</span><span>1.0 (권장 고난이도)</span><span>1.6 (선명)</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="cfg-reset-default-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 text-xs font-bold">기본값 복원</button>
+        <button id="cfg-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">취소</button>
+        <button id="cfg-save-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black">저장 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // 통합 설정 파일(game-config.js) 연동 + 스태프 현장 임시 수정 지원
+      const GCFG = window.GAME_CONFIG || {};
+      const SYS = GCFG.system || { autoResetMinutes: 20, autoHintSeconds: 90, maxAttemptsPerLock: 5, lockoutSeconds: 60, maxTotalAttempts: 10 };
+      const PCCFG = GCFG.pcTerminal || {};
+
+      let loginPassword = (localStorage.getItem('sn_pc_pw_v2') || PCCFG.password || 'GHOST').toUpperCase();
+      let finalBoxCode = localStorage.getItem('sn_box_code_v3') || PCCFG.finalSafeCode || '0770';
+      let spiritIntensity = Number(localStorage.getItem('sn_spirit_int_v1') || PCCFG.spiritIntensity || 1.0);
+      if (!Number.isFinite(spiritIntensity)) spiritIntensity = 1.0;
+
+      // 문구 반영
+      if (GCFG.meta && GCFG.meta.title) document.getElementById('header-title').textContent = GCFG.meta.title;
+      if (PCCFG.loginTitle) document.getElementById('login-title').textContent = PCCFG.loginTitle;
+      if (PCCFG.loginDescription) document.getElementById('login-desc').textContent = PCCFG.loginDescription;
+      if (PCCFG.loginPlaceholder) document.getElementById('login-input').placeholder = PCCFG.loginPlaceholder;
+      if (PCCFG.jumpscareText) document.getElementById('jumpscare-label').textContent = PCCFG.jumpscareText;
+      if (PCCFG.finalTitle) document.getElementById('final-title').textContent = PCCFG.finalTitle;
+      if (PCCFG.finalSubtitle) document.getElementById('final-subtitle').textContent = PCCFG.finalSubtitle;
+      if (PCCFG.stampSuccessText) document.getElementById('stamp-success-guide').textContent = PCCFG.stampSuccessText;
+
+      const diffLabels = PCCFG.diffLabels || [];
+
+      // 5곳의 고난이도 심령사진 이상 현상 (채도 0 · 2번과 동일한 투명도/명도 기법으로 통일!)
+      const DIFFERENCES = [
+        { id: 1, name: diffLabels[0] || '좌측 그림 속에 빙의된 여성의 형체', x: 0.115, y: 0.238, r: 0.072, hint: '왼쪽 위, 아버지 뒤쪽 벽에 걸린 그림(태피스트리) 안쪽을 유심히 들여다보세요!' },
+        { id: 2, name: diffLabels[1] || '부모님 사이 뒤편에 숨은 그림자 형체', x: 0.340, y: 0.212, r: 0.064, hint: '아버지와 어머니 머리 사이, 트리 왼쪽 뒤 어두운 틈에 누군가 서 있습니다!' },
+        { id: 3, name: diffLabels[2] || '트리 옆으로 고개를 내민 남자의 모습', x: 0.688, y: 0.255, r: 0.068, hint: '오른쪽 위, 트리 나뭇가지 옆 어두운 틈에서 누군가 고개를 빼꼼 내밀고 있습니다!' },
+        { id: 4, name: diffLabels[3] || '남자아이 어깨에 올려진 창백한 손', x: 0.822, y: 0.562, r: 0.066, hint: '오른쪽 아래, 남자아이의 오른쪽 어깨 위(벽난로 쪽)를 원본과 비교해 보세요!' },
+        { id: 5, name: diffLabels[4] || '벽난로 안에 웅크린 어린 아기의 형체', x: 0.942, y: 0.578, r: 0.070, hint: '오른쪽 끝, 어두운 벽난로 아궁이 안쪽을 가까이에서 자세히 들여다보세요!' }
+      ];
+
+      // 보안 잠금 & 자동 리셋(10분) & 자동 힌트(2분) 상태
+      let loginFails = 0;
+      let pcLockoutLeft = 0;
+      let pcLockoutTimer = null;
+      let pcAutoResetLeft = 0;
+      let pcAutoResetTimer = null;
+      let pcAutoHintTimer = null;
+      let pcFailed = false;
+
+      const pcResetPill = document.getElementById('pc-auto-reset-pill');
+      const pcHintBanner = document.getElementById('pc-hint-banner');
+      const pcHintTitle = document.getElementById('pc-hint-title');
+      const pcHintBody = document.getElementById('pc-hint-body');
+      const pcLockoutBox = document.getElementById('pc-lockout-box');
+      const pcLockoutTimerEl = document.getElementById('pc-lockout-timer');
+      const pcFailedBox = document.getElementById('pc-failed-box');
+      const loginAttemptPill = document.getElementById('login-attempt-pill');
+
+      function fmtMMSS(sec) {
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      }
+
+      function clearPcTimers() {
+        if (pcLockoutTimer) { clearInterval(pcLockoutTimer); pcLockoutTimer = null; }
+        if (pcAutoResetTimer) { clearInterval(pcAutoResetTimer); pcAutoResetTimer = null; }
+        if (pcAutoHintTimer) { clearTimeout(pcAutoHintTimer); pcAutoHintTimer = null; }
+      }
+
+      function startPcAutoReset() {
+        if (pcAutoResetTimer) clearInterval(pcAutoResetTimer);
+        const mins = Math.max(1, Number(SYS.autoResetMinutes) || 20);
+        pcAutoResetLeft = mins * 60;
+        pcResetPill.classList.remove('hidden');
+        pcResetPill.textContent = `⏱ 자동 리셋 ${fmtMMSS(pcAutoResetLeft)}`;
+        pcAutoResetTimer = setInterval(() => {
+          pcAutoResetLeft -= 1;
+          if (pcAutoResetLeft <= 0) {
+            showLoginScreen();
+          } else {
+            pcResetPill.textContent = `⏱ 자동 리셋 ${fmtMMSS(pcAutoResetLeft)}`;
+          }
+        }, 1000);
+      }
+
+      let pcHintArmedMode = null;
+      function schedulePcAutoHint(mode) {
+        if (pcHintArmedMode === mode) return;
+        pcHintArmedMode = mode;
+        if (pcAutoHintTimer) clearTimeout(pcAutoHintTimer);
+        pcHintBanner.classList.add('hidden');
+        const sec = Math.max(10, Number(SYS.autoHintSeconds) || 90);
+        pcAutoHintTimer = setTimeout(() => {
+          if (mode === 'login' && !screenLogin.classList.contains('hidden') && !pcFailed) {
+            pcHintTitle.textContent = PCCFG.loginAutoHintTitle || '💡 자동 힌트 — PC 비밀번호';
+            pcHintBody.textContent = PCCFG.loginAutoHintText || '탈의실 4칸에서 모은 영문 5글자를 조합해 입력해 보세요!';
+            pcHintBanner.classList.remove('hidden');
+          } else if (mode === 'diff' && !screenDiff.classList.contains('hidden')) {
+            pcHintTitle.textContent = PCCFG.diffAutoHintTitle || '💡 자동 힌트 — 심령사진 이상 현상';
+            pcHintBody.textContent = PCCFG.diffAutoHintText || '오른쪽 그림의 어두운 배경 5곳을 유심히 비교해 보세요!';
+            pcHintBanner.classList.remove('hidden');
+          }
+        }, sec * 1000);
+      }
+
+      function updateLoginAttemptUI() {
+        const per = SYS.maxAttemptsPerLock || 5;
+        const maxT = SYS.maxTotalAttempts || 10;
+        const stage = loginFails < per ? 1 : 2;
+        const remain = stage === 1 ? (per - loginFails) : (maxT - loginFails);
+        loginAttemptPill.textContent = `남은 시도: ${Math.max(0, remain)}회 (${stage}차 · 누적 오답 ${loginFails}/${maxT})`;
+      }
+
+      document.getElementById('pc-hint-close').addEventListener('click', () => pcHintBanner.classList.add('hidden'));
+
+      const foundIds = new Set();
+      let missCount = 0;
+      let hintTargetId = null;
+      let portraitImg = null;
+      let scareImg = null;
+      let spiritLumaSprite = null;
+      let scareRunning = false;
+
+      const screenLogin = document.getElementById('screen-login');
+      const screenDiff = document.getElementById('screen-diff');
+      const screenClear = document.getElementById('screen-clear');
+      const relockBtn = document.getElementById('relock-btn');
+
+      const canvasOrig = document.getElementById('canvas-orig');
+      const ctxOrig = canvasOrig.getContext('2d');
+      const canvasCursed = document.getElementById('canvas-cursed');
+      const ctxCursed = canvasCursed.getContext('2d');
+      const scareOverlay = document.getElementById('jumpscare-overlay');
+      const scareCanvas = document.getElementById('scare-canvas');
+      const scareCtx = scareCanvas.getContext('2d');
+
+      /* =====================================================================
+       * 스피커 연속 재생용 고품질 호러 BGM (WAV 심리스 루프) + Web Audio 효과음
+       * ===================================================================== */
+      class TerminalAudio {
+        constructor() {
+          this.ctx = null;
+          this.ambientEnabled = true;
+          this.ambientRunning = false;
+          this.bgmEl = document.getElementById('pc-bgm-audio');
+          this.baseVolume = 0.7;
+          this.duckTimer = null;
+          if (this.bgmEl) this.bgmEl.volume = this.baseVolume;
+        }
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        }
+        setVolume(vol01) {
+          this.baseVolume = Math.max(0, Math.min(1, Number(vol01) || 0));
+          if (this.bgmEl) this.bgmEl.volume = this.baseVolume;
+        }
+        setTrack(src) {
+          if (!this.bgmEl) return;
+          const wasPlaying = !this.bgmEl.paused;
+          this.bgmEl.src = src;
+          this.bgmEl.loop = true;
+          this.bgmEl.volume = this.baseVolume;
+          if (wasPlaying || this.ambientRunning) {
+            this.bgmEl.play().then(() => { this.ambientRunning = true; this.syncUI(); }).catch(() => {});
+          }
+        }
+        syncUI() {
+          const btn = document.getElementById('ambient-toggle-btn');
+          if (!btn || !this.bgmEl) return;
+          if (!this.bgmEl.paused) {
+            btn.textContent = '⏸ 배경음 재생 중';
+            btn.className = 'px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition';
+          } else {
+            btn.textContent = '🔊 스피커 배경음 켜기';
+            btn.className = 'px-2.5 py-0.5 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-black transition';
+          }
+        }
+        startAmbient() {
+          if (!this.ambientEnabled || !this.bgmEl) return;
+          this.init();
+          this.bgmEl.loop = true;
+          this.bgmEl.volume = this.baseVolume;
+          if (!this.bgmEl.paused) {
+            this.ambientRunning = true;
+            this.syncUI();
+            return;
+          }
+          this.bgmEl.play().then(() => {
+            this.ambientRunning = true;
+            this.syncUI();
+          }).catch(() => {
+            this.syncUI();
+          });
+        }
+        stopAmbient() {
+          this.ambientRunning = false;
+          if (this.duckTimer) { clearTimeout(this.duckTimer); this.duckTimer = null; }
+          if (this.bgmEl) {
+            try { this.bgmEl.pause(); } catch (_) {}
+          }
+          this.syncUI();
+        }
+        duckAmbient(durationSec = 1.4) {
+          if (!this.bgmEl || this.bgmEl.paused) return;
+          if (this.duckTimer) clearTimeout(this.duckTimer);
+          this.bgmEl.volume = Math.max(0.05, this.baseVolume * 0.18);
+          this.duckTimer = setTimeout(() => {
+            if (this.bgmEl) this.bgmEl.volume = this.baseVolume;
+            this.duckTimer = null;
+          }, durationSec * 1000);
+        }
+        playUnlock() {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + i * 0.08);
+            g.gain.setValueAtTime(0.12, now + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.38);
+          });
+        }
+        playFound() {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          [880, 1318.5].forEach((f, i) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(f, now + i * 0.07);
+            g.gain.setValueAtTime(0.13, now + i * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.3);
+          });
+        }
+        playJumpscare(pitchScale = 1.0) {
+          this.init();
+          if (!this.ctx) return;
+          this.duckAmbient(1.4);
+          const now = this.ctx.currentTime;
+          const p = Math.max(0.65, Math.min(1.4, Number(pitchScale) || 1.0));
+          // 노이즈 비명 파열
+          const len = this.ctx.sampleRate * 1.15;
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.5));
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buf;
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'bandpass';
+          flt.frequency.setValueAtTime(1500 * p, now);
+          flt.frequency.exponentialRampToValueAtTime(420 * p, now + 1.0);
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(0.20, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+          noise.connect(flt); flt.connect(ng); ng.connect(this.ctx.destination);
+          noise.start(now);
+
+          [670, 725, 1140, 1520].forEach((f) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(f * p, now);
+            o.frequency.exponentialRampToValueAtTime(f * p * 0.42, now + 0.92);
+            g.gain.setValueAtTime(0.095, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(now); o.stop(now + 0.98);
+          });
+
+          const sub = this.ctx.createOscillator();
+          const sg = this.ctx.createGain();
+          sub.type = 'square';
+          sub.frequency.setValueAtTime(98 * (0.85 + p * 0.15), now);
+          sub.frequency.exponentialRampToValueAtTime(30, now + 0.72);
+          sg.gain.setValueAtTime(0.18, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+          sub.connect(sg); sg.connect(this.ctx.destination);
+          sub.start(now); sub.stop(now + 0.8);
+        }
+      }
+      const audio = new TerminalAudio();
+
+      /* =====================================================================
+       * 순수 명도(채도 0) 심령사진 스프라이트 추출 & 고난이도 합성 렌더링
+       * ===================================================================== */
+      function loadImage(src) {
+        return new Promise((res) => {
+          const img = new Image();
+          img.onload = () => res(img);
+          img.onerror = () => res(null);
+          img.src = src;
+        });
+      }
+
+      function buildSpiritLumaSprite(img) {
+        if (!img) return null;
+        const size = 256;
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        // 얼굴 중심부 크롭
+        octx.drawImage(img, img.width * 0.14, img.height * 0.04, img.width * 0.72, img.height * 0.78, 0, 0, size, size);
+        try {
+          const imgData = octx.getImageData(0, 0, size, size);
+          const d = imgData.data;
+          const cx = size * 0.5;
+          const cy = size * 0.48;
+          for (let y = 0; y < size; y++) {
+            for (let x = 0; x < size; x++) {
+              const i = (y * size + x) * 4;
+              // 순수 명도(Luminance) 계산 — 채도 완전 제거 후 고딕 유화 톤 미세 일치
+              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const nx = (x - cx) / (size * 0.44);
+              const ny = (y - cy) / (size * 0.48);
+              const radial = Math.max(0, 1 - (nx * nx + ny * ny));
+              const feather = Math.pow(radial, 1.35);
+              // 검은 배경만 투명화하고 이목구비 명도 대비를 또렷하게 보존
+              const lumaAlpha = Math.max(0, Math.min(1, (lum - 14) / 140));
+              const boosted = Math.min(255, lum * 1.15);
+              d[i]     = Math.min(255, boosted * 0.96);
+              d[i + 1] = Math.min(255, boosted * 0.93);
+              d[i + 2] = Math.min(255, boosted * 0.88);
+              d[i + 3] = Math.round(255 * lumaAlpha * feather);
+            }
+          }
+          octx.putImageData(imgData, 0, 0);
+        } catch (_) {
+          // CORS fallback
+        }
+        return off;
+      }
+
+      function drawGhostLumaFace(ctx, cx, cy, dw, dh, alpha, rot = 0, flipX = false) {
+        if (!spiritLumaSprite) return;
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (rot) ctx.rotate(rot);
+        if (flipX) ctx.scale(-1, 1);
+        // 1) 미세한 어두운 음영 바탕(눈·윤곽이 배경에 묻히지 않도록)
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = Math.min(0.65, alpha * 0.52);
+        ctx.filter = 'blur(0.75px) grayscale(100%) contrast(1.32)';
+        ctx.drawImage(spiritLumaSprite, -dw / 2, -dh / 2, dw, dh);
+        // 2) 채도 0 창백한 심령 명도 레이어
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = Math.min(0.88, alpha);
+        ctx.filter = 'blur(0.75px) grayscale(100%) contrast(1.22)';
+        ctx.drawImage(spiritLumaSprite, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+      }
+
+      function renderDiffCanvases() {
+        const w = canvasOrig.width;
+        const h = canvasOrig.height;
+        const I = spiritIntensity;
+
+        ctxOrig.fillStyle = '#07040a';
+        ctxOrig.fillRect(0, 0, w, h);
+        ctxCursed.fillStyle = '#07040a';
+        ctxCursed.fillRect(0, 0, w, h);
+
+        if (portraitImg) {
+          ctxOrig.drawImage(portraitImg, 0, 0, w, h);
+          ctxCursed.drawImage(portraitImg, 0, 0, w, h);
+        }
+
+        // 오른쪽 저주받은 초상화에 5가지 "채도 0 · 2번과 동일한 투명도" 심령 형체 합성!
+        ctxCursed.save();
+
+        // -----------------------------------------------------------------
+        // 1) 좌측 위 그림(태피스트리) 속에 빙의된 듯한 긴 머리 여성의 형체
+        // -----------------------------------------------------------------
+        ctxCursed.save();
+        ctxCursed.translate(w * 0.115, h * 0.238);
+        ctxCursed.rotate(0.06);
+        ctxCursed.filter = 'blur(1.3px)';
+        // 길게 흘러내린 어두운 머리카락 윤곽 (그림 속에 스며든 느낌)
+        ctxCursed.globalCompositeOperation = 'multiply';
+        ctxCursed.fillStyle = `rgba(12, 10, 10, ${Math.min(0.75, 0.48 * I)})`;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(0, 6, w * 0.044, h * 0.068, 0, 0, Math.PI * 2);
+        ctxCursed.fill();
+        // 창백한 여성 얼굴 + 목선 (2번과 동일한 screen 명도)
+        ctxCursed.globalCompositeOperation = 'screen';
+        const f1G = ctxCursed.createRadialGradient(0, -8, 2, 0, -6, w * 0.042);
+        f1G.addColorStop(0, `rgba(182, 176, 165, ${Math.min(0.55, 0.25 * I)})`);
+        f1G.addColorStop(0.58, `rgba(138, 132, 122, ${Math.min(0.42, 0.14 * I)})`);
+        f1G.addColorStop(1, 'rgba(90, 86, 80, 0)');
+        ctxCursed.fillStyle = f1G;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(0, -8, w * 0.025, h * 0.036, 0, 0, Math.PI * 2);
+        ctxCursed.fill();
+        // 희미한 목·어깨·드레스 깃 명도
+        ctxCursed.fillStyle = `rgba(154, 148, 138, ${Math.min(0.4, 0.14 * I)})`;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(0, 26, w * 0.038, h * 0.028, 0, Math.PI, Math.PI * 2);
+        ctxCursed.fill();
+        // 움푹 팬 여성의 눈·입 (그림 속에서 정면을 응시)
+        ctxCursed.globalCompositeOperation = 'multiply';
+        ctxCursed.fillStyle = `rgba(10, 10, 10, ${Math.min(0.82, 0.56 * I)})`;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(-6.5, -10, 4.0, 2.8, -0.08, 0, Math.PI * 2);
+        ctxCursed.ellipse(6.5, -10, 4.0, 2.8, 0.08, 0, Math.PI * 2);
+        ctxCursed.ellipse(0, 3, 2.8, 4.0, 0, 0, Math.PI * 2);
+        ctxCursed.fill();
+        // 그림 위에 스며든 아주 희미한 실사 심령 질감(저투명도)
+        if (spiritLumaSprite) {
+          ctxCursed.globalCompositeOperation = 'screen';
+          ctxCursed.globalAlpha = Math.min(0.35, 0.14 * I);
+          ctxCursed.drawImage(spiritLumaSprite, -w * 0.048, -h * 0.056, w * 0.096, h * 0.112);
+        }
+        ctxCursed.restore();
+
+        // -----------------------------------------------------------------
+        // 2) 아버지와 어머니 사이 어두운 틈 뒤편에 숨어 엿보는 그림자 형체 (기준 투명도!)
+        // -----------------------------------------------------------------
+        ctxCursed.save();
+        ctxCursed.translate(w * 0.340, h * 0.212);
+        ctxCursed.filter = 'blur(1.4px)';
+        const headG = ctxCursed.createRadialGradient(0, -4, 2, 0, 0, w * 0.045);
+        headG.addColorStop(0, `rgba(178, 172, 160, ${Math.min(0.55, 0.24 * I)})`);
+        headG.addColorStop(0.55, `rgba(132, 126, 118, ${Math.min(0.45, 0.13 * I)})`);
+        headG.addColorStop(1, 'rgba(90, 86, 80, 0)');
+        ctxCursed.globalCompositeOperation = 'screen';
+        ctxCursed.fillStyle = headG;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(0, -2, w * 0.026, h * 0.038, -0.05, 0, Math.PI * 2);
+        ctxCursed.fill();
+        ctxCursed.globalCompositeOperation = 'multiply';
+        ctxCursed.fillStyle = `rgba(10, 10, 10, ${Math.min(0.85, 0.58 * I)})`;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(-6, -4, 4.2, 3.2, 0, 0, Math.PI * 2);
+        ctxCursed.ellipse(6, -3, 4.2, 3.2, 0, 0, Math.PI * 2);
+        ctxCursed.ellipse(0, 9, 3.5, 5.2, 0, 0, Math.PI * 2);
+        ctxCursed.fill();
+        ctxCursed.globalCompositeOperation = 'screen';
+        ctxCursed.fillStyle = `rgba(148, 142, 132, ${Math.min(0.4, 0.13 * I)})`;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(0, 32, w * 0.044, h * 0.026, 0, Math.PI, Math.PI * 2);
+        ctxCursed.fill();
+        ctxCursed.restore();
+
+        // -----------------------------------------------------------------
+        // 3) 트리 오른쪽 옆으로 고개를 슬쩍 기울여 내민 남자의 모습 (+0.02~0.03 미세 보강)
+        // -----------------------------------------------------------------
+        ctxCursed.save();
+        ctxCursed.translate(w * 0.688, h * 0.255);
+        ctxCursed.rotate(0.24); // 트리 뒤에서 오른쪽으로 고개를 빼꼼 내민 각도!
+        ctxCursed.filter = 'blur(1.15px)';
+        // 남자의 각진 얼굴 + 긴 턱선 (배경이 어두워 +0.03 미세 상향으로 2번과 동일한 체감 시인성 맞춤)
+        ctxCursed.globalCompositeOperation = 'screen';
+        const mHeadG = ctxCursed.createRadialGradient(2, -4, 2, 0, 0, w * 0.048);
+        mHeadG.addColorStop(0, `rgba(192, 186, 174, ${Math.min(0.60, 0.28 * I)})`);
+        mHeadG.addColorStop(0.58, `rgba(144, 138, 128, ${Math.min(0.48, 0.165 * I)})`);
+        mHeadG.addColorStop(1, 'rgba(90, 86, 80, 0)');
+        ctxCursed.fillStyle = mHeadG;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(0, 0, w * 0.025, h * 0.041, 0, 0, Math.PI * 2);
+        ctxCursed.fill();
+        // 목과 한쪽 정장 칼라/어깨 실루엣
+        ctxCursed.fillStyle = `rgba(158, 152, 142, ${Math.min(0.44, 0.16 * I)})`;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(-10, 34, w * 0.037, h * 0.023, -0.25, Math.PI, Math.PI * 2);
+        ctxCursed.fill();
+        // 짧은 어두운 머리카락 + 짙은 눈썹·눈구멍·콧대·입 음영
+        ctxCursed.globalCompositeOperation = 'multiply';
+        ctxCursed.fillStyle = `rgba(8, 8, 8, ${Math.min(0.88, 0.64 * I)})`;
+        ctxCursed.beginPath();
+        // 짧은 머리 윗부분
+        ctxCursed.ellipse(0, -24, w * 0.025, h * 0.015, 0, Math.PI, Math.PI * 2);
+        ctxCursed.fill();
+        ctxCursed.beginPath();
+        // 움푹 팬 두 눈 & 긴 콧그림자 & 굳게 다문/벌린 입
+        ctxCursed.ellipse(-6.5, -5, 4.4, 2.8, 0, 0, Math.PI * 2);
+        ctxCursed.ellipse(6.5, -4, 4.4, 2.8, 0, 0, Math.PI * 2);
+        ctxCursed.ellipse(0, 4, 2.0, 5.2, 0, 0, Math.PI * 2);
+        ctxCursed.ellipse(0, 14, 5.5, 2.6, 0, 0, Math.PI * 2);
+        ctxCursed.fill();
+        ctxCursed.restore();
+
+        // -----------------------------------------------------------------
+        // 4) 남자아이의 오른쪽 어깨(벽난로 쪽) 위에 살포시 올려진 창백한 손
+        // -----------------------------------------------------------------
+        ctxCursed.save();
+        ctxCursed.translate(w * 0.822, h * 0.562);
+        ctxCursed.rotate(-0.48); // 뒤쪽 어둠에서 어깨를 감싸 안듯 내려온 손 각도
+        ctxCursed.filter = 'blur(1.15px)';
+        const handA = Math.min(0.55, 0.25 * I);
+        // 손이 어깨에 드리우는 미세한 어두운 그림자
+        ctxCursed.globalCompositeOperation = 'multiply';
+        ctxCursed.fillStyle = `rgba(8, 8, 8, ${Math.min(0.7, 0.44 * I)})`;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(2, 6, 18, 12, 0.1, 0, Math.PI * 2);
+        ctxCursed.fill();
+        // 창백한 손등과 손목
+        ctxCursed.globalCompositeOperation = 'screen';
+        const palmG = ctxCursed.createRadialGradient(8, -2, 2, 6, 0, 22);
+        palmG.addColorStop(0, `rgba(186, 180, 168, ${handA * 0.92})`);
+        palmG.addColorStop(0.65, `rgba(142, 136, 126, ${handA * 0.48})`);
+        palmG.addColorStop(1, 'rgba(100, 96, 90, 0)');
+        ctxCursed.fillStyle = palmG;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(8, -2, 14, 11, 0.15, 0, Math.PI * 2);
+        ctxCursed.fill();
+        // 어깨 앞쪽으로 길게 뻗어 감싼 창백한 5개 손가락
+        [
+          [-12, -8, -0.35, 13],
+          [-16, -2, -0.15, 16],
+          [-16,  5,  0.04, 17],
+          [-13, 12,  0.22, 15],
+          [ -2, 15,  0.72, 11]
+        ].forEach(([fx, fy, rot, len]) => {
+          ctxCursed.save();
+          ctxCursed.translate(fx, fy);
+          ctxCursed.rotate(rot);
+          const fg = ctxCursed.createLinearGradient(-len, 0, len, 0);
+          fg.addColorStop(0, `rgba(196, 190, 178, ${handA})`);
+          fg.addColorStop(0.6, `rgba(154, 148, 138, ${handA * 0.72})`);
+          fg.addColorStop(1, 'rgba(100, 96, 90, 0)');
+          ctxCursed.fillStyle = fg;
+          ctxCursed.beginPath();
+          ctxCursed.ellipse(0, 0, len * 0.65, 2.8, 0, 0, Math.PI * 2);
+          ctxCursed.fill();
+          ctxCursed.restore();
+        });
+        ctxCursed.restore();
+
+        // -----------------------------------------------------------------
+        // 5) 우측 벽난로 아궁이 어둠 속에 무릎을 감싸고 웅크린 어린 아기의 형체
+        // -----------------------------------------------------------------
+        ctxCursed.save();
+        ctxCursed.translate(w * 0.942, h * 0.578);
+        ctxCursed.filter = 'blur(1.3px)';
+        const babyA = Math.min(0.55, 0.25 * I);
+        // 웅크린 아기의 작은 몸통·등·접힌 무릎 실루엣
+        ctxCursed.globalCompositeOperation = 'screen';
+        const bBodyG = ctxCursed.createRadialGradient(4, 18, 3, 2, 16, w * 0.050);
+        bBodyG.addColorStop(0, `rgba(174, 168, 156, ${babyA * 0.85})`);
+        bBodyG.addColorStop(0.6, `rgba(128, 122, 114, ${babyA * 0.45})`);
+        bBodyG.addColorStop(1, 'rgba(80, 76, 70, 0)');
+        ctxCursed.fillStyle = bBodyG;
+        ctxCursed.beginPath();
+        // 웅크린 등과 굽힌 무릎 곡선
+        ctxCursed.ellipse(8, 20, w * 0.028, h * 0.036, 0.25, 0, Math.PI * 2);
+        ctxCursed.ellipse(-10, 24, w * 0.020, h * 0.028, -0.2, 0, Math.PI * 2);
+        ctxCursed.fill();
+        // 어린 아기의 둥글고 창백한 작은 머리 (무릎 위로 살짝 내밀어 이쪽을 응시)
+        const bHeadG = ctxCursed.createRadialGradient(-4, -8, 2, -4, -8, w * 0.032);
+        bHeadG.addColorStop(0, `rgba(188, 182, 170, ${babyA})`);
+        bHeadG.addColorStop(0.62, `rgba(140, 134, 124, ${babyA * 0.55})`);
+        bHeadG.addColorStop(1, 'rgba(85, 80, 75, 0)');
+        ctxCursed.fillStyle = bHeadG;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(-4, -8, w * 0.021, h * 0.025, -0.08, 0, Math.PI * 2);
+        ctxCursed.fill();
+        // 무릎을 감싼 아주 작은 양팔
+        ctxCursed.strokeStyle = `rgba(172, 166, 154, ${babyA * 0.72})`;
+        ctxCursed.lineWidth = 4.5;
+        ctxCursed.lineCap = 'round';
+        ctxCursed.beginPath();
+        ctxCursed.moveTo(4, 10);
+        ctxCursed.quadraticCurveTo(-8, 22, -16, 18);
+        ctxCursed.stroke();
+        // 이쪽을 뚫어져라 쳐다보는 어린 아기의 크고 어두운 두 눈 & 작은 입
+        ctxCursed.globalCompositeOperation = 'multiply';
+        ctxCursed.fillStyle = `rgba(8, 8, 8, ${Math.min(0.84, 0.58 * I)})`;
+        ctxCursed.beginPath();
+        ctxCursed.ellipse(-10, -9, 3.4, 3.6, 0, 0, Math.PI * 2);
+        ctxCursed.ellipse(1.5, -8.5, 3.4, 3.6, 0, 0, Math.PI * 2);
+        ctxCursed.ellipse(-4.5, 1, 2.4, 2.2, 0, 0, Math.PI * 2);
+        ctxCursed.fill();
+        ctxCursed.restore();
+
+        // 찾은 정답 원 표시 & 힌트 링 표시
+        DIFFERENCES.forEach((d) => {
+          const px = d.x * w;
+          const py = d.y * h;
+          const pr = d.r * w;
+          if (foundIds.has(d.id)) {
+            ctxCursed.strokeStyle = '#fbbf24';
+            ctxCursed.lineWidth = 5;
+            ctxCursed.shadowColor = '#f59e0b';
+            ctxCursed.shadowBlur = 16;
+            ctxCursed.beginPath();
+            ctxCursed.arc(px, py, pr * 0.85, 0, Math.PI * 2);
+            ctxCursed.stroke();
+            ctxCursed.shadowBlur = 0;
+
+            ctxOrig.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+            ctxOrig.lineWidth = 3;
+            ctxOrig.beginPath();
+            ctxOrig.arc(px, py, pr * 0.85, 0, Math.PI * 2);
+            ctxOrig.stroke();
+          } else if (hintTargetId === d.id) {
+            ctxCursed.strokeStyle = '#38bdf8';
+            ctxCursed.lineWidth = 4;
+            ctxCursed.setLineDash([8, 6]);
+            ctxCursed.beginPath();
+            ctxCursed.arc(px, py, pr * 1.15, 0, Math.PI * 2);
+            ctxCursed.stroke();
+            ctxCursed.setLineDash([]);
+          }
+        });
+
+        ctxCursed.restore();
+      }
+
+      function updateDiffStatusUI() {
+        document.getElementById('found-counter').textContent = `${foundIds.size} / ${DIFFERENCES.length}`;
+        document.getElementById('miss-counter').textContent = String(missCount);
+
+        const pills = document.getElementById('found-pills');
+        pills.innerHTML = DIFFERENCES.map((d) => {
+          const ok = foundIds.has(d.id);
+          return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+            ok ? 'bg-emerald-950/90 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-500'
+          }">${ok ? '✓ ' + d.name : '??? #' + d.id}</span>`;
+        }).join('');
+      }
+
+      /* =====================================================================
+       * 오답 클릭 시 전체 화면 반투명 유령 오버레이 + 9종 시네마틱 호러 이펙트!
+       *   - 인위적인 벡터 선(천사상 빨간선·박쥐 선·할큄 선 등) 완전 제거
+       *   - 16:9 와이드 프레임(960×540) 루마 반투명 처리로 뒤편 초상화가 은은히 비치는
+       *     현재의 투명도 감각 그대로 전체 화면에 실체화!
+       * ===================================================================== */
+      const scareAssets = {};
+      const featheredCache = {};
+      const usedScareIds = new Set();
+
+      // 전체 화면(16:9)에서도 얼굴·손이 잘리지 않고 현재와 같은 반투명 유령 질감을 유지하도록 변환
+      function getFeatheredSprite(form) {
+        if (featheredCache[form.id]) return featheredCache[form.id];
+        const img = scareAssets[form.imgKey] || scareImg;
+        if (!img) return null;
+        const sw = 960;
+        const sh = 540;
+        const off = document.createElement('canvas');
+        off.width = sw;
+        off.height = sh;
+        const g = off.getContext('2d');
+        g.clearRect(0, 0, sw, sh);
+
+        if (form.fitHeight) {
+          // 상하 비율이 깊은 형체(뻗는 손 좀비 등)는 순흑 배경 위에 중앙 배치해 얼굴+손 모두 보존
+          const [cx0, cy0, cw0, ch0] = form.crop || [0, 0, 1, 1];
+          const srcW = cw0 * img.width;
+          const srcH = ch0 * img.height;
+          const drawH = sh * 1.04;
+          const drawW = drawH * (srcW / srcH);
+          g.fillStyle = '#000000';
+          g.fillRect(0, 0, sw, sh);
+          g.drawImage(img, cx0 * img.width, cy0 * img.height, srcW, srcH, (sw - drawW) / 2, (sh - drawH) / 2, drawW, drawH);
+        } else {
+          // 16:9 초점 크롭으로 21인치 전체 화면에 왜곡 없이 꽉 차게 배치
+          const [cx0, cy0, cw0, ch0] = form.crop || [0, 0.12, 1, 0.5625];
+          g.drawImage(img, cx0 * img.width, cy0 * img.height, cw0 * img.width, ch0 * img.height, 0, 0, sw, sh);
+        }
+
+        try {
+          const idata = g.getImageData(0, 0, sw, sh);
+          const d = idata.data;
+          const midX = sw / 2;
+          const midY = sh / 2;
+          for (let y = 0; y < sh; y++) {
+            for (let x = 0; x < sw; x++) {
+              const i = (y * sw + x) * 4;
+              const dx = (x - midX) / (sw * 0.54);
+              const dy = (y - midY) / (sh * 0.54);
+              const dist = Math.hypot(dx, dy);
+              // 화면 외곽만 부드럽게 페더링해 경계선 없이 전체 화면에 녹아들도록 처리
+              const edgeFade = dist >= 1.15 ? 0 : (dist <= 0.62 ? 1 : Math.pow(1 - (dist - 0.62) / 0.53, 1.35));
+              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const lumaMask = Math.max(0, Math.min(1, (lum - 8) / 68));
+              // 어두운 영역은 투명하게 비쳐 뒤편 초상화가 은은히 보이도록 유지
+              const baseAlpha = form.keepDark ? (0.30 + 0.58 * lumaMask) : (0.14 + 0.78 * lumaMask);
+              const alpha = edgeFade * baseAlpha;
+              d[i + 3] = Math.round(255 * Math.min(1, alpha));
+            }
+          }
+          g.putImageData(idata, 0, 0);
+        } catch (_) {}
+        featheredCache[form.id] = off;
+        return off;
+      }
+
+      // 3×3 클릭 영역에 따라 해당 방향에서 전체 화면 중앙으로 스윽 밀려들어오는 모션
+      const ZONE_MOTIONS = [
+        { dx: -0.07, dy: -0.06, rotS: -0.04, rotE: -0.008, scS: 0.94, scE: 1.08 }, // 0: 좌상단
+        { dx:  0.00, dy: -0.08, rotS:  0.00, rotE:  0.000, scS: 0.95, scE: 1.09 }, // 1: 상단
+        { dx:  0.07, dy: -0.06, rotS:  0.04, rotE:  0.008, scS: 0.94, scE: 1.08 }, // 2: 우상단
+        { dx: -0.09, dy:  0.00, rotS:  0.03, rotE:  0.005, scS: 0.96, scE: 1.10 }, // 3: 좌측
+        { dx:  0.00, dy:  0.00, rotS:  0.00, rotE:  0.000, scS: 0.84, scE: 1.14 }, // 4: 정중앙
+        { dx:  0.09, dy:  0.00, rotS: -0.03, rotE: -0.005, scS: 0.96, scE: 1.10 }, // 5: 우측
+        { dx: -0.07, dy:  0.07, rotS:  0.03, rotE:  0.006, scS: 0.94, scE: 1.08 }, // 6: 좌하단
+        { dx:  0.00, dy:  0.08, rotS:  0.00, rotE:  0.000, scS: 0.95, scE: 1.09 }, // 7: 하단
+        { dx:  0.07, dy:  0.07, rotS: -0.03, rotE: -0.006, scS: 0.94, scE: 1.08 }  // 8: 우하단
+      ];
+
+      // 탈의실 9종 공포 형체 (16:9 얼굴 중심 크롭 + 광학·분위기 중심 시네마틱 FX)
+      const SCARE_FORMS = [
+        { id: 0, fx: 'frost_veil',      imgKey: 'ghost',    crop: [0.00, 0.05, 1.00, 0.5625], filter: 'contrast(1.55) saturate(0.8) hue-rotate(175deg)', caption: '위에서 지켜보고 있었어...!!', pitch: 1.24, flipX: false },
+        { id: 1, fx: 'doll_twitch',     imgKey: 'doll',     crop: [0.14, 0.19, 0.84, 0.4725], filter: 'contrast(1.75) grayscale(0.7)',                   caption: '나랑 같이 놀자...!!', pitch: 1.32, flipX: false, keepDark: true },
+        { id: 2, fx: 'crimson_veil',    imgKey: 'ghost',    crop: [0.04, 0.06, 0.92, 0.5175], filter: 'contrast(1.75) sepia(0.5) hue-rotate(-55deg) saturate(2.6)', caption: '어둠 속에서 피 냄새가 나는군...!!', pitch: 0.92, flipX: true },
+        { id: 3, fx: 'crimson_flash',   imgKey: 'zombie_a', crop: [0.02, 0.14, 0.96, 0.54],   filter: 'contrast(1.6) saturate(1.25)',                    caption: '거기가 아니야... 잡았다!!', pitch: 0.86, flipX: false },
+        { id: 4, fx: 'void_vortex',     imgKey: 'boss',     crop: [0.02, 0.02, 0.96, 0.54],   filter: 'contrast(1.85) saturate(1.3)',                    caption: '네 영혼을 내놓아라...!!', pitch: 0.72, flipX: false, keepDark: true },
+        { id: 5, fx: 'reach_echo',      imgKey: 'zombie_b', crop: [0.04, 0.04, 0.92, 0.92],   filter: 'contrast(1.65) saturate(1.2)',                    caption: '이리로 와... 놓치지 않아!!', pitch: 0.88, flipX: false, fitHeight: true },
+        { id: 6, fx: 'ghoul_mist',      imgKey: 'zombie_a', crop: [0.04, 0.16, 0.92, 0.5175], filter: 'contrast(1.75) hue-rotate(68deg) saturate(1.45)', caption: '발밑을 조심했어야지...!!', pitch: 0.78, flipX: true },
+        { id: 7, fx: 'weeping_shroud',  imgKey: 'angel',    crop: [0.04, 0.06, 0.92, 0.5175], filter: 'contrast(1.75) grayscale(0.45) saturate(1.55)',   caption: '피눈물과 눈이 마주쳤구나...!!', pitch: 1.15, flipX: false, keepDark: true },
+        { id: 8, fx: 'negative_strobe', imgKey: 'zombie_b', crop: [0.04, 0.04, 0.92, 0.92],   filter: 'contrast(1.85) grayscale(1)',                     caption: '거울 너머로 끌고 갈게...!!', pitch: 1.08, flipX: true, fitHeight: true }
+      ];
+
+      function pickScareFormForZone(zoneIdx) {
+        if (usedScareIds.size >= SCARE_FORMS.length) usedScareIds.clear();
+        if (!usedScareIds.has(zoneIdx)) {
+          usedScareIds.add(zoneIdx);
+          return SCARE_FORMS[zoneIdx];
+        }
+        const pool = SCARE_FORMS.filter((f) => !usedScareIds.has(f.id));
+        const chosen = pool[Math.floor(Math.random() * pool.length)] || SCARE_FORMS[zoneIdx];
+        usedScareIds.add(chosen.id);
+        return chosen;
+      }
+
+      // 형체 뒤 전체 화면 분위기 오라 (인위적인 선 없이 부드러운 광학 비네팅만 사용)
+      function drawFormEffectBefore(c, fx, w, h, t, fadeOut) {
+        c.save();
+        c.globalAlpha = fadeOut;
+        const cx = w / 2;
+        const cy = h / 2;
+        const rad = Math.hypot(w, h) * 0.56;
+        if (fx === 'void_vortex') {
+          const rg = c.createRadialGradient(cx, cy, rad * 0.12, cx, cy, rad);
+          rg.addColorStop(0, 'rgba(88, 28, 135, 0.22)');
+          rg.addColorStop(0.6, 'rgba(69, 10, 10, 0.34)');
+          rg.addColorStop(1, 'rgba(0, 0, 0, 0.62)');
+          c.fillStyle = rg;
+          c.fillRect(0, 0, w, h);
+        } else if (fx === 'frost_veil') {
+          const fg = c.createRadialGradient(cx, cy, rad * 0.15, cx, cy, rad);
+          fg.addColorStop(0, 'rgba(125, 211, 252, 0.16)');
+          fg.addColorStop(1, 'rgba(8, 47, 73, 0.42)');
+          c.fillStyle = fg;
+          c.fillRect(0, 0, w, h);
+        } else if (fx === 'ghoul_mist') {
+          const mg = c.createLinearGradient(0, h, 0, h * 0.25);
+          mg.addColorStop(0, 'rgba(34, 68, 48, 0.52)');
+          mg.addColorStop(1, 'rgba(10, 24, 16, 0)');
+          c.fillStyle = mg;
+          c.fillRect(0, 0, w, h);
+        } else if (fx === 'weeping_shroud' || fx === 'crimson_veil') {
+          // 천사상·뱀파이어: 어색한 빨간선 대신 가장자리에서 스며드는 깊은 암적색 비네팅!
+          const vg = c.createRadialGradient(cx, cy, rad * 0.28, cx, cy, rad);
+          vg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          vg.addColorStop(0.7, 'rgba(69, 10, 10, 0.28)');
+          vg.addColorStop(1, 'rgba(24, 4, 8, 0.62)');
+          c.fillStyle = vg;
+          c.fillRect(0, 0, w, h);
+        }
+        c.restore();
+      }
+
+      // 형체 앞 전체 화면 필름·광학 효과 (빨간선·박쥐선·균열선 전부 제거, 고급 호러 필터만 유지)
+      function drawFormEffectAfter(c, fx, w, h, t, fadeOut) {
+        c.save();
+        c.globalAlpha = fadeOut;
+        if (fx === 'crimson_flash') {
+          const pulse = Math.max(0, 1 - t * 3.4);
+          if (pulse > 0) {
+            c.fillStyle = `rgba(185, 28, 28, ${0.26 * pulse})`;
+            c.fillRect(0, 0, w, h);
+          }
+        } else if (fx === 'doll_twitch') {
+          // VHS 흑백 미세 주사선 깜빡임
+          c.fillStyle = 'rgba(255, 255, 255, 0.11)';
+          for (let i = 0; i < 7; i++) {
+            const sy = Math.random() * h;
+            c.fillRect(0, sy, w, 1.5 + Math.random() * 2.5);
+          }
+        } else if (fx === 'frost_veil') {
+          // 은은하게 흩날리는 미세 서리 먼지
+          c.fillStyle = 'rgba(224, 242, 254, 0.45)';
+          for (let i = 0; i < 18; i++) {
+            const px = ((i * 137 + t * 90) % w);
+            const py = ((i * 89 + t * 65) % h);
+            c.beginPath();
+            c.arc(px, py, 1.8, 0, Math.PI * 2);
+            c.fill();
+          }
+        } else if (fx === 'weeping_shroud') {
+          // 천사상: 미세한 숨결 같은 암적색 외곽 맥동 (얼굴 앞을 가리는 선 전혀 없음!)
+          const pulse = 0.14 + Math.sin(t * Math.PI * 2) * 0.08;
+          const rg = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.32, w / 2, h / 2, Math.hypot(w, h) * 0.56);
+          rg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          rg.addColorStop(1, `rgba(127, 29, 29, ${pulse})`);
+          c.fillStyle = rg;
+          c.fillRect(0, 0, w, h);
+        }
+        c.restore();
+      }
+
+      function triggerWrongClickJumpscare(nx = 0.5, ny = 0.5) {
+        if (scareRunning) return;
+        scareRunning = true;
+
+        const col = Math.max(0, Math.min(2, Math.floor(nx * 3)));
+        const row = Math.max(0, Math.min(2, Math.floor(ny * 3)));
+        const zoneIdx = row * 3 + col; // 0~8
+        const motion = ZONE_MOTIONS[zoneIdx] || ZONE_MOTIONS[4];
+        const form = pickScareFormForZone(zoneIdx);
+        const sprite = getFeatheredSprite(form);
+
+        scareCanvas.width = window.innerWidth;
+        scareCanvas.height = window.innerHeight;
+        scareOverlay.classList.add('active');
+        audio.playJumpscare(form.pitch);
+
+        const startTs = performance.now();
+        function frame(now) {
+          const t = Math.min(1, (now - startTs) / 1120);
+          const lunge = 1 - Math.pow(1 - Math.min(1, t * 3.4), 3);
+          const fadeIn = Math.min(1, t / 0.10);
+          const fadeOut = t > 0.78 ? Math.max(0, (1 - t) / 0.22) : 1;
+          const alphaEnvelope = fadeIn * fadeOut;
+          const w = scareCanvas.width;
+          const h = scareCanvas.height;
+          const strobe = Math.sin(t * 52);
+
+          scareCtx.clearRect(0, 0, w, h);
+
+          // 뒤편 틀린그림찾기 초상화가 은은하게 비쳐 보이는 현재의 옅은 어둠 레이어 유지
+          scareCtx.fillStyle = `rgba(3, 1, 7, ${0.26 * alphaEnvelope})`;
+          scareCtx.fillRect(0, 0, w, h);
+
+          // 형체 뒤 분위기 비네팅
+          drawFormEffectBefore(scareCtx, form.fx, w, h, t, alphaEnvelope);
+
+          if (sprite) {
+            const coverScale = Math.max(w / sprite.width, h / sprite.height);
+            const drawW = sprite.width * coverScale;
+            const drawH = sprite.height * coverScale;
+            const jitterAmp = form.fx === 'weeping_shroud' ? 2.5 : (form.fx === 'ghoul_mist' ? 10 : 6);
+            const cx = w * (0.5 + motion.dx * (1 - lunge)) + (Math.random() - 0.5) * jitterAmp;
+            const cy = h * (0.5 + motion.dy * (1 - lunge)) + (Math.random() - 0.5) * jitterAmp;
+            const sc = motion.scS + (motion.scE - motion.scS) * lunge;
+            const twitch = form.fx === 'doll_twitch' ? (Math.floor(t * 12) % 2 === 0 ? 0.055 : -0.055) : 0;
+            const rot = motion.rotS + (motion.rotE - motion.rotS) * lunge + twitch;
+
+            // 은은한 유령 이중 잔상 (서리 유령 / 뻗는 손 / 뱀파이어)
+            if (form.fx === 'frost_veil' || form.fx === 'reach_echo' || form.fx === 'crimson_veil') {
+              scareCtx.save();
+              scareCtx.translate(cx + Math.sin(t * 24) * 14, cy);
+              scareCtx.rotate(rot);
+              scareCtx.scale((form.flipX ? -1 : 1) * sc * 1.04, sc * 1.04);
+              scareCtx.globalAlpha = 0.24 * alphaEnvelope;
+              scareCtx.filter = form.filter;
+              scareCtx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+              scareCtx.restore();
+            }
+
+            // 메인 전체 화면 반투명 유령 오버레이 (지금과 같은 반투명 감각 유지!)
+            scareCtx.save();
+            scareCtx.translate(cx, cy);
+            scareCtx.rotate(rot);
+            scareCtx.scale((form.flipX ? -1 : 1) * sc, sc);
+            scareCtx.globalAlpha = 0.72 * alphaEnvelope;
+            scareCtx.filter = (form.fx === 'negative_strobe' && strobe > 0.72) ? 'contrast(2.1) grayscale(1) invert(0.92)' : form.filter;
+            scareCtx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+            scareCtx.restore();
+          }
+
+          // 형체 앞 전체 화면 필름·광학 효과
+          drawFormEffectAfter(scareCtx, form.fx, w, h, t, alphaEnvelope);
+
+          // 화면 하단 중앙에 상자 없이 깔끔하게 떠 있는 자막 대사
+          const cap = form.caption || (PCCFG.jumpscareText || '거기가 아니야...!!');
+          scareCtx.save();
+          scareCtx.globalAlpha = alphaEnvelope;
+          scareCtx.font = '900 24px "Noto Sans KR", sans-serif';
+          scareCtx.textAlign = 'center';
+          scareCtx.textBaseline = 'middle';
+          scareCtx.shadowColor = 'rgba(0, 0, 0, 0.98)';
+          scareCtx.shadowBlur = 16;
+          scareCtx.fillStyle = '#fecaca';
+          scareCtx.fillText(cap, w / 2, h - 46);
+          scareCtx.restore();
+
+          if (t < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            scareOverlay.classList.remove('active');
+            scareRunning = false;
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+
+      // 오른쪽 저주받은 초상화 클릭 판정
+      canvasCursed.addEventListener('pointerdown', (e) => {
+        if (scareRunning || foundIds.size >= DIFFERENCES.length) return;
+        const rect = canvasCursed.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+
+        let hit = null;
+        for (const d of DIFFERENCES) {
+          if (Math.hypot(nx - d.x, ny - d.y) <= d.r) {
+            hit = d;
+            break;
+          }
+        }
+
+        const msgEl = document.getElementById('diff-message');
+        if (hit) {
+          if (foundIds.has(hit.id)) {
+            msgEl.textContent = `ℹ️ 이미 봉인한 이상 현상입니다: [${hit.name}]`;
+            return;
+          }
+          foundIds.add(hit.id);
+          if (hintTargetId === hit.id) hintTargetId = null;
+          audio.playFound();
+          renderDiffCanvases();
+          updateDiffStatusUI();
+          msgEl.textContent = `✨ 이상 현상 발견 (${foundIds.size}/5): [${hit.name}] 봉인 완료!`;
+          msgEl.className = 'font-bold text-emerald-300';
+
+          if (foundIds.size === DIFFERENCES.length) {
+            setTimeout(() => {
+              audio.playUnlock();
+              showClearScreen();
+            }, 750);
+          }
+        } else {
+          // 오답 클릭 → 클릭한 3×3 영역 방향에 맞춰 9종 점프스케어 발동!!
+          missCount++;
+          updateDiffStatusUI();
+          msgEl.textContent = '😱 오답입니다! 클릭한 방향에서 원혼이 튀어나왔습니다! 신중하게 비교하세요!';
+          msgEl.className = 'font-bold text-red-400';
+          triggerWrongClickJumpscare(nx, ny);
+        }
+      });
+
+      document.getElementById('diff-hint-btn').addEventListener('click', () => {
+        const remaining = DIFFERENCES.find((d) => !foundIds.has(d.id));
+        if (!remaining) return;
+        hintTargetId = remaining.id;
+        renderDiffCanvases();
+        const msgEl = document.getElementById('diff-message');
+        msgEl.textContent = `💡 힌트: ${remaining.hint}`;
+        msgEl.className = 'font-bold text-sky-300';
+      });
+
+      /* =====================================================================
+       * 화면 전환 (로그인 → 틀린그림찾기 → 클리어 → 재잠금)
+       * ===================================================================== */
+      function showLoginScreen() {
+        clearPcTimers();
+        // 스피커 연결 운영 시 배경음이 10~20분 내내 끊김 없이 이어지도록 여기서 강제 정지하지 않음!
+        foundIds.clear();
+        missCount = 0;
+        hintTargetId = null;
+        loginFails = 0;
+        pcLockoutLeft = 0;
+        pcFailed = false;
+        const inp = document.getElementById('login-input');
+        inp.value = '';
+        inp.disabled = false;
+        document.getElementById('login-submit-btn').disabled = false;
+        document.getElementById('login-error').textContent = '';
+        pcResetPill.classList.add('hidden');
+        pcHintBanner.classList.add('hidden');
+        pcLockoutBox.classList.add('hidden');
+        pcFailedBox.classList.add('hidden');
+        updateLoginAttemptUI();
+        screenLogin.classList.remove('hidden');
+        screenDiff.classList.add('hidden');
+        screenClear.classList.add('hidden');
+        relockBtn.classList.add('hidden');
+        pcHintArmedMode = null;
+      }
+
+      // 스태프 세팅 시 포커스만으로 타이머가 돌지 않도록 실제 코드 입력(input) 시점부터만 힌트 카운트!
+      document.getElementById('login-input').addEventListener('input', (e) => {
+        if (e.target.value.trim().length > 0) schedulePcAutoHint('login');
+      });
+
+      function showDiffScreen() {
+        pcHintBanner.classList.add('hidden');
+        screenLogin.classList.add('hidden');
+        screenDiff.classList.remove('hidden');
+        screenClear.classList.add('hidden');
+        relockBtn.classList.remove('hidden');
+        renderDiffCanvases();
+        updateDiffStatusUI();
+        startPcAutoReset();
+        schedulePcAutoHint('diff');
+        audio.startAmbient();
+      }
+
+      function showClearScreen() {
+        if (pcAutoHintTimer) { clearTimeout(pcAutoHintTimer); pcAutoHintTimer = null; }
+        // 클리어 후에도 부스 스피커 배경음은 자연스럽게 유지 (선생님이 원할 때 버튼으로 끄기 가능)
+        pcHintBanner.classList.add('hidden');
+        screenLogin.classList.add('hidden');
+        screenDiff.classList.add('hidden');
+        screenClear.classList.remove('hidden');
+        relockBtn.classList.remove('hidden');
+        document.getElementById('final-box-code').textContent = finalBoxCode;
+        document.getElementById('clear-stats').textContent = `심령 이상 현상 5/5 봉인 완료 · 오답 점프스케어 발동 ${missCount}회`;
+      }
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (pcLockoutLeft > 0 || pcFailed) return;
+        const val = document.getElementById('login-input').value.trim().toUpperCase();
+        if (val === loginPassword) {
+          audio.playUnlock();
+          showDiffScreen();
+        } else {
+          const per = SYS.maxAttemptsPerLock || 5;
+          const maxT = SYS.maxTotalAttempts || 10;
+          const lockSec = SYS.lockoutSeconds || 60;
+          loginFails += 1;
+          updateLoginAttemptUI();
+          document.getElementById('login-input').value = '';
+          document.getElementById('login-error').textContent = '❌ 비밀번호가 일치하지 않습니다. 탈의실 4칸에서 모은 5글자를 다시 확인하세요!';
+          if (!pcAutoResetTimer) startPcAutoReset();
+
+          if (loginFails >= maxT) {
+            pcFailed = true;
+            document.getElementById('login-input').disabled = true;
+            document.getElementById('login-submit-btn').disabled = true;
+            pcLockoutBox.classList.add('hidden');
+            pcFailedBox.classList.remove('hidden');
+            relockBtn.classList.remove('hidden');
+            startPcAutoReset();
+          } else if (loginFails % per === 0) {
+            pcLockoutLeft = lockSec;
+            document.getElementById('login-input').disabled = true;
+            document.getElementById('login-submit-btn').disabled = true;
+            pcLockoutBox.classList.remove('hidden');
+            pcLockoutTimerEl.textContent = fmtMMSS(pcLockoutLeft);
+            if (pcLockoutTimer) clearInterval(pcLockoutTimer);
+            pcLockoutTimer = setInterval(() => {
+              pcLockoutLeft -= 1;
+              if (pcLockoutLeft <= 0) {
+                clearInterval(pcLockoutTimer);
+                pcLockoutTimer = null;
+                pcLockoutBox.classList.add('hidden');
+                document.getElementById('login-input').disabled = false;
+                document.getElementById('login-submit-btn').disabled = false;
+                document.getElementById('login-error').textContent = '1분 잠금이 해제되었습니다. 추가 5회 오답 시 미션 실패입니다!';
+              } else {
+                pcLockoutTimerEl.textContent = fmtMMSS(pcLockoutLeft);
+              }
+            }, 1000);
+          }
+        }
+      });
+
+      relockBtn.addEventListener('click', showLoginScreen);
+      document.getElementById('clear-relock-btn').addEventListener('click', showLoginScreen);
+
+      document.getElementById('fullscreen-btn').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      // 스피커 호러 배경음 ON/OFF + 곡 선택 + 볼륨 조절
+      const ambientBtn = document.getElementById('ambient-toggle-btn');
+      const bgmTrackSel = document.getElementById('pc-bgm-track');
+      const bgmVolRange = document.getElementById('pc-bgm-volume');
+
+      ambientBtn.addEventListener('click', () => {
+        if (audio.bgmEl && !audio.bgmEl.paused) {
+          audio.ambientEnabled = false;
+          audio.stopAmbient();
+        } else {
+          audio.ambientEnabled = true;
+          audio.startAmbient();
+        }
+      });
+      bgmTrackSel.addEventListener('change', () => {
+        audio.setTrack(bgmTrackSel.value);
+      });
+      bgmVolRange.addEventListener('input', () => {
+        audio.setVolume((Number(bgmVolRange.value) || 0) / 100);
+      });
+
+      // 스태프 암호 & 심령 명도 강도 설정 모달
+      const cfgModal = document.getElementById('cfg-modal');
+      const cfgIntensity = document.getElementById('cfg-intensity');
+      const cfgIntensityVal = document.getElementById('cfg-intensity-val');
+      cfgIntensity.addEventListener('input', () => {
+        cfgIntensityVal.textContent = Number(cfgIntensity.value).toFixed(1);
+      });
+      document.getElementById('staff-cfg-btn').addEventListener('click', () => {
+        document.getElementById('cfg-login-pw').value = loginPassword;
+        document.getElementById('cfg-box-code').value = finalBoxCode;
+        cfgIntensity.value = String(spiritIntensity);
+        cfgIntensityVal.textContent = spiritIntensity.toFixed(1);
+        cfgModal.classList.remove('hidden');
+        cfgModal.classList.add('flex');
+      });
+      document.getElementById('cfg-cancel-btn').addEventListener('click', () => {
+        cfgModal.classList.add('hidden');
+        cfgModal.classList.remove('flex');
+      });
+      document.getElementById('cfg-reset-default-btn').addEventListener('click', () => {
+        localStorage.removeItem('sn_pc_pw_v2');
+        localStorage.removeItem('sn_box_code_v2');
+        localStorage.removeItem('sn_box_code_v3');
+        localStorage.removeItem('sn_spirit_int_v1');
+        loginPassword = (PCCFG.password || 'GHOST').toUpperCase();
+        finalBoxCode = PCCFG.finalSafeCode || '0770';
+        spiritIntensity = Number(PCCFG.spiritIntensity || 1.0);
+        document.getElementById('cfg-login-pw').value = loginPassword;
+        document.getElementById('cfg-box-code').value = finalBoxCode;
+        cfgIntensity.value = String(spiritIntensity);
+        cfgIntensityVal.textContent = spiritIntensity.toFixed(1);
+        document.getElementById('final-box-code').textContent = finalBoxCode;
+        if (!screenDiff.classList.contains('hidden')) renderDiffCanvases();
+      });
+      document.getElementById('cfg-save-btn').addEventListener('click', () => {
+        const np = document.getElementById('cfg-login-pw').value.trim().toUpperCase();
+        const nb = document.getElementById('cfg-box-code').value.trim();
+        const ni = Number(cfgIntensity.value);
+        if (np) { loginPassword = np; localStorage.setItem('sn_pc_pw_v2', np); }
+        if (nb) { finalBoxCode = nb; localStorage.setItem('sn_box_code_v3', nb); }
+        if (Number.isFinite(ni)) { spiritIntensity = ni; localStorage.setItem('sn_spirit_int_v1', String(ni)); }
+        document.getElementById('final-box-code').textContent = finalBoxCode;
+        if (!screenDiff.classList.contains('hidden')) renderDiffCanvases();
+        cfgModal.classList.add('hidden');
+        cfgModal.classList.remove('flex');
+      });
+
+      Promise.all([
+        loadImage('assets/marker_04.jpg'),
+        loadImage('assets/ghost_frost.jpg'),
+        loadImage('assets/zombie_scare_a.jpg'),
+        loadImage('assets/zombie_scare_b.jpg'),
+        loadImage('assets/marker_07.jpg'),
+        loadImage('assets/marker_09.jpg'),
+        loadImage('assets/marker_10.jpg')
+      ]).then(([pImg, sImg, zA, zB, bossImg, dollImg, angelImg]) => {
+        portraitImg = pImg;
+        scareImg = sImg;
+        scareAssets.ghost = sImg;
+        scareAssets.zombie_a = zA;
+        scareAssets.zombie_b = zB;
+        scareAssets.boss = bossImg;
+        scareAssets.doll = dollImg;
+        scareAssets.angel = angelImg;
+        spiritLumaSprite = buildSpiritLumaSprite(sImg);
+        showLoginScreen();
+
+        // 실시간 중앙 관제 연동 (좌측 하단 보안 PC)
+        if (window.BoothSync) {
+          window.BoothSync.startClient({
+            deviceId: 'pc',
+            getStatus: () => {
+              const inLogin = !screenLogin.classList.contains('hidden');
+              const inDiff = !screenDiff.classList.contains('hidden');
+              const inClear = !screenClear.classList.contains('hidden');
+              let phase = '🔒 GHOST 로그인 대기';
+              let progress = 0;
+              if (pcFailed) { phase = '실패 (10회 오답)'; progress = 0; }
+              else if (inClear) { phase = `🏆 완료 · 키 보관함 [${finalBoxCode}] 공개`; progress = 100; }
+              else if (inDiff) { phase = `👁️ 심령 틀린그림 ${foundIds.size} / ${DIFFERENCES.length}`; progress = 25 + foundIds.size * 15; }
+              else if (pcLockoutLeft > 0) { phase = `⏳ 1분 잠금 (${pcLockoutLeft}초)`; progress = 10; }
+              return {
+                label: '💻 보안 PC (21인치)',
+                phase,
+                detail: inDiff ? `발견 ${foundIds.size}/5 · 오답 클릭 ${missCount}회` : (inClear ? `키 보관함 번호 [${finalBoxCode}] 표시 중` : `로그인 오답 ${loginFails}회`),
+                progress,
+                fails: inDiff ? missCount : loginFails,
+                bgmOn: Boolean(audio.bgmEl && !audio.bgmEl.paused),
+                locked: inLogin,
+                cleared: inClear
+              };
+            },
+            onBgm: (bgm, isInitial) => {
+              const trackPath = bgm.pcTrack === 'ambient'
+                ? 'assets/bgm_dark_gallery_ambient.wav'
+                : 'assets/bgm_silent_night_musicbox.wav';
+              if (bgmTrackSel && bgmTrackSel.value !== trackPath) {
+                bgmTrackSel.value = trackPath;
+                audio.setTrack(trackPath);
+              }
+              if (typeof bgm.pcVolume === 'number') {
+                if (bgmVolRange) bgmVolRange.value = String(bgm.pcVolume);
+                audio.setVolume(bgm.pcVolume / 100);
+              }
+              const wantOn = Boolean(bgm.allEnabled && bgm.pcEnabled);
+              if (wantOn) {
+                if (!isInitial) {
+                  audio.ambientEnabled = true;
+                  audio.startAmbient();
+                }
+              } else {
+                audio.ambientEnabled = false;
+                audio.stopAmbient();
+              }
+            },
+            onHint: (h) => {
+              if (h.useDefault) {
+                if (!screenLogin.classList.contains('hidden')) {
+                  window.BoothSync.showRemoteToast(
+                    PCCFG.loginAutoHintTitle || '💡 PC 로그인 힌트',
+                    PCCFG.loginAutoHintText || '탈의실 4칸에서 모은 5글자(G, H, O, S, T)로 유령을 뜻하는 영단어를 입력하세요!'
+                  );
+                  return true;
+                }
+                if (!screenDiff.classList.contains('hidden')) {
+                  document.getElementById('diff-hint-btn')?.click();
+                  return true;
+                }
+              }
+              return false;
+            },
+            onUnlock: () => {
+              if (!screenLogin.classList.contains('hidden')) {
+                showDiffScreen();
+              } else if (!screenDiff.classList.contains('hidden')) {
+                DIFFERENCES.forEach((d) => foundIds.add(d.id));
+                renderDiffCanvases();
+                updateDiffStatusUI();
+                showClearScreen();
+              }
+            },
+            onReset: () => showLoginScreen(),
+            onCourseMinutes: (m) => {
+              SYS.autoResetMinutes = m;
+              SYS.courseTimeMinutes = m;
+            }
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "사일런트 나이트: 버려진 성에서의 하룻밤",
+  "short_name": "사일런트 나이트",
+  "description": "QR 없는 순수 그림 인식 WebAR 고딕 호러 방탈출 체험부스",
+  "start_url": "./device-hub.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#06040b",
+  "theme_color": "#06040b",
+  "icons": [
+    {
+      "src": "./assets/marker_07.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

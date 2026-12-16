@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사일런트 나이트 — 입장 전 전체 안내문 &amp; 동선 브리핑</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./game-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+    body {
+      background: radial-gradient(circle at 20% 0%, #24070e 0%, #07050c 55%, #040308 100%);
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .title-font { font-family: 'Black Han Sans', sans-serif; }
+    .tab-btn-active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #09090b;
+      border-color: #fde68a;
+    }
+    .tab-btn-idle {
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      border-color: rgba(71, 85, 105, 0.7);
+    }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .no-print { display: none !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
+      .card-surface {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #bbb !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen p-2.5 sm:p-4">
+  <div class="max-w-6xl mx-auto space-y-3">
+
+    <!-- 상단 통합 컨트롤 바 + 배경음 플레이어 (탭 S6 Lite 가로 1줄 압축!) -->
+    <nav class="no-print px-3.5 py-2 rounded-2xl bg-slate-950/90 border border-red-500/40 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <a href="./device-hub.html" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700 transition">🏠 목록</a>
+        <a href="./staff-ops.html" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-red-950/80 hover:bg-red-900 text-red-100 border border-red-500/50 transition">📋 운영 대시보드</a>
+        <span id="team-badge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-950 text-emerald-200 border border-emerald-400/50"></span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-200 border border-amber-400/50">
+          ⏱️ <strong id="hdr-time" class="text-amber-300">20분</strong>
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="bgm-toggle-btn" class="px-3 py-1 rounded-lg text-[11px] font-black bg-red-600 hover:bg-red-500 text-white transition">🔊 배경음 켜기</button>
+        <div class="flex items-center gap-0.5 bg-black/70 p-0.5 rounded-lg border border-slate-800">
+          <button type="button" data-track="./assets/bgm_silent_night_musicbox.wav" class="bgm-track-btn px-2 py-1 rounded text-[11px] font-black bg-amber-500 text-black transition">🎵 오르골</button>
+          <button type="button" data-track="./assets/bgm_dark_gallery_ambient.wav" class="bgm-track-btn px-2 py-1 rounded text-[11px] font-bold text-slate-300 hover:text-white transition">🌫️ 전시실</button>
+        </div>
+        <input id="bgm-volume" type="range" min="0" max="100" value="65" class="w-16 accent-amber-400">
+        <span id="bgm-vol-val" class="hidden">65%</span>
+        <a id="bgm-download" href="./assets/bgm_silent_night_musicbox.wav" download class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 transition">💾</a>
+        <button type="button" id="btn-fullscreen" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition">⛶ 전체</button>
+        <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">🖨️</button>
+      </div>
+      <audio id="briefing-bgm" src="./assets/bgm_silent_night_musicbox.wav" loop preload="auto"></audio>
+    </nav>
+
+    <!-- 컴팩트 타이틀 배너 + 탭 전환 (탭 S6 Lite 가로 1화면 맞춤!) -->
+    <header class="card-surface px-5 py-3.5 rounded-2xl bg-gradient-to-r from-red-950/80 via-slate-950/90 to-slate-950 border border-red-500/40 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+      <div>
+        <div class="text-[10px] font-black text-red-300 tracking-widest">🏰 GOTHIC HORROR AR ESCAPE · 입장 전 브리핑</div>
+        <h1 class="title-font text-2xl sm:text-3xl text-white tracking-wide leading-tight">사일런트 나이트: 버려진 성에서의 하룻밤</h1>
+        <p class="text-xs text-slate-300">
+          깊은 밤 자정, 버려진 성에 갇혔습니다. <strong class="text-amber-300"><span class="dyn-time">20분</span> 안에 암호를 풀고 최종 금고를 여세요!</strong>
+        </p>
+      </div>
+      <div class="no-print flex flex-wrap gap-1.5 shrink-0">
+        <button type="button" data-tab="notice" class="tab-btn tab-btn-active py-2 px-3 rounded-xl border text-xs font-black transition">📢 1. 전체 안내문</button>
+        <button type="button" data-tab="flow" class="tab-btn tab-btn-idle py-2 px-3 rounded-xl border text-xs font-black transition">🗺️ 2. 동선·배치도</button>
+        <button type="button" data-tab="script" class="tab-btn tab-btn-idle py-2 px-3 rounded-xl border text-xs font-black transition">🎙️ 3. 1분 대본</button>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         TAB 1: 입장 전 전체 안내문 (학생 공개용 · 스포일러 0%)
+    ================================================================= -->
+    <section id="tab-notice" class="tab-panel space-y-3">
+      <!-- 핵심 규칙 4카드 (탭 S6 Lite 가로 컴팩트) -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        <div class="card-surface p-3 rounded-2xl bg-slate-950/90 border border-amber-500/40 text-center">
+          <div class="text-[11px] text-slate-400">⏱️ 제한 시간</div>
+          <div class="title-font text-2xl text-amber-300 mt-0.5"><span class="dyn-time">20분</span></div>
+          <div class="text-[10px] text-slate-400">시간 내 금고 개봉 시 탈출!</div>
+        </div>
+        <div class="card-surface p-3 rounded-2xl bg-slate-950/90 border border-sky-500/40 text-center">
+          <div class="text-[11px] text-slate-400">💡 자동 힌트</div>
+          <div class="title-font text-2xl text-sky-300 mt-0.5"><span class="dyn-hint">1분 30초</span></div>
+          <div class="text-[10px] text-slate-400">막혀도 자동으로 힌트 등장!</div>
+        </div>
+        <div class="card-surface p-3 rounded-2xl bg-slate-950/90 border border-red-500/40 text-center">
+          <div class="text-[11px] text-slate-400">🔒 오답 보안 잠금</div>
+          <div class="title-font text-2xl text-red-400 mt-0.5">5회→1분잠금</div>
+          <div class="text-[10px] text-slate-400">찍기 금지! 누적 10회 시 실패</div>
+        </div>
+        <div class="card-surface p-3 rounded-2xl bg-slate-950/90 border border-emerald-500/40 text-center">
+          <div class="text-[11px] text-slate-400">🏆 성공 &amp; 참가 보상</div>
+          <div class="text-base font-black text-emerald-300 mt-1">성공 도장 + 간식</div>
+          <div class="text-[10px] text-slate-400">시간 초과 시 체험 완료 도장!</div>
+        </div>
+      </div>
+
+      <!-- 스토리 + 안전 수칙 (탭 S6 Lite 가로 2단 나란히!) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="card-surface p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2">
+          <h2 class="text-base font-black text-amber-300 flex items-center gap-2">📜 체험 미션 안내</h2>
+          <ul class="space-y-1.5 text-xs text-slate-200 leading-relaxed">
+            <li class="flex gap-2.5">
+              <span class="text-amber-400 font-black">1.</span>
+              <span>부스에 입장하면 <strong>소파 앞 테이블 위에 놓인 「모형책」</strong>을 펼치는 순간 방탈출이 시작됩니다.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-amber-400 font-black">2.</span>
+              <span>9칸 책장에 숨겨진 <strong>태블릿 4대는 1인 1대씩</strong> 나누어 맡아 4개의 커튼 방으로 흩어져 임무를 수행하세요.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-amber-400 font-black">3.</span>
+              <span>각 방의 AR 그림에는 <strong>무기 보급 그림, 좀비 함정 그림, 괴물 전투 그림</strong>이 섞여 있으며, 문 주변의 <strong>불길한 표식</strong>을 비추면 깜짝 놀랄 수 있으니 주의하세요!</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-amber-400 font-black">4.</span>
+              <span>4개 방에서 얻은 <strong>영문 알파벳 5글자</strong>를 모아 컴퓨터(PC)에 입력하고, 심령사진 이상 현상 5곳을 찾아 <strong>최종 금고</strong>를 열면 탈출 성공!</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card-surface p-4 rounded-2xl bg-red-950/20 border border-red-500/40 space-y-2">
+          <h2 class="text-base font-black text-red-300 flex items-center gap-2">⚠️ 안전 및 매너 필수 수칙</h2>
+          <ul class="space-y-1.5 text-xs text-slate-200 leading-relaxed">
+            <li class="flex gap-2.5">
+              <span class="text-red-400 font-black">•</span>
+              <span><strong>뛰지 않기 &amp; 밀지 않기:</strong> 어두운 공간이므로 놀라더라도 뛰거나 친구를 밀지 마세요.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-red-400 font-black">•</span>
+              <span><strong>소품·기기 소중히 다루기:</strong> 태블릿, 스마트폰, 커튼, 액자, 금고에 무리한 힘을 가하거나 떼어내지 마세요.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-red-400 font-black">•</span>
+              <span><strong>놀람·공포 연출 주의:</strong> 갑작스러운 소리·화면(점프스케어)이 있습니다. 너무 무서우면 언제든 손을 들고 선생님께 말씀하시면 바로 퇴장할 수 있습니다.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-red-400 font-black">•</span>
+              <span><strong>스포일러 절대 금지:</strong> 체험 후 대기 중인 다음 팀을 위해 암호와 깜짝 요소는 비밀로 지켜주세요!</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 2: 체험 동선 & 부스 배치도 (학생 공개용 · 스포일러 0%)
+    ================================================================= -->
+    <section id="tab-flow" class="tab-panel hidden space-y-3">
+      <!-- 4단계 동선 카드 (탭 S6 Lite 가로 4열 1줄!) -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        <div class="card-surface p-3 rounded-2xl bg-slate-950/95 border border-amber-500/50 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-black text-xs font-black">STEP 1</span>
+            <span class="text-2xl">📖📱</span>
+          </div>
+          <h3 class="text-base font-black text-white">소파 앞 모형책 열기</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            입장 후 <strong>소파 앞 테이블의 모형책</strong>을 펼치세요. 책 속 스마트폰의 잠금을 <strong>9칸 책장 단서</strong>로 풀면 태블릿 1차 입장코드를 얻습니다.
+          </p>
+        </div>
+
+        <div class="card-surface p-5 rounded-3xl bg-slate-950/95 border-2 border-sky-500/50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500 text-black text-xs font-black">STEP 2</span>
+            <span class="text-2xl">📚📲</span>
+          </div>
+          <h3 class="text-base font-black text-white">책장 태블릿 4대 해독</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            <strong>9칸 책장에 꽂힌 태블릿 4대</strong>를 1인 1대씩 챙기세요. 입장코드 입력 후 각 태블릿의 <strong>숫자 규칙 암호(하·중·상·최상)</strong>를 풀어 AR 카메라를 엽니다.
+          </p>
+        </div>
+
+        <div class="card-surface p-5 rounded-3xl bg-slate-950/95 border-2 border-red-500/50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-red-500 text-white text-xs font-black">STEP 3</span>
+            <span class="text-2xl">🚪🔫</span>
+          </div>
+          <h3 class="text-base font-black text-white">2×2 탈의실 4칸 AR 퇴마</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            각자 배정된 <strong>커튼 방</strong>에 들어가 정면 그림에서 <strong>전용 무기</strong>를 받고, 좌우 좀비 함정을 피해 <strong>문쪽 그림의 괴물</strong>을 퇴치해 알파벳을 얻으세요!
+          </p>
+        </div>
+
+        <div class="card-surface p-5 rounded-3xl bg-slate-950/95 border-2 border-emerald-500/50 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-black text-xs font-black">STEP 4</span>
+            <span class="text-2xl">💻🔐</span>
+          </div>
+          <h3 class="text-base font-black text-white">PC 해독 → 최종 금고</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            팀원이 모은 <strong>5글자 영단어</strong>로 좌측 하단 컴퓨터에 로그인! 심령사진 이상 현상 5곳을 찾아 <strong>출구 앞 최종 금고</strong>를 열면 탈출 성공!
+          </p>
+        </div>
+      </div>
+
+      <!-- 시각적 부스 공간 배치도 (정답 비공개) -->
+      <div class="card-surface p-6 rounded-3xl bg-slate-950/95 border border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-black text-amber-300">🗺️ 체험부스 공간 배치 및 이동 동선</h2>
+          <span class="text-xs text-slate-400">① 모형책 → ② 9칸 책장 → ③ 2×2 커튼 탈의실 4칸 → ④ PC → ⑤ 출구 금고</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
+          <!-- 좌측 영역: 상단 2×2 탈의실 + 하단 PC -->
+          <div class="md:col-span-6 space-y-3">
+            <!-- 좌상단 2×2 탈의실 -->
+            <div class="p-4 rounded-2xl bg-red-950/25 border-2 border-red-500/50 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-red-300">③ 좌측 상단 · 2×2 병렬 커튼 탈의실 4칸 (AR 전투 구역)</span>
+                <span class="text-[11px] text-red-200">1인 1실</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="p-2.5 rounded-xl bg-black/70 border border-red-500/30">
+                  <div class="font-black text-white">방① 서재</div>
+                  <div class="text-[11px] text-amber-300">🔫 권총 ↔ 👻 유령</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-black/70 border border-red-500/30">
+                  <div class="font-black text-white">방② 초상화</div>
+                  <div class="text-[11px] text-amber-300">💥 산탄총 ↔ 🧟 좀비</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-black/70 border border-red-500/30">
+                  <div class="font-black text-white">방③ 오르골</div>
+                  <div class="text-[11px] text-amber-300">🏹 석궁 ↔ 🧛 뱀파이어</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-black/70 border border-red-500/30">
+                  <div class="font-black text-white">방④ 종탑</div>
+                  <div class="text-[11px] text-amber-300">🪓 은도끼 ↔ 👹 구울·보스</div>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-300 bg-black/50 p-2 rounded-xl text-center">
+                ※ 각 방 구조: <strong>정면 벽(무기 보급)</strong> · <strong>좌/우 벽(함정 주의)</strong> · <strong>입구 문쪽(전투)</strong> + <strong>문 주변 놀람표식 주의!</strong>
+              </div>
+            </div>
+
+            <!-- 좌하단 PC -->
+            <div class="p-4 rounded-2xl bg-emerald-950/25 border-2 border-emerald-500/50 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-black text-emerald-300">④ 좌측 하단 · 보안 컴퓨터(PC)</div>
+                <div class="text-slate-300 mt-0.5">4개 방에서 모은 5글자 입력 → 심령 틀린그림찾기 5곳 해독!</div>
+              </div>
+              <div class="text-3xl shrink-0">💻</div>
+            </div>
+          </div>
+
+          <!-- 우측 영역: 9칸 책장 + 소파 모형책 + 출입구 금고 -->
+          <div class="md:col-span-6 flex flex-col justify-between gap-3">
+            <!-- B구간 9칸 책장 -->
+            <div class="p-4 rounded-2xl bg-sky-950/25 border-2 border-sky-500/50 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-black text-sky-300">② B구간 · 9칸 책장</div>
+                <div class="text-slate-300 mt-0.5">패턴 단서(책 배열) 확인 + <strong>태블릿 4대(하·중·상·최상)</strong> 보관 위치</div>
+              </div>
+              <div class="text-3xl shrink-0">📚</div>
+            </div>
+
+            <!-- 소파 앞 테이블 모형책 -->
+            <div class="p-4 rounded-2xl bg-amber-950/30 border-2 border-amber-500/60 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-black text-amber-300">① 시작 지점 · 소파 앞 테이블 [모형책 + 책 모형 금고]</div>
+                <div class="text-slate-200 mt-0.5">모형책 속 <strong>입장폰 패턴</strong>으로 시작! (마지막 열쇠로 여는 <strong>책 모형 금고</strong>도 이곳에!)</div>
+              </div>
+              <div class="text-3xl shrink-0">📖</div>
+            </div>
+
+            <!-- 출입구 & 최종 금고 -->
+            <div class="p-4 rounded-2xl bg-purple-950/25 border-2 border-purple-500/50 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-black text-purple-200">⑤ 최종 탈출 · PC 옆 키 보관함(4자리) → 시작 테이블 책 금고!</div>
+                <div class="text-slate-300 mt-0.5">PC 옆 키 보관함에서 열쇠를 꺼내 소파 앞 책 모형 금고 개봉 → 🏆 성공 도장 &amp; 금화 초콜릿·젤리!</div>
+              </div>
+              <div class="text-3xl shrink-0">🔐</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 3: 선생님 1분 진행 대본 (현장 안내용)
+    ================================================================= -->
+    <section id="tab-script" class="tab-panel hidden space-y-4">
+      <div class="card-surface p-6 rounded-3xl bg-slate-950/95 border border-amber-500/40 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-400/40">선생님 1인 진행용</span>
+            <h2 class="text-xl font-black text-white mt-1.5">🎙️ 입장 직전 1분 브리핑 대본 (그대로 읽어주세요)</h2>
+          </div>
+          <a href="./staff-ops.html" class="no-print px-4 py-2 rounded-xl text-xs font-black bg-red-600 hover:bg-red-500 text-white transition">⏱️ 대시보드에서 타이머 시작 →</a>
+        </div>
+
+        <div class="space-y-3.5 text-sm leading-relaxed">
+          <div class="p-4 rounded-2xl bg-black/60 border border-slate-800">
+            <div class="text-xs font-black text-amber-300 mb-1">1) 오프닝 &amp; 목표 안내 (15초)</div>
+            <p class="text-slate-200">
+              “여러분, 고딕 호러 AR 방탈출 <strong>《사일런트 나이트: 버려진 성에서의 하룻밤》</strong>에 오신 걸 환영합니다!
+              지금부터 제한시간은 <strong class="text-amber-300"><span class="dyn-time">20분</span></strong>이고요,
+              시간 안에 전시실의 저주를 풀고 <strong>열쇠를 찾아 숨겨진 책 모형 금고</strong>를 열면 탈출 성공 도장과 보물 간식을 받아갈 수 있습니다.”
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-black/60 border border-slate-800">
+            <div class="text-xs font-black text-sky-300 mb-1">2) 핵심 동선 4단계 요약 (25초)</div>
+            <p class="text-slate-200">
+              “들어가시면 딱 4단계만 기억하세요!<br>
+              ① 먼저 <strong>소파 앞 테이블 위의 모형책</strong>을 펼치면 스마트폰이 나옵니다. 3×3으로 놓인 <strong>촛불의 불빛</strong>을 보고 “불이 하나면 누워 가고, 둘이면 서서 가라” 규칙으로 패턴을 풀어 <strong>입장코드</strong>를 얻으세요.<br>
+              ② 그다음 <strong>책장에 꽂힌 태블릿 4대</strong>를 한 사람당 하나씩 챙겨서 입장코드와 숫자 규칙 암호를 풉니다.<br>
+              ③ 태블릿이 열리면 <strong>저쪽 커튼 탈의실 4칸</strong>으로 각자 들어가세요! 정면 그림에서 무기를 받고, 좌우 함정을 피해 문쪽 괴물을 물리쳐 알파벳을 모으면 됩니다.<br>
+              ④ 모은 5글자로 <strong>왼쪽 컴퓨터</strong>에 로그인해 심령사진 5곳을 찾으면 PC 옆 키 보관함 4자리 번호가 나옵니다! 그 열쇠로 책 모형 금고를 열면 탈출 성공!”
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-black/60 border border-slate-800">
+            <div class="text-xs font-black text-red-300 mb-1">3) 주의사항 &amp; 힌트 안내 (15초)</div>
+            <p class="text-slate-200">
+              “아무 번호나 5번 틀리면 1분간 잠기고, 10번 틀리면 실패하니 찍지 말고 꼭 생각해서 입력하세요!
+              어렵더라도 화면을 조작한 뒤 <strong><span class="dyn-hint">1분 30초</span>가 지나면 쉬운 힌트가 자동으로 뜹니다.</strong>
+              어두우니까 절대 뛰지 마시고, 너무 무서우면 언제든 손들고 나오셔도 됩니다!”
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-950/35 border border-emerald-500/50">
+            <div class="text-xs font-black text-emerald-300 mb-1">4) 입장 큐사인! (5초)</div>
+            <p class="text-white font-bold">
+              “준비되셨나요? 자, 들어가서 <strong>소파 앞 모형책</strong>을 펼치는 순간 시작합니다! <strong class="text-amber-300"><span class="dyn-time">20분</span></strong> 카운트다운, 입장하세요!!”
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const CFG = window.GAME_CONFIG || {
+        system: { courseTimeMinutes: 20, autoResetMinutes: 20, autoHintSeconds: 90 }
+      };
+
+      const mins = Number((CFG.system && (CFG.system.courseTimeMinutes || CFG.system.autoResetMinutes)) || 20);
+      const hintSec = Number((CFG.system && CFG.system.autoHintSeconds) || 90);
+      const hm = Math.floor(hintSec / 60), hs = hintSec % 60;
+      const hintStr = hs ? `${hm}분 ${hs}초` : `${hm}분`;
+
+      document.getElementById('hdr-time').textContent = `${mins}분`;
+      document.querySelectorAll('.dyn-time').forEach((el) => { el.textContent = `${mins}분`; });
+      document.querySelectorAll('.dyn-hint').forEach((el) => { el.textContent = hintStr; });
+
+      // 예약 대시보드에서 넘어온 팀명 표시
+      const params = new URLSearchParams(window.location.search);
+      const teamName = params.get('team');
+      if (teamName) {
+        const b = document.getElementById('team-badge');
+        b.textContent = `👥 입장 팀: ${teamName}`;
+        b.classList.remove('hidden');
+      }
+
+      // 탭 전환
+      function activateTab(tabKey) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        const target = document.getElementById(`tab-${tabKey}`);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tabKey;
+          btn.classList.toggle('tab-btn-active', active);
+          btn.classList.toggle('tab-btn-idle', !active);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+      });
+
+      const hash = (window.location.hash || '').replace('#', '');
+      if (['notice', 'flow', 'script'].includes(hash)) {
+        activateTab(hash);
+      }
+
+      // 전체화면 토글
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen && document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      // 호러 배경음 플레이어 컨트롤
+      const bgmAudio = document.getElementById('briefing-bgm');
+      const bgmBtn = document.getElementById('bgm-toggle-btn');
+      const bgmVol = document.getElementById('bgm-volume');
+      const bgmVolVal = document.getElementById('bgm-vol-val');
+      const bgmDownload = document.getElementById('bgm-download');
+      const trackBtns = document.querySelectorAll('.bgm-track-btn');
+
+      bgmAudio.volume = 0.65;
+
+      function syncBgmBtn() {
+        if (!bgmAudio.paused) {
+          bgmBtn.textContent = '⏸ 배경음 끄기 (재생 중)';
+          bgmBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow transition';
+        } else {
+          bgmBtn.textContent = '🔊 배경음 켜기';
+          bgmBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-red-600 hover:bg-red-500 text-white shadow transition';
+        }
+      }
+
+      bgmBtn.addEventListener('click', () => {
+        if (bgmAudio.paused) {
+          bgmAudio.play().then(syncBgmBtn).catch(() => {});
+        } else {
+          bgmAudio.pause();
+          syncBgmBtn();
+        }
+      });
+
+      bgmVol.addEventListener('input', () => {
+        const v = Number(bgmVol.value) || 0;
+        bgmAudio.volume = v / 100;
+        bgmVolVal.textContent = `${v}%`;
+      });
+
+      trackBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const src = btn.dataset.track;
+          const wasPlaying = !bgmAudio.paused;
+          bgmAudio.src = src;
+          bgmDownload.href = src;
+          trackBtns.forEach((b) => {
+            if (b === btn) {
+              b.className = 'bgm-track-btn px-3 py-1.5 rounded-lg text-xs font-black bg-amber-500 text-black transition';
+            } else {
+              b.className = 'bgm-track-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+            }
+          });
+          if (wasPlaying) {
+            bgmAudio.play().then(syncBgmBtn).catch(() => {});
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

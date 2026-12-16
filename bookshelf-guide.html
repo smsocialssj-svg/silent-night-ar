@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사일런트 나이트 — 9칸 책장 책 배치 세팅 도면 (스태프용)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./game-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+    body {
+      background: #07050c;
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .title-font { font-family: 'Black Han Sans', sans-serif; }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .no-print { display: none !important; }
+      .print-box {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #888 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- 상단 바 -->
+    <header class="no-print p-5 rounded-3xl bg-gradient-to-r from-amber-950/60 via-slate-950 to-slate-950 border border-amber-500/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <a href="./device-hub.html" class="px-3 py-1 rounded-full text-xs font-black bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition">🏠 초기 목록</a>
+          <a href="./staff-ops.html" class="px-3 py-1 rounded-full text-xs font-black bg-red-950/80 hover:bg-red-900 text-red-100 border border-red-500/50 transition">📋 예약·운영 대시보드</a>
+          <a href="./phone-lock.html?device=phone1" class="px-3 py-1 rounded-full text-xs font-black bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-500/40 transition">📱 입장폰 패턴 테스트 →</a>
+        </div>
+        <h1 class="title-font text-2xl sm:text-3xl text-white">📚 9칸 책장 책 배치 세팅 도면 (스태프 전용)</h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+          시작점 표시 없이 9칸 전체를 이어 그리는 패턴을 실제 9칸 책장에 <strong>가로 눕힌 책 · 세로 세운 책</strong>으로 배치하는 시각 도면입니다.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <button type="button" id="btn-toggle-overlay" class="px-4 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-black transition">👁️ 학생 시선 보기 (선 숨김)</button>
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 transition">🖨️ 도면 인쇄</button>
+      </div>
+    </header>
+
+    <!-- 패턴 프리셋 선택 바 -->
+    <section class="no-print p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-black text-amber-300">🔄 9칸 전체 패턴 모양 미리보기 (양방향 자동 인정)</span>
+        <span id="pattern-seq-badge" class="px-3 py-1 rounded-lg bg-black border border-amber-500/40 font-mono text-xs font-black text-amber-200"></span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" id="preset-btns"></div>
+    </section>
+
+    <!-- 메인: 좌측 9칸 책장 책 모양 SVG / 우측 칸별 세팅 가이드 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- 좌측 7칸: 9칸 책장 실제 책 모양 시각화 -->
+      <div class="print-box lg:col-span-7 p-5 rounded-3xl bg-slate-950 border-2 border-amber-500/40 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-black text-amber-200">🗄️ B구간 9칸 책장 정면 모습 (그대로 따라 세팅하세요)</h2>
+          <span id="view-mode-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-red-950 text-red-200 border border-red-500/40">스태프 도면 모드</span>
+        </div>
+
+        <!-- SVG 9칸 목재 책장 -->
+        <div class="w-full max-w-[540px] mx-auto">
+          <svg id="bookshelf-svg" viewBox="0 0 600 600" class="w-full h-auto rounded-2xl shadow-2xl border-2 border-amber-900/70 bg-[#1a110b]"></svg>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-center">
+          <div class="p-2 rounded-xl bg-black/60 border border-slate-800">
+            <div class="font-black text-amber-300">━ 가로 직선</div>
+            <div class="text-slate-400">바닥에 가로로 눕혀 쌓기</div>
+          </div>
+          <div class="p-2 rounded-xl bg-black/60 border border-slate-800">
+            <div class="font-black text-sky-300">┃ 세로 직선</div>
+            <div class="text-slate-400">바닥에 세로로 꼿꼿이 세움</div>
+          </div>
+          <div class="p-2 rounded-xl bg-black/60 border border-slate-800">
+            <div class="font-black text-emerald-300">┗ ┛ (ㄴ·┘ 꺾임)</div>
+            <div class="text-slate-400">바닥 가로책 + 벽 세로책</div>
+          </div>
+          <div class="p-2 rounded-xl bg-black/60 border border-pink-500/40">
+            <div class="font-black text-pink-300">╲ ╱ (ㄱ·┌ 꺾임)</div>
+            <div class="text-slate-400">벽에 대각선으로 비스듬히 기대기</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측 5칸: 칸별 상세 세팅 체크리스트 & 태블릿 배치 팁 -->
+      <div class="print-box lg:col-span-5 space-y-4">
+        <div class="p-5 rounded-3xl bg-slate-950 border border-slate-800 space-y-3">
+          <h2 class="text-sm font-black text-emerald-300">📐 칸별 책 배치 상세 가이드 (1번 ~ 9번 칸)</h2>
+          <div id="cell-guide-list" class="grid grid-cols-1 gap-1.5 text-xs"></div>
+        </div>
+
+        <div class="p-5 rounded-3xl bg-amber-950/20 border border-amber-500/40 space-y-2.5 text-xs text-slate-200 leading-relaxed">
+          <h3 class="text-sm font-black text-amber-300">💡 현장 세팅 꿀팁 (시작점 표시 불필요!)</h3>
+          <ul class="space-y-1.5">
+            <li>• <strong>양방향 자동 인정:</strong> 입장폰은 정방향·역방향 모두 정답으로 열리므로, 양쪽 끝 칸(위 도면의 <strong id="tip-ends" class="text-amber-300">1번·5번</strong>)에 별도 시작 소품을 둘 필요가 없습니다!</li>
+            <li>• <strong>책 길 강조 요령:</strong> 책이 놓이지 않는 빈 여백은 깔끔하게 비워두고, 이어지는 방향의 칸 벽면 쪽으로 책 끝을 바짝 붙여두면 학생들이 책장 정면에서 보자마자 <em>"아, 책들이 한 줄로 이어져 있네!"</em> 하고 바로 깨닫습니다.</li>
+            <li>• <strong>태블릿 4대 숨김 위치:</strong> 책 모양 실루엣이 가려지지 않도록 <strong>가장자리 4칸의 안쪽 벽면(또는 책 뒤편)</strong>에 세워 꽂아두면 패턴 인식도 방해하지 않고 찾기도 좋습니다.</li>
+          </ul>
+          <div class="no-print pt-2 border-t border-amber-500/30">
+            <div class="text-[11px] text-amber-200 font-bold mb-1">⚙️ 선택한 패턴을 game-config.js에 적용할 때:</div>
+            <code id="config-snippet" class="block p-2.5 rounded-xl bg-black/80 text-emerald-300 font-mono text-[11px] select-all"></code>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CFG = window.GAME_CONFIG || {};
+      const cfgPattern = (CFG.phone1 && Array.isArray(CFG.phone1.pattern) && CFG.phone1.pattern.length === 9)
+        ? CFG.phone1.pattern.map(Number)
+        : [1, 2, 3, 6, 9, 8, 7, 4, 5];
+
+      const PRESETS = [
+        { id: 'current', name: '⭐ 현재 설정 (달팽이형)', pattern: cfgPattern },
+        { id: 'zigzag_h', name: '가로 ㄹ자 지그재그', pattern: [1, 2, 3, 6, 5, 4, 7, 8, 9] },
+        { id: 'zigzag_v', name: '세로 ㄹ자 지그재그', pattern: [1, 4, 7, 8, 5, 2, 3, 6, 9] },
+        { id: 'spiral_b', name: '좌하단 출발 나선형', pattern: [7, 4, 1, 2, 3, 6, 9, 8, 5] }
+      ];
+
+      let activePattern = cfgPattern.slice();
+      let showOverlay = true;
+
+      function cellPos(id) {
+        const idx = id - 1;
+        return { r: Math.floor(idx / 3), c: idx % 3 };
+      }
+
+      function dirBetween(fromId, toId) {
+        const a = cellPos(fromId), b = cellPos(toId);
+        if (b.c === a.c + 1 && b.r === a.r) return 'R';
+        if (b.c === a.c - 1 && b.r === a.r) return 'L';
+        if (b.r === a.r + 1 && b.c === a.c) return 'D';
+        if (b.r === a.r - 1 && b.c === a.c) return 'U';
+        return null;
+      }
+
+      // 각 칸(1~9)의 연결 방향 집합 계산
+      function analyzeCells(pattern) {
+        const map = {};
+        for (let id = 1; id <= 9; id++) {
+          map[id] = { id, dirs: [], step: pattern.indexOf(id) + 1, isEnd: false };
+        }
+        for (let i = 0; i < pattern.length; i++) {
+          const cur = pattern[i];
+          if (i > 0) {
+            const d = dirBetween(cur, pattern[i - 1]);
+            if (d) map[cur].dirs.push(d);
+          }
+          if (i < pattern.length - 1) {
+            const d = dirBetween(cur, pattern[i + 1]);
+            if (d) map[cur].dirs.push(d);
+          }
+          map[cur].isEnd = (i === 0 || i === pattern.length - 1);
+        }
+        return map;
+      }
+
+      function describeCell(dirs, isEnd) {
+        const s = new Set(dirs);
+        if (s.size === 1) {
+          const d = [...s][0];
+          const names = {
+            R: '끝점 · 오른쪽(→)으로만 가로 책 눕혀 뻗기',
+            L: '끝점 · 왼쪽(←)으로만 가로 책 눕혀 뻗기',
+            D: '끝점 · 아래쪽(↓)으로만 세로 책 세워 뻗기',
+            U: '끝점 · 위쪽(↑)으로만 세로 책 세워 뻗기'
+          };
+          return names[d] || '끝점';
+        }
+        if (s.has('L') && s.has('R')) return '가로 직선 (━) · 바닥에 책을 가로로 길게 눕혀 좌우 연결';
+        if (s.has('U') && s.has('D')) return '세로 직선 (┃) · 바닥에 책을 세로로 꼿꼿이 세워 위아래 연결';
+        if (s.has('L') && s.has('D')) return 'ㄱ자 → 대각선 (╲) · 왼쪽 벽에 책을 대각선(╲)으로 비스듬히 기대어 아래 칸과 연결';
+        if (s.has('R') && s.has('D')) return '┌자 → 대각선 (╱) · 오른쪽 벽에 책을 대각선(╱)으로 비스듬히 기대어 아래 칸과 연결';
+        if (s.has('L') && s.has('U')) return '┘자 꺾임 (┛) · 바닥 왼쪽 가로책 + 오른쪽 벽 세로책으로 안정적 직각 연결';
+        if (s.has('R') && s.has('U')) return 'ㄴ자 꺾임 (┗) · 바닥 오른쪽 가로책 + 왼쪽 벽 세로책으로 안정적 직각 연결';
+        return '연결 칸';
+      }
+
+      // 대각선으로 벽에 기대어 세운 책 묶음 SVG (angleDeg: 42 = ╲ 왼쪽↔아래, -42 = ╱ 오른쪽↔아래)
+      function svgDiagBooks(cx, cy, angleDeg) {
+        const books = [
+          { dx: -13, w: 12, h: 126, fill: '#5b2318', spine: '#f59e0b' },
+          { dx: 0,   w: 13, h: 134, fill: '#1e3a4c', spine: '#fbbf24' },
+          { dx: 14,  w: 12, h: 122, fill: '#3d2b1f', spine: '#d97706' }
+        ];
+        let html = `<g transform="translate(${cx}, ${cy}) rotate(${angleDeg})">`;
+        books.forEach((bk) => {
+          const x = bk.dx - bk.w / 2;
+          const y = -bk.h / 2;
+          html += `
+            <rect x="${x}" y="${y}" width="${bk.w}" height="${bk.h}" rx="3" fill="${bk.fill}" stroke="#1c110a" stroke-width="1.5"/>
+            <rect x="${x + 2}" y="${y + 8}" width="${bk.w - 4}" height="4" fill="${bk.spine}" opacity="0.85"/>
+            <rect x="${x + 2}" y="${y + bk.h - 12}" width="${bk.w - 4}" height="4" fill="${bk.spine}" opacity="0.85"/>
+            <line x1="${bk.dx}" y1="${y + 18}" x2="${bk.dx}" y2="${y + bk.h - 18}" stroke="#fde68a" stroke-width="1.2" opacity="0.45"/>`;
+        });
+        html += `</g>`;
+        return html;
+      }
+
+      // 가로 책 묶음 SVG 조각 생성 (중심 cx,cy 기준으로 x1..x2 범위)
+      function svgHorizBooks(x1, x2, cy) {
+        const w = Math.max(20, x2 - x1);
+        const colors = ['#7c2d12', '#1e3a5f', '#3f6212', '#581c87'];
+        let html = '';
+        // 위아래 2권~3권 포개어 눕힌 양장본 책
+        const stack = [
+          { dy: -16, h: 13, fill: '#5b2318', spine: '#d97706' },
+          { dy: -2,  h: 14, fill: '#1e3a4c', spine: '#eab308' },
+          { dy: 13,  h: 12, fill: '#3d2b1f', spine: '#f59e0b' }
+        ];
+        stack.forEach((bk, idx) => {
+          const inset = idx === 1 ? 0 : 4;
+          const bx = x1 + inset;
+          const bw = Math.max(16, w - inset * 2);
+          html += `
+            <g>
+              <rect x="${bx}" y="${cy + bk.dy}" width="${bw}" height="${bk.h}" rx="3" fill="${bk.fill}" stroke="#1c110a" stroke-width="1.5"/>
+              <rect x="${bx + 6}" y="${cy + bk.dy + 2}" width="4" height="${bk.h - 4}" fill="${bk.spine}" opacity="0.8"/>
+              <rect x="${bx + bw - 10}" y="${cy + bk.dy + 2}" width="4" height="${bk.h - 4}" fill="${bk.spine}" opacity="0.8"/>
+              <line x1="${bx + 14}" y1="${cy + bk.dy + bk.h / 2}" x2="${bx + bw - 14}" y2="${cy + bk.dy + bk.h / 2}" stroke="#fde68a" stroke-width="1.2" opacity="0.5"/>
+            </g>`;
+        });
+        return html;
+      }
+
+      // 세로 책 묶음 SVG 조각 생성 (중심 cx 기준으로 y1..y2 범위)
+      function svgVertBooks(cx, y1, y2) {
+        const h = Math.max(20, y2 - y1);
+        const cols = [
+          { dx: -19, w: 12, fill: '#4c1d24', spine: '#f59e0b' },
+          { dx: -6,  w: 13, fill: '#1e3a3a', spine: '#fbbf24' },
+          { dx: 8,   w: 12, fill: '#3b2416', spine: '#d97706' }
+        ];
+        let html = '';
+        cols.forEach((bk, idx) => {
+          const inset = idx === 1 ? 0 : 4;
+          const by = y1 + inset;
+          const bh = Math.max(16, h - inset * 2);
+          html += `
+            <g>
+              <rect x="${cx + bk.dx}" y="${by}" width="${bk.w}" height="${bh}" rx="3" fill="${bk.fill}" stroke="#1c110a" stroke-width="1.5"/>
+              <rect x="${cx + bk.dx + 2}" y="${by + 6}" width="${bk.w - 4}" height="4" fill="${bk.spine}" opacity="0.85"/>
+              <rect x="${cx + bk.dx + 2}" y="${by + bh - 10}" width="${bk.w - 4}" height="4" fill="${bk.spine}" opacity="0.85"/>
+              <line x1="${cx + bk.dx + bk.w / 2}" y1="${by + 14}" x2="${cx + bk.dx + bk.w / 2}" y2="${by + bh - 14}" stroke="#fde68a" stroke-width="1.2" opacity="0.45"/>
+            </g>`;
+        });
+        return html;
+      }
+
+      function renderBookshelf() {
+        const svg = document.getElementById('bookshelf-svg');
+        const cells = analyzeCells(activePattern);
+        const pad = 24;
+        const size = (600 - pad * 2) / 3; // 184px per cell
+
+        let out = '';
+        // 1) 외부 목재 책장 프레임
+        out += `<rect x="0" y="0" width="600" height="600" rx="16" fill="#2b1a10"/>`;
+        out += `<rect x="12" y="12" width="576" height="576" rx="10" fill="#180f09" stroke="#5c3a21" stroke-width="4"/>`;
+
+        // 2) 9칸 내부 + 실제 책 모양 배치
+        for (let id = 1; id <= 9; id++) {
+          const { r, c } = cellPos(id);
+          const x = pad + c * size;
+          const y = pad + r * size;
+          const cx = x + size / 2;
+          const cy = y + size / 2;
+          const info = cells[id];
+          const dirs = new Set(info.dirs);
+
+          // 칸 뒷배경 (어두운 원목 깊이감)
+          out += `<rect x="${x + 6}" y="${y + 6}" width="${size - 12}" height="${size - 12}" rx="6" fill="#120b07" stroke="#4a2e1b" stroke-width="3"/>`;
+          // 선반 바닥 하이라이트
+          out += `<rect x="${x + 6}" y="${y + size - 12}" width="${size - 12}" height="6" fill="#3a2314"/>`;
+
+          // 중력을 고려한 현실적인 책 배치 렌더링!
+          const floorY = y + size - 32; // 선반 바닥 위에 자연스럽게 놓이는 높이
+          if (dirs.has('L') && dirs.has('R')) {
+            // 가로 직선: 바닥에 가로로 길게 눕혀 쌓기
+            out += svgHorizBooks(x + 12, x + size - 12, floorY);
+          } else if (dirs.has('U') && dirs.has('D')) {
+            // 세로 직선: 바닥에 세로로 꼿꼿이 세우기
+            out += svgVertBooks(cx, y + 16, y + size - 14);
+          } else if (dirs.has('L') && dirs.has('D')) {
+            // ㄱ자(왼쪽↔아래): 중력상 공중 띄우기 불가 → 왼쪽 벽에서 아래쪽으로 대각선(╲) 기대기!
+            out += svgDiagBooks(cx - 4, cy + 12, -40);
+          } else if (dirs.has('R') && dirs.has('D')) {
+            // ┌자(오른쪽↔아래): 중력상 공중 띄우기 불가 → 오른쪽 벽에서 아래쪽으로 대각선(╱) 기대기!
+            out += svgDiagBooks(cx + 4, cy + 12, 40);
+          } else if (dirs.has('R') && dirs.has('U')) {
+            // ㄴ자(위↔오른쪽): 왼쪽 벽에 세로책 + 바닥에 오른쪽 가로책 (중력 100% 안정!)
+            out += svgVertBooks(x + 36, y + 16, y + size - 14);
+            out += svgHorizBooks(x + 52, x + size - 12, floorY);
+          } else if (dirs.has('L') && dirs.has('U')) {
+            // ┘자(위↔왼쪽): 오른쪽 벽에 세로책 + 바닥에 왼쪽 가로책 (중력 100% 안정!)
+            out += svgVertBooks(x + size - 36, y + 16, y + size - 14);
+            out += svgHorizBooks(x + 12, x + size - 52, floorY);
+          } else {
+            // 양쪽 끝점 (1방향만 연결 — 바닥/벽에 자연스럽게 배치)
+            if (dirs.has('L')) out += svgHorizBooks(x + 12, cx + 10, floorY);
+            if (dirs.has('R')) out += svgHorizBooks(cx - 10, x + size - 12, floorY);
+            if (dirs.has('U')) out += svgVertBooks(cx, y + 16, cy + 28);
+            if (dirs.has('D')) out += svgVertBooks(cx, cy - 10, y + size - 14);
+          }
+
+          // 스태프 도면 모드일 때 칸 번호 표시
+          if (showOverlay) {
+            out += `<rect x="${x + 12}" y="${y + 12}" width="30" height="22" rx="6" fill="rgba(0,0,0,0.82)" stroke="${info.isEnd ? '#fbbf24' : '#64748b'}" stroke-width="1.5"/>`;
+            out += `<text x="${x + 27}" y="${y + 27}" text-anchor="middle" fill="${info.isEnd ? '#fde047' : '#e2e8f0'}" font-size="13" font-weight="900">${id}</text>`;
+            if (info.isEnd) {
+              out += `<rect x="${x + size - 54}" y="${y + 12}" width="42" height="20" rx="6" fill="rgba(217,119,6,0.9)"/>`;
+              out += `<text x="${x + size - 33}" y="${y + 26}" text-anchor="middle" fill="#000" font-size="10" font-weight="900">끝점</text>`;
+            }
+          }
+        }
+
+        // 3) 스태프 도면 모드일 때 빨간 점선 패턴 경로 오버레이
+        if (showOverlay) {
+          let poly = '';
+          activePattern.forEach((id) => {
+            const { r, c } = cellPos(id);
+            const cx = pad + c * size + size / 2;
+            const cy = pad + r * size + size / 2;
+            poly += `${cx},${cy} `;
+          });
+          out += `<polyline points="${poly.trim()}" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 8" opacity="0.88"/>`;
+          activePattern.forEach((id, idx) => {
+            const { r, c } = cellPos(id);
+            const cx = pad + c * size + size / 2;
+            const cy = pad + r * size + size / 2;
+            const isEnd = idx === 0 || idx === activePattern.length - 1;
+            out += `<circle cx="${cx}" cy="${cy}" r="${isEnd ? 14 : 10}" fill="${isEnd ? '#f59e0b' : '#ef4444'}" stroke="#fff" stroke-width="2.5"/>`;
+            out += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="${isEnd ? '#000' : '#fff'}" font-size="11" font-weight="900">${idx + 1}</text>`;
+          });
+        }
+
+        svg.innerHTML = out;
+
+        // 배지 & 우측 칸별 가이드 갱신
+        document.getElementById('pattern-seq-badge').textContent = `패턴: ${activePattern.join(' → ')} (양방향 인정)`;
+        document.getElementById('tip-ends').textContent = `${activePattern[0]}번 · ${activePattern[activePattern.length - 1]}번`;
+        document.getElementById('config-snippet').textContent = `pattern: [${activePattern.join(', ')}],`;
+
+        const list = document.getElementById('cell-guide-list');
+        list.innerHTML = '';
+        for (let id = 1; id <= 9; id++) {
+          const info = cells[id];
+          const row = document.createElement('div');
+          row.className = `p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+            info.isEnd ? 'bg-amber-950/35 border-amber-500/50' : 'bg-black/60 border-slate-800'
+          }`;
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md font-mono font-black text-[11px] shrink-0 ${
+                info.isEnd ? 'bg-amber-500 text-black' : 'bg-slate-800 text-slate-200'
+              }">${id}번 칸</span>
+              <span class="text-slate-200 leading-snug">${describeCell(info.dirs, info.isEnd)}</span>
+            </div>
+            <span class="text-[10px] font-mono text-slate-400 shrink-0">순서 ${info.step}</span>
+          `;
+          list.appendChild(row);
+        }
+
+        // 보기 모드 UI
+        const btn = document.getElementById('btn-toggle-overlay');
+        const pill = document.getElementById('view-mode-pill');
+        if (showOverlay) {
+          btn.textContent = '👁️ 학생 시선 보기 (선 숨김)';
+          pill.textContent = '스태프 도면 모드';
+          pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-red-950 text-red-200 border border-red-500/40';
+        } else {
+          btn.textContent = '🧭 스태프 도면 보기 (선 표시)';
+          pill.textContent = '학생 시선 (순수 책 배치)';
+          pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-950 text-emerald-200 border border-emerald-500/40';
+        }
+      }
+
+      // 프리셋 버튼 렌더
+      const pWrap = document.getElementById('preset-btns');
+      PRESETS.forEach((p, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `preset-btn p-2.5 rounded-xl border text-left transition ${
+          idx === 0 ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-black/60 border-slate-700 text-slate-300 hover:border-amber-400/50'
+        }`;
+        b.innerHTML = `<div class="text-xs font-black">${p.name}</div><div class="font-mono text-[10px] opacity-80 mt-0.5">${p.pattern.join('→')}</div>`;
+        b.addEventListener('click', () => {
+          activePattern = p.pattern.slice();
+          pWrap.querySelectorAll('.preset-btn').forEach((x) => {
+            x.className = 'preset-btn p-2.5 rounded-xl border text-left transition bg-black/60 border-slate-700 text-slate-300 hover:border-amber-400/50';
+          });
+          b.className = 'preset-btn p-2.5 rounded-xl border text-left transition bg-amber-500/20 border-amber-400 text-amber-200';
+          renderBookshelf();
+        });
+        pWrap.appendChild(b);
+      });
+
+      document.getElementById('btn-toggle-overlay').addEventListener('click', () => {
+        showOverlay = !showOverlay;
+        renderBookshelf();
+      });
+
+      renderBookshelf();
+    })();
+  </script>
+</body>
+</html>

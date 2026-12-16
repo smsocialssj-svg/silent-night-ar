@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사일런트 나이트: 버려진 성에서의 하룻밤 — 방탈출 그림 마커 16종 + 불길한 표식 8종</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+    :root {
+      --marker-title-font: 'MaruBuri', '마루 부리', 'Gowun Batang', serif;
+      --marker-body-font: 'MaruBuri', '마루 부리', 'Gowun Batang', 'Noto Sans KR', serif;
+      --marker-code-font: 'Cafe24 Dangdanghae', '카페24 당당해', 'Black Han Sans', sans-serif;
+      --marker-trap-font: 'MaruBuri', '마루 부리', 'Noto Sans KR', sans-serif;
+      --title-scale: 1;
+      --trap-scale: 1;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #0a060c;
+      color: #f8fafc;
+    }
+
+    .title-font { font-family: var(--marker-code-font); }
+    .serif-font { font-family: var(--marker-body-font); }
+    .marker-title-text { font-family: var(--marker-title-font); }
+    .marker-body-text { font-family: var(--marker-body-font); }
+    .trap-title-text { font-family: var(--marker-trap-font); }
+
+    .gallery-frame {
+      background: linear-gradient(145deg, #1b1512, #0f0b09);
+      border: 8px solid #3f2e1d;
+      box-shadow:
+        inset 0 0 0 2px #b48a4e,
+        inset 0 0 20px rgba(0, 0, 0, 0.85),
+        0 18px 36px rgba(0, 0, 0, 0.7);
+    }
+
+    .artwork-mat {
+      background: #14100d;
+      border: 2px solid #8a6939;
+      padding: 10px;
+    }
+
+    .placard {
+      background: #faf6ee;
+      color: #1c1917;
+      border: 2px solid #9a7b4f;
+      box-shadow: inset 0 0 0 2px #e7decb;
+    }
+
+    .art-img,
+    .trap-img {
+      image-rendering: auto;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .page-wrap {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+
+      /* 대형 모드: A4 세로 (210×297mm, 여백 5mm → 200×287mm) 꽉 채우기! (그림 1:1 비율 100% 보존 = 182×182mm) */
+      .print-grid.mode-large {
+        display: block !important;
+      }
+      .print-grid.mode-large .exhibit-card {
+        width: 198mm !important;
+        height: 284mm !important;
+        margin: 0 auto !important;
+        padding: 5mm !important;
+        border-width: 2.5mm !important;
+        border-radius: 3mm !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .print-grid.mode-large .exhibit-card:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .print-grid.mode-large .card-top-bar {
+        margin-bottom: 2.5mm !important;
+        font-size: 10.5pt !important;
+      }
+      .print-grid.mode-large .artwork-mat {
+        padding: 2.5mm !important;
+        margin-bottom: 3mm !important;
+        width: 183mm !important;
+        height: 183mm !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+      .print-grid.mode-large .art-img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+      }
+      .print-grid.mode-large .placard {
+        flex: 1 !important;
+        padding: 4.5mm 6mm !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      .print-grid.mode-large .placard-sub {
+        font-size: 10.5pt !important;
+      }
+      .print-grid.mode-large .placard h2 {
+        font-size: calc(23pt * var(--title-scale)) !important;
+        line-height: 1.2 !important;
+        margin-top: 1.5mm !important;
+      }
+      .print-grid.mode-large .placard p {
+        font-size: 12.2pt !important;
+        line-height: 1.48 !important;
+        word-break: keep-all !important;
+        margin-top: 2.2mm !important;
+      }
+      .print-grid.mode-large .placard-badge {
+        font-size: 9.8pt !important;
+        padding: 1.2mm 3mm !important;
+        margin-top: 2.5mm !important;
+      }
+      .print-grid.mode-large .placard-code-lbl {
+        font-size: 9pt !important;
+      }
+      .print-grid.mode-large .placard-code-val {
+        font-size: 21pt !important;
+      }
+
+      /* 절약형 모드: A4 가로 (297×210mm, 여백 6mm → 285×198mm) 1장에 2그림 꽉 채우기! (그림 1:1 비율 100% 보존 = 124×124mm) */
+      .print-grid.mode-compact {
+        display: grid !important;
+        grid-template-columns: repeat(2, 139mm) !important;
+        column-gap: 6mm !important;
+        row-gap: 0 !important;
+        justify-content: center !important;
+      }
+      .print-grid.mode-compact .exhibit-card {
+        width: 139mm !important;
+        height: 195mm !important;
+        padding: 3.5mm !important;
+        border-width: 2mm !important;
+        border-radius: 2.5mm !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      .print-grid.mode-compact .exhibit-card:nth-child(2n) {
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .print-grid.mode-compact .exhibit-card:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .print-grid.mode-compact .card-top-bar {
+        margin-bottom: 1.5mm !important;
+        font-size: 8.5pt !important;
+      }
+      .print-grid.mode-compact .artwork-mat {
+        padding: 2mm !important;
+        margin-bottom: 2.5mm !important;
+        width: 126mm !important;
+        height: 126mm !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+      .print-grid.mode-compact .art-img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+      }
+      .print-grid.mode-compact .placard {
+        flex: 1 !important;
+        padding: 3mm 3.8mm !important;
+      }
+      .print-grid.mode-compact .placard-sub {
+        font-size: 7.8pt !important;
+      }
+      .print-grid.mode-compact .placard h2 {
+        font-size: calc(15pt * var(--title-scale)) !important;
+        line-height: 1.2 !important;
+      }
+      .print-grid.mode-compact .placard p {
+        font-size: 8.8pt !important;
+        line-height: 1.38 !important;
+        word-break: keep-all !important;
+        margin-top: 1.2mm !important;
+      }
+      .print-grid.mode-compact .placard-badge {
+        font-size: 7.5pt !important;
+        padding: 0.7mm 2mm !important;
+        margin-top: 1.5mm !important;
+      }
+      .print-grid.mode-compact .placard-code-lbl {
+        font-size: 6.8pt !important;
+      }
+      .print-grid.mode-compact .placard-code-val {
+        font-size: 14.5pt !important;
+      }
+
+      /* 하단 소형 표식 8종: A4 크기에 꽉 채움 + 가위 재단용 가운데 8mm 빈 공간 확보 (그림 1:1 정사각형 100% 보존) */
+      #trap-section {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+        page-break-before: always !important;
+        break-before: page !important;
+      }
+      #trap-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 96mm) !important;
+        column-gap: 8mm !important;
+        row-gap: 8mm !important;
+        justify-content: center !important;
+      }
+      #trap-grid article {
+        width: 96mm !important;
+        height: 138mm !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        background: linear-gradient(145deg, #211010, #100707) !important;
+        border: 1.8mm solid #7f1d1d !important;
+        border-radius: 2.5mm !important;
+        box-shadow: inset 0 0 0 0.6mm #b48a4e !important;
+        padding: 3.5mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+      }
+      #trap-grid .trap-top-bar {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        font-size: 7.5pt !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.08em !important;
+        color: #fca5a5 !important;
+        margin-bottom: 1.5mm !important;
+        padding: 0 0.5mm !important;
+      }
+      #trap-grid .trap-img-box {
+        width: 85mm !important;
+        height: 85mm !important;
+        padding: 1.5mm !important;
+        background: #140d0c !important;
+        border: 0.6mm solid #9a7b4f !important;
+        border-radius: 1.5mm !important;
+        margin: 0 auto 2.5mm auto !important;
+      }
+      #trap-grid .trap-placard {
+        flex: 1 !important;
+        background: #faf6ee !important;
+        color: #1c1917 !important;
+        border: 0.8mm solid #991b1b !important;
+        border-radius: 1.5mm !important;
+        padding: 2.5mm 3.5mm !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 2mm !important;
+      }
+      #trap-grid .trap-placard-kicker {
+        font-size: 6.8pt !important;
+        font-weight: 900 !important;
+        color: #991b1b !important;
+        letter-spacing: 0.05em !important;
+      }
+      #trap-grid .trap-placard-title {
+        font-size: calc(11.5pt * var(--trap-scale)) !important;
+        font-weight: 900 !important;
+        color: #1c1917 !important;
+        line-height: 1.2 !important;
+        margin-top: 0.6mm !important;
+        white-space: normal !important;
+      }
+      #trap-grid .trap-placard-sub {
+        display: block !important;
+        font-size: 7.6pt !important;
+        line-height: 1.38 !important;
+        word-break: keep-all !important;
+        color: #44403c !important;
+        margin-top: 1mm !important;
+      }
+      #trap-grid .trap-placard-code {
+        display: block !important;
+        border-left: 0.4mm solid #d6d3d1 !important;
+        padding-left: 2.5mm !important;
+        text-align: right !important;
+        flex-shrink: 0 !important;
+      }
+      #trap-grid .trap-placard-code-lbl {
+        font-size: 6.2pt !important;
+        font-weight: 700 !important;
+        color: #78716c !important;
+      }
+      #trap-grid .trap-placard-code-val {
+        font-size: 12pt !important;
+        font-weight: 900 !important;
+        color: #7f1d1d !important;
+      }
+
+      /* 절약형(A4 가로): 8종을 1장에 4×2 꽉 채움 + 재단용 7~8mm 빈 공간 */
+      body.print-landscape #trap-grid {
+        grid-template-columns: repeat(4, 66mm) !important;
+        column-gap: 7mm !important;
+        row-gap: 8mm !important;
+      }
+      body.print-landscape #trap-grid article {
+        width: 66mm !important;
+        height: 94mm !important;
+        border-width: 1.4mm !important;
+        padding: 2.5mm !important;
+      }
+      body.print-landscape #trap-grid .trap-top-bar {
+        font-size: 6.2pt !important;
+        margin-bottom: 1mm !important;
+      }
+      body.print-landscape #trap-grid .trap-img-box {
+        width: 57mm !important;
+        height: 57mm !important;
+        padding: 1mm !important;
+        margin: 0 auto 1.8mm auto !important;
+      }
+      body.print-landscape #trap-grid .trap-placard {
+        padding: 1.5mm 2mm !important;
+      }
+      body.print-landscape #trap-grid .trap-placard-kicker {
+        font-size: 5pt !important;
+      }
+      body.print-landscape #trap-grid .trap-placard-title {
+        font-size: calc(7.6pt * var(--trap-scale)) !important;
+        line-height: 1.15 !important;
+        margin-top: 0.4mm !important;
+      }
+      body.print-landscape #trap-grid .trap-placard-sub {
+        font-size: 5.5pt !important;
+        line-height: 1.28 !important;
+        margin-top: 0.5mm !important;
+      }
+      body.print-landscape #trap-grid .trap-placard-code {
+        padding-left: 1.5mm !important;
+      }
+      body.print-landscape #trap-grid .trap-placard-code-val {
+        font-size: 8.2pt !important;
+      }
+    }
+  </style>
+  <!-- 대형(A4 세로) / 절약형(A4 가로) 전환 시 @page 방향 자동 동기화 -->
+  <style id="dynamic-page-style">@media print { @page { size: A4 portrait; margin: 5mm; } }</style>
+</head>
+<body class="p-4 sm:p-8">
+
+  <div class="page-wrap max-w-5xl mx-auto">
+    <!-- 상단 부스 운영/인쇄 컨트롤 바 -->
+    <div class="no-print mb-7 bg-slate-950/90 border border-amber-500/35 rounded-2xl p-5 shadow-2xl">
+      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-950/80 border border-red-500/40 text-red-300 text-[11px] font-bold mb-1.5">
+            <span>🖼️</span>
+            <span>QR 없는 순수 이미지 트래킹 (MindAR) · 4개 방 × 4면 벽 16종 + 유화 표식 8종 (총 24종)</span>
+          </div>
+          <h1 class="title-font text-2xl sm:text-3xl text-amber-200 tracking-wide">
+            사일런트 나이트: 버려진 성에서의 하룻밤 — 마커 인쇄 시트 (24종)
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+            <strong>4개 방 각 4장씩 중복 없는 16장 유화</strong>(대형 A4 16장 또는 절약 A4 8장 선택) +
+            하단 <strong class="text-red-300">유화 화풍 불길한 소형 표식 8장(A4 4분할 × 2장)</strong> — <strong>학생 스포일러 없는 깔끔한 명판 인쇄!</strong>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="./device-hub.html" class="px-4 py-2.5 rounded-xl bg-emerald-950 hover:bg-emerald-900 text-emerald-200 text-xs font-black border border-emerald-500/50 transition">
+            🏠 초기 목록(허브)
+          </a>
+          <a href="index.html" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-600 transition">
+            ← AR 게임으로 돌아가기
+          </a>
+          <button id="toggle-spoiler-btn" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold border border-amber-500/40 transition">
+            👁️ 스태프용 역할 배지: 숨김
+          </button>
+          <select id="font-preset-select" title="PC 설치 교육청 공유 폰트 선택" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-purple-200 text-xs font-bold border border-purple-400/50 transition cursor-pointer">
+            <option value="maru">✒️ 글꼴: 마루 부리 (고풍 미술관 · 추천)</option>
+            <option value="oneprettynight">🌙 글꼴: 카페24 고운밤 (몽환 고성)</option>
+            <option value="brush">🖌️ 글꼴: 나눔손글씨 붓 (오컬트 공포)</option>
+            <option value="chulpil">🖋️ 글꼴: 나눔손글씨 철필글씨 (서늘한 기록)</option>
+            <option value="wild">⚡ 글꼴: 나눔손글씨 와일드 (거친 경고)</option>
+            <option value="dangdang">📢 글꼴: 카페24 당당해 (강렬 시인성)</option>
+            <option value="seoul">🏛️ 글꼴: 서울한강체 + KoPub바탕</option>
+            <option value="web">🌐 글꼴: 기본 웹폰트 (고운바탕)</option>
+          </select>
+          <button id="toggle-layout-btn" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sky-300 text-xs font-bold border border-sky-500/40 transition">
+            📄 인쇄 크기: A4 세로 1장=1그림 (대형 꽉 채움)
+          </button>
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white text-xs font-black shadow-lg border border-amber-300/40 transition">
+            🖨️ PDF 저장 / A4 인쇄
+          </button>
+        </div>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-slate-800/80 text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2">
+        <span>💡 <strong>PDF 저장 팁:</strong> 대상 <strong>[PDF로 저장]</strong> · <strong>[배경 그래픽 ✅]</strong> · <strong>[머리글/바닥글 ❌]</strong> · <strong>[여백/배율 기본값]</strong> → 저장된 PDF 인쇄 시 <strong>[실제 크기 100%]</strong> (사방 6mm 안전 여백 확보!)</span>
+        <span class="text-amber-300 font-bold">🛡️ AR 인식률 최상: 원본 1024px 무손실 PDF 내장 · 무광 코팅 권장 (유광은 반사각만 피하면 OK)</span>
+      </div>
+    </div>
+
+    <div id="exhibit-grid" class="print-grid mode-large grid grid-cols-1 md:grid-cols-2 gap-7"></div>
+
+    <!-- 하단: 대놓고 놀람주의 / 불길한 소형 함정 표식 4종 (A4 1장 4분할 A6 소형 코팅용!) -->
+    <section id="trap-section" class="mt-12 pt-8 border-t-2 border-red-900/60" style="page-break-before: always; break-before: page;">
+      <div class="no-print mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-red-950 border border-red-500/60 text-red-300 text-[11px] font-black">
+            ⚡ 도파민 뽝! 전투 중 즉발 점프스케어 표식 8종 (A4 4분할 A6 소형 × 2장)
+          </span>
+          <h2 class="title-font text-2xl text-red-300 mt-1">⚠️ 문쪽 주변 부착용 — 유화 화풍 불길한 소형 표식 8종</h2>
+          <p class="text-xs text-slate-300 mt-0.5">
+            방①~④ 입구 문(뒷면) 주변이나 벽 구석에 방당 2장씩 붙여두세요! 호기심에 찍거나 <strong>AR 전투 중에 카메라가 스치기만 해도</strong> 좀비·원혼 점프스케어가 즉시 터집니다!
+          </p>
+        </div>
+      </div>
+      <div id="trap-grid" class="grid grid-cols-2 gap-4"></div>
+    </section>
+  </div>
+
+  <!-- 스마트폰 모니터 테스트용 그림 크게 보기 모달 -->
+  <div id="zoom-modal" class="no-print fixed inset-0 z-50 bg-black/94 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="max-w-lg w-full text-center">
+      <div class="flex justify-between items-center mb-2 px-1">
+        <span id="zoom-title" class="serif-font text-lg font-bold text-amber-200">작품 제목</span>
+        <button id="zoom-close-btn" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-black">닫기 ✕</button>
+      </div>
+      <div class="gallery-frame rounded-xl p-3">
+        <img id="zoom-img" src="" alt="" class="w-full aspect-square object-cover rounded-sm" />
+      </div>
+      <p class="text-xs text-slate-300 mt-3">스마트폰 AR 게임 화면으로 이 그림 전체를 정면에서 비추세요</p>
+    </div>
+  </div>
+
+  <script>
+    // 4개 방 × 4면 벽 = 중복 없는 16장 유화 (방① → 방② → 방③ → 방④ 순서 정렬!)
+    const EXHIBITS = [
+      // 방① 얼어붙은 서재 (정면 #03 · 좌 #04 · 우 #08 · 문쪽 #05)
+      { code: 'SN:03', no: '방① 정면 벽', title: '《퇴마사의 유품함》', subtitle: 'ROOM 01 · 얼어붙은 서재', plaqueText: '어둠이 짙어지는 자정, 버려진 서재의 낡은 유품함이 누군가를 기다리고 있다.', image: 'assets/marker_03.jpg', staffRole: '방① 정면 · 🔫 은빛 권총 지급', staffColor: 'bg-emerald-600' },
+      { code: 'SN:04', no: '방① 좌측 벽', title: '《웃는 가족 초상화》', subtitle: 'ROOM 01 · 얼어붙은 서재', plaqueText: '낡은 벽난로와 전나무 앞에 선 가족들. 어째서인지 시선이 계속 따라온다.', image: 'assets/marker_04.jpg', staffRole: '방① 좌측 · 😱 좀비 A 함정!', staffColor: 'bg-purple-600' },
+      { code: 'SN:08', no: '방① 우측 벽', title: '《깨진 서재의 붉은 거울》', subtitle: 'ROOM 01 · 얼어붙은 서재', plaqueText: '금이 간 앤티크 거울 너머로 창백한 손길이 유리 안쪽을 짚고 있다.', image: 'assets/marker_08.jpg', staffRole: '방① 우측 · 😱 좀비 B 함정!', staffColor: 'bg-purple-700' },
+      { code: 'SN:05', no: '방① 입구 문쪽', title: '《얼어붙은 창가》', subtitle: 'ROOM 01 · 얼어붙은 서재', plaqueText: '두꺼운 성에 너머로 누군가 차가운 손바닥을 대고 안을 들여다보고 있다.', image: 'assets/marker_05.jpg', staffRole: '방① 문쪽 · 👻 유령전 → [G]', staffColor: 'bg-red-600' },
+
+      // 방② 웃는 초상화의 방 (정면 #06 · 좌 #09 · 우 #10 · 문쪽 #01)
+      { code: 'SN:06', no: '방② 정면 벽', title: '《고성의 촛대와 벽면 산탄총》', subtitle: 'ROOM 02 · 웃는 초상화의 방', plaqueText: '꺼지지 않는 황동 촛불 뒤 어두운 벽면에 낡은 무기와 탄띠가 걸려 있다.', image: 'assets/marker_06.jpg', staffRole: '방② 정면 · 💥 축성 산탄총 지급', staffColor: 'bg-emerald-600' },
+      { code: 'SN:09', no: '방② 좌측 벽', title: '《목이 꺾인 인형 진열장》', subtitle: 'ROOM 02 · 웃는 초상화의 방', plaqueText: '진열장 중앙, 고개가 꺾인 도자기 인형 하나만이 정확히 이쪽을 응시한다.', image: 'assets/marker_09.jpg', staffRole: '방② 좌측 · 😱 좀비 A 함정!', staffColor: 'bg-purple-600' },
+      { code: 'SN:10', no: '방② 우측 벽', title: '《피눈물 흘리는 석조 천사》', subtitle: 'ROOM 02 · 웃는 초상화의 방', plaqueText: '성에 낀 온실 구석, 낡은 대리석 천사의 눈가에 붉은 자국이 말라붙어 있다.', image: 'assets/marker_10.jpg', staffRole: '방② 우측 · 😱 좀비 B 함정!', staffColor: 'bg-purple-700' },
+      { code: 'SN:01', no: '방② 입구 문쪽', title: '《화가의 어두운 작업실》', subtitle: 'ROOM 02 · 웃는 초상화의 방', plaqueText: '폭설이 내리던 깊은 밤, 화가는 이 그림을 완성한 뒤 종적을 감추었다.', image: 'assets/marker_01.jpg', staffRole: '방② 문쪽 · 🧟 좀비전 → [H]', staffColor: 'bg-red-600' },
+
+      // 방③ 멈춘 오르골의 방 (정면 #11 · 좌 #12 · 우 #13 · 문쪽 #02)
+      { code: 'SN:11', no: '방③ 정면 벽', title: '《꺼진 벽난로와 은빛 석궁》', subtitle: 'ROOM 03 · 멈춘 오르골의 방', plaqueText: '불이 꺼진 벽난로의 재 위에는 타다 남은 은화살이, 벽 위에는 은빛 석궁이 걸려 있다.', image: 'assets/marker_11.jpg', staffRole: '방③ 정면 · 🏹 은화살 석궁 지급', staffColor: 'bg-emerald-600' },
+      { code: 'SN:12', no: '방③ 좌측 벽', title: '《빈 의자의 심야 만찬》', subtitle: 'ROOM 03 · 멈춘 오르골의 방', plaqueText: '아무도 없는 만찬장, 의자 하나가 방금 누군가 일어선 듯 비뚤어져 있다.', image: 'assets/marker_12.jpg', staffRole: '방③ 좌측 · 😱 좀비 A 함정!', staffColor: 'bg-purple-600' },
+      { code: 'SN:13', no: '방③ 우측 벽', title: '《손자국 남은 다락방 문》', subtitle: 'ROOM 03 · 멈춘 오르골의 방', plaqueText: '녹슨 문고리 옆에 서리 낀 손자국과 손톱으로 긁힌 깊은 흔적이 남아 있다.', image: 'assets/marker_13.jpg', staffRole: '방③ 우측 · 😱 좀비 B 함정!', staffColor: 'bg-purple-700' },
+      { code: 'SN:02', no: '방③ 입구 문쪽', title: '《기이한 인형의 고성 오르골》', subtitle: 'ROOM 03 · 멈춘 오르골의 방', plaqueText: '멈춰 있던 오르골 뚜껑이 열리며 기이한 인형이 서늘한 눈빛으로 돌아가기 시작한다.', image: 'assets/marker_02.jpg', staffRole: '방③ 문쪽 · 🧛 뱀파이어전 → [O]', staffColor: 'bg-red-600' },
+
+      // 방④ 자정의 종탑 (정면 #14 · 좌 #15 · 우 #16 · 문쪽 #07)
+      { code: 'SN:14', no: '방④ 정면 벽', title: '《버려진 성의 중세 무기고》', subtitle: 'ROOM 04 · 자정의 종탑', plaqueText: '19세기 고성 무기고의 수많은 낡은 철제 무기 한가운데 오직 순은 도끼만이 빛난다.', image: 'assets/marker_14.jpg', staffRole: '방④ 정면 · 🪓 축성 은도끼 지급', staffColor: 'bg-emerald-600' },
+      { code: 'SN:15', no: '방④ 좌측 벽', title: '《멈춘 12시 괘종시계》', subtitle: 'ROOM 04 · 자정의 종탑', plaqueText: '자정 12시에 멈춘 시계 추 너머 유리 안쪽에서 검은 그림자가 일렁인다.', image: 'assets/marker_15.jpg', staffRole: '방④ 좌측 · 😱 좀비 A 함정!', staffColor: 'bg-purple-600' },
+      { code: 'SN:16', no: '방④ 우측 벽', title: '《눈보라 속 지하 예배당》', subtitle: 'ROOM 04 · 자정의 종탑', plaqueText: '성에 낀 스테인드글라스 아래, 텅 빈 복도 끝에 키 큰 그림자가 서 있다.', image: 'assets/marker_16.jpg', staffRole: '방④ 우측 · 😱 좀비 B 함정!', staffColor: 'bg-purple-700' },
+      { code: 'SN:07', no: '방④ 입구 문쪽', title: '《버려진 성의 자정화》', subtitle: 'ROOM 04 · 자정의 종탑', plaqueText: '시계 바늘이 12시를 가리키는 순간, 버려진 성 최심부의 저주가 깨어난다.', image: 'assets/marker_07.jpg', staffRole: '방④ 문쪽 · 👹 구울+보스전 → [S, T]', staffColor: 'bg-rose-700' }
+    ];
+
+    const TRAP_SIGILS = [
+      { code: 'SN:T1', no: '방① 표식 #1', subtitle: 'ROOM 01 · 얼어붙은 서재', title: '《붉은 밀랍의 외눈》', plaqueText: '굳어버린 붉은 밀랍 한가운데, 감기지 않는 눈동자가 숨죽여 지켜보고 있다.', desc: '스치면 즉시 [좀비 A] 돌진!', image: 'assets/trap_01.jpg' },
+      { code: 'SN:T2', no: '방① 표식 #2', subtitle: 'ROOM 01 · 얼어붙은 서재', title: '《어둠 속 창백한 손길》', plaqueText: '칠흑 같은 벽 틈새로 차가운 손가락이 천천히 이쪽을 향해 뻗어 나온다.', desc: '스치면 즉시 [좀비 B] 돌진!', image: 'assets/trap_02.jpg' },
+      { code: 'SN:T3', no: '방② 표식 #1', subtitle: 'ROOM 02 · 웃는 초상화의 방', title: '《금이 간 거울 속 손자국》', plaqueText: '깨진 유리 너머 어둠 속에서 누군가 양손을 짚고 밖을 들여다본다.', desc: '스치면 즉시 [서리 원혼] 점프스케어!', image: 'assets/trap_03.jpg' },
+      { code: 'SN:T4', no: '방② 표식 #2', subtitle: 'ROOM 02 · 웃는 초상화의 방', title: '《눈을 뜬 진열장의 인형》', plaqueText: '붉은 별 문양 아래, 고개가 꺾인 도자기 인형이 조용히 눈을 떴다.', desc: '스치면 즉시 [흑백 반전 링] 점프스케어!', image: 'assets/trap_04.jpg' },
+      { code: 'SN:T5', no: '방③ 표식 #1', subtitle: 'ROOM 03 · 멈춘 오르골의 방', title: '《응시하는 석조 천사》', plaqueText: '어두운 아치 아래 선 대리석 천사와 눈이 마주치는 순간 숨결이 멎는다.', desc: '스치면 즉시 [좀비 A] 돌진!', image: 'assets/trap_05.jpg' },
+      { code: 'SN:T6', no: '방③ 표식 #2', subtitle: 'ROOM 03 · 멈춘 오르골의 방', title: '《다락방 문 위의 서리 손자국》', plaqueText: '닫힌 문 뒤편에 남은 하얀 손자국과 손톱 자국이 아직도 차갑게 식어 있다.', desc: '스치면 즉시 [좀비 B] 돌진!', image: 'assets/trap_06.jpg' },
+      { code: 'SN:T7', no: '방④ 표식 #1', subtitle: 'ROOM 04 · 자정의 종탑', title: '《자정에 멈춘 저주의 시계》', plaqueText: '붉은 리본에 묶인 시계 바늘이 12시에 멎은 밤, 봉인이 풀리기 시작한다.', desc: '스치면 즉시 [서리 원혼] 점프스케어!', image: 'assets/trap_07.jpg' },
+      { code: 'SN:T8', no: '방④ 표식 #2', subtitle: 'ROOM 04 · 자정의 종탑', title: '《금지된 봉인의 눈빛》', plaqueText: '어둠 속에서 희미하게 떠오른 창백한 얼굴이 침입자를 놓치지 않고 노려본다.', desc: '스치면 즉시 [흑백 반전 링] 점프스케어!', image: 'assets/trap_08.jpg' }
+    ];
+
+    let showStaffBadges = false;
+    let printMode = 'large';
+
+    const zoomModal = document.getElementById('zoom-modal');
+    function openZoom(item) {
+      document.getElementById('zoom-title').textContent = `${item.no} · ${item.title}`;
+      document.getElementById('zoom-img').src = item.image;
+      zoomModal.classList.remove('hidden');
+      zoomModal.classList.add('flex');
+    }
+    document.getElementById('zoom-close-btn').addEventListener('click', () => {
+      zoomModal.classList.add('hidden');
+      zoomModal.classList.remove('flex');
+    });
+    zoomModal.addEventListener('click', (e) => {
+      if (e.target === zoomModal) {
+        zoomModal.classList.add('hidden');
+        zoomModal.classList.remove('flex');
+      }
+    });
+
+    function renderExhibits() {
+      const grid = document.getElementById('exhibit-grid');
+      grid.innerHTML = '';
+
+      EXHIBITS.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'exhibit-card gallery-frame rounded-xl p-4 sm:p-5 flex flex-col justify-between relative';
+
+        card.innerHTML = `
+          <div class="staff-badge ${showStaffBadges ? '' : 'hidden'} no-print absolute top-3 right-3 z-10 px-2.5 py-1 rounded-md text-[11px] font-black text-white shadow-lg ${item.staffColor}">
+            ${item.staffRole}
+          </div>
+
+          <div class="card-top-bar flex justify-between items-center text-[11px] tracking-widest text-amber-300/80 font-bold mb-2.5 px-1">
+            <span>SILENT NIGHT GALLERY</span>
+            <span>${item.no}</span>
+          </div>
+
+          <!-- 순수 방탈출 스토리 그림 자체 (QR 없음! MindAR 이미지 트래킹 대상) -->
+          <div class="artwork-mat rounded-md mb-3.5 overflow-hidden cursor-pointer zoom-trigger">
+            <img src="${item.image}" alt="${item.title}" class="art-img w-full aspect-square object-cover block rounded-sm" />
+          </div>
+
+          <!-- 하단 클래식 미술관 작품 명판 -->
+          <div class="placard rounded-md p-3.5 flex items-center justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="placard-sub text-[10px] font-bold tracking-widest text-amber-900/80 uppercase">${item.subtitle}</div>
+              <h2 class="marker-title-text font-bold text-lg sm:text-xl text-stone-900 leading-snug mt-0.5">${item.title}</h2>
+              <p class="marker-body-text text-xs text-stone-700 mt-1 leading-relaxed">${item.plaqueText}</p>
+              <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                <span class="placard-badge inline-flex items-center gap-1 text-[10px] font-black text-red-900 bg-red-100/80 border border-red-300 px-2 py-0.5 rounded">
+                  👁️ AR 영혼 렌즈로 위 그림을 비추세요
+                </span>
+                <button type="button" class="zoom-btn no-print text-[10px] font-black text-sky-900 bg-sky-100 hover:bg-sky-200 border border-sky-400 px-2 py-0.5 rounded transition">
+                  🔍 그림 크게 보기
+                </button>
+              </div>
+            </div>
+            <div class="shrink-0 text-right border-l border-stone-300 pl-3">
+              <div class="placard-code-lbl text-[10px] font-bold text-stone-500">ARCHIVE</div>
+              <div class="placard-code-val title-font text-lg text-stone-800">${item.code}</div>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+        card.querySelector('.zoom-btn').addEventListener('click', () => openZoom(item));
+        card.querySelector('.zoom-trigger').addEventListener('click', () => openZoom(item));
+      });
+
+      const trapGrid = document.getElementById('trap-grid');
+      if (trapGrid) {
+        trapGrid.innerHTML = '';
+        TRAP_SIGILS.forEach((tr) => {
+          const card = document.createElement('article');
+          card.className = 'bg-slate-950 border-2 border-red-500/60 rounded-xl p-3 flex flex-col justify-between relative';
+          card.style.breakInside = 'avoid';
+          card.innerHTML = `
+            <div class="staff-badge ${showStaffBadges ? '' : 'hidden'} no-print absolute top-3 right-3 z-10 px-2 py-0.5 rounded-md text-[10px] font-black text-white bg-rose-700 shadow-lg">
+              ${tr.no} · 😱 ${tr.desc}
+            </div>
+            <div class="trap-top-bar hidden print:flex">
+              <span>CURSED SEAL</span>
+              <span>${tr.no}</span>
+            </div>
+            <div class="trap-img-box cursor-pointer zoom-trigger overflow-hidden rounded-lg border border-red-500/40 mb-2">
+              <img src="${tr.image}" alt="${tr.title}" class="trap-img w-full h-full aspect-square object-cover block" />
+            </div>
+            <div class="trap-placard flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0 flex-1">
+                <div class="trap-placard-kicker hidden print:block">${tr.subtitle}</div>
+                <div class="trap-placard-title trap-title-text font-black text-amber-200 print:text-stone-900">${tr.title}</div>
+                <div class="trap-placard-sub marker-body-text text-[11px] text-slate-300 mt-0.5 leading-snug print:text-stone-700">${tr.plaqueText}</div>
+              </div>
+              <div class="trap-placard-code hidden print:block">
+                <div class="trap-placard-code-lbl">SEAL</div>
+                <div class="trap-placard-code-val title-font">${tr.code}</div>
+              </div>
+              <button type="button" class="zoom-btn no-print shrink-0 px-2 py-1 rounded bg-red-950 hover:bg-red-900 border border-red-400/50 text-red-200 text-[10px] font-black">🔍 크게 보기</button>
+            </div>
+          `;
+          trapGrid.appendChild(card);
+          card.querySelector('.zoom-btn').addEventListener('click', () => openZoom(tr));
+          card.querySelector('.zoom-trigger').addEventListener('click', () => openZoom(tr));
+        });
+      }
+    }
+
+    document.getElementById('toggle-spoiler-btn').addEventListener('click', (e) => {
+      showStaffBadges = !showStaffBadges;
+      e.currentTarget.textContent = showStaffBadges ? '👁️ 스태프용 역할 배지: 표시 중' : '👁️ 스태프용 역할 배지: 숨김';
+      document.querySelectorAll('.staff-badge').forEach((el) => el.classList.toggle('hidden', !showStaffBadges));
+    });
+
+    document.getElementById('toggle-layout-btn').addEventListener('click', (e) => {
+      const grid = document.getElementById('exhibit-grid');
+      const dynStyle = document.getElementById('dynamic-page-style');
+      if (printMode === 'large') {
+        printMode = 'compact';
+        grid.classList.remove('mode-large');
+        grid.classList.add('mode-compact');
+        document.body.classList.add('print-landscape');
+        if (dynStyle) dynStyle.textContent = '@media print { @page { size: A4 landscape; margin: 6mm; } }';
+        e.currentTarget.textContent = '📄 인쇄 크기: A4 가로 1장=2그림 (절약 가로)';
+      } else {
+        printMode = 'large';
+        grid.classList.remove('mode-compact');
+        grid.classList.add('mode-large');
+        document.body.classList.remove('print-landscape');
+        if (dynStyle) dynStyle.textContent = '@media print { @page { size: A4 portrait; margin: 5mm; } }';
+        e.currentTarget.textContent = '📄 인쇄 크기: A4 세로 1장=1그림 (대형 꽉 채움)';
+      }
+    });
+
+    // PC 설치 교육청 공유 폰트 프리셋 (PDF 저장 시 브라우저가 폰트 글리프를 PDF에 그대로 내장!)
+    const FONT_PRESETS = {
+      maru: {
+        title: "'MaruBuri Bold', 'MaruBuri', '마루 부리 굵은', '마루 부리', 'Gowun Batang', serif",
+        body: "'MaruBuri Regular', 'MaruBuri', '마루 부리 중간', '마루 부리', 'Gowun Batang', serif",
+        code: "'Cafe24 Dangdanghae', '카페24 당당해', 'Black Han Sans', sans-serif",
+        trap: "'HYPMokGak-Bold', 'HY목각파임B', 'MaruBuri Bold', '마루 부리 굵은', serif",
+        titleScale: 1.0,
+        trapScale: 1.0
+      },
+      oneprettynight: {
+        title: "'Cafe24 OnePrettyNight', 'Cafe24 Oneprettynight', '카페24 고운밤', 'MaruBuri', serif",
+        body: "'MaruBuri Regular', 'MaruBuri', '마루 부리 중간', 'Gowun Batang', serif",
+        code: "'Cafe24 Dangdanghae', '카페24 당당해', 'Black Han Sans', sans-serif",
+        trap: "'Cafe24 OnePrettyNight', '카페24 고운밤', 'MaruBuri Bold', serif",
+        titleScale: 1.06,
+        trapScale: 1.06
+      },
+      brush: {
+        title: "'Nanum Brush Script', '나눔손글씨 붓', 'MaruBuri Bold', serif",
+        body: "'NanumMyeongjo', '나눔명조', 'MaruBuri', serif",
+        code: "'HYPMokGak-Bold', 'HY목각파임B', 'Black Han Sans', sans-serif",
+        trap: "'Nanum Brush Script', '나눔손글씨 붓', serif",
+        titleScale: 1.32,
+        trapScale: 1.32
+      },
+      chulpil: {
+        title: "'나눔손글씨 철필글씨', 'Nanum CeorPirGeurSsi', 'NanumMyeongjo', serif",
+        body: "'KoPubBatang Medium', 'KoPub바탕체 Medium', 'MaruBuri', serif",
+        code: "'HYPMokGak-Bold', 'HY목각파임B', 'Black Han Sans', sans-serif",
+        trap: "'나눔손글씨 끄트머리체', 'Nanum GgeuTeuMeoRiCe', '나눔손글씨 철필글씨', serif",
+        titleScale: 1.30,
+        trapScale: 1.25
+      },
+      wild: {
+        title: "'나눔손글씨 와일드', 'Nanum WaIrDeu', 'MaruBuri Bold', serif",
+        body: "'NanumMyeongjo', '나눔명조', 'MaruBuri', serif",
+        code: "'Cafe24 Dangdanghae', '카페24 당당해', 'Black Han Sans', sans-serif",
+        trap: "'나눔손글씨 와일드', 'Nanum WaIrDeu', serif",
+        titleScale: 1.28,
+        trapScale: 1.24
+      },
+      dangdang: {
+        title: "'Cafe24 Dangdanghae', '카페24 당당해', 'Black Han Sans', sans-serif",
+        body: "'NanumSquare Neo', '나눔스퀘어 네오', 'Noto Sans KR', sans-serif",
+        code: "'Cafe24 Dangdanghae', '카페24 당당해', 'Black Han Sans', sans-serif",
+        trap: "'Cafe24 Dangdanghae', '카페24 당당해', sans-serif",
+        titleScale: 0.96,
+        trapScale: 0.96
+      },
+      seoul: {
+        title: "'SeoulHangang', 'KoPubBatang Bold', 'MaruBuri Bold', serif",
+        body: "'KoPubBatang Medium', 'KoPub바탕체 Medium', 'MaruBuri', serif",
+        code: "'HYPMokGak-Bold', 'HY목각파임B', 'Black Han Sans', sans-serif",
+        trap: "'HYPMokGak-Bold', 'HY목각파임B', 'SeoulHangang', serif",
+        titleScale: 1.0,
+        trapScale: 1.0
+      },
+      web: {
+        title: "'Gowun Batang', serif",
+        body: "'Gowun Batang', 'Noto Sans KR', serif",
+        code: "'Black Han Sans', sans-serif",
+        trap: "'Noto Sans KR', sans-serif",
+        titleScale: 1.0,
+        trapScale: 1.0
+      }
+    };
+
+    function applyFontPreset(key) {
+      const p = FONT_PRESETS[key] || FONT_PRESETS.maru;
+      const r = document.documentElement.style;
+      r.setProperty('--marker-title-font', p.title);
+      r.setProperty('--marker-body-font', p.body);
+      r.setProperty('--marker-code-font', p.code);
+      r.setProperty('--marker-trap-font', p.trap);
+      r.setProperty('--title-scale', String(p.titleScale || 1));
+      r.setProperty('--trap-scale', String(p.trapScale || 1));
+      try { localStorage.setItem('sn_marker_font_preset', key); } catch (_) {}
+    }
+
+    const fontSelect = document.getElementById('font-preset-select');
+    if (fontSelect) {
+      let savedFont = 'maru';
+      try { savedFont = localStorage.getItem('sn_marker_font_preset') || 'maru'; } catch (_) {}
+      if (!FONT_PRESETS[savedFont]) savedFont = 'maru';
+      fontSelect.value = savedFont;
+      applyFontPreset(savedFont);
+      fontSelect.addEventListener('change', (e) => applyFontPreset(e.target.value));
+    }
+
+    renderExhibits();
+  </script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#06040b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>사일런트 나이트 — 공기계 보안 잠금 &amp; 지령 앱</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./game-config.js"></script>
+  <script src="./booth-sync.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #170d24 0%, #05020a 72%);
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+      overflow-x: hidden;
+    }
+    .title-font { font-family: 'Black Han Sans', sans-serif; }
+
+    /* 3x3 패턴 패드 */
+    .pattern-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 0 auto;
+      touch-action: none;
+    }
+    .pattern-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .pattern-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      width: 100%;
+      height: 100%;
+      place-items: center;
+    }
+    .p-node {
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.72);
+      transition: transform 0.12s, border-color 0.12s, background 0.12s, box-shadow 0.12s;
+      cursor: pointer;
+    }
+    .p-node .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #94a3b8;
+      transition: background 0.12s, transform 0.12s;
+    }
+    .p-node.active {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.22);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.55);
+      transform: scale(1.06);
+    }
+    .p-node.active .dot {
+      background: #fbbf24;
+      transform: scale(1.2);
+    }
+    .p-node.error {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.28);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.7);
+    }
+    .p-node.error .dot { background: #f87171; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col">
+
+  <!-- 상단 상태바 (기기 표시 · 자동 리셋 타이머 · 스태프 버튼) -->
+  <header class="px-3 py-2 bg-black/80 border-b border-red-900/40 flex flex-wrap items-center justify-between gap-1.5">
+    <div class="flex items-center gap-1.5">
+      <span id="device-badge" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-red-950 border border-red-500/50 text-red-200">
+        DEVICE
+      </span>
+      <span id="auto-reset-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-950/80 border border-amber-400/50 text-amber-200">
+        ⏱ 자동 리셋 20:00
+      </span>
+    </div>
+    <div class="flex items-center gap-1">
+      <a href="./device-hub.html" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 text-[11px] font-bold">
+        🏠 목록
+      </a>
+      <button id="btn-fullscreen" type="button" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-[11px] font-bold">
+        ⛶ 전체
+      </button>
+      <button id="btn-staff-reset" type="button" class="px-2 py-1 rounded-lg bg-red-950 hover:bg-red-900 border border-red-500/50 text-red-200 text-[11px] font-bold">
+        🔄 리셋
+      </button>
+    </div>
+  </header>
+
+  <!-- 자동 힌트 배너 -->
+  <div id="auto-hint-banner" class="hidden mx-auto max-w-md w-[94%] mt-2 p-2.5 rounded-2xl bg-sky-950/95 border border-sky-400/60 shadow-lg">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div id="hint-title" class="text-[11px] font-black text-sky-300 mb-0.5">💡 자동 힌트</div>
+        <p id="hint-body" class="text-[11px] text-slate-100 leading-snug"></p>
+      </div>
+      <button id="hint-close" type="button" class="text-sky-300 hover:text-white text-sm font-black px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- 메인 컨테이너 (S20 FE 20:9 세로 한 화면 스크롤 0 최적화) -->
+  <main class="flex-1 flex items-center justify-center p-2.5 sm:p-4">
+    <!-- 0. 입장 직후 안내문 & 숙지 확인 체크박스 화면 (phone1 전용) -->
+    <section id="view-intro" class="hidden max-w-md w-full bg-slate-950/95 border-2 border-amber-500/50 rounded-3xl p-4 sm:p-5 shadow-[0_0_55px_rgba(245,158,11,0.18)] space-y-3">
+      <div class="text-center space-y-1">
+        <span id="intro-course-pill" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-950 border border-red-400/60 text-red-200">
+          🏰 고딕 호러 AR 방탈출 · 20분 코스
+        </span>
+        <h1 class="title-font text-xl sm:text-2xl text-white leading-tight">사일런트 나이트: 버려진 성에서의 하룻밤</h1>
+        <p class="text-[11px] text-amber-200/90 leading-snug">
+          깊은 밤 자정, 버려진 성에 갇혔습니다. 제한 시간 안에 암호를 풀고 숨겨진 책 모형 금고를 여세요!
+        </p>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-black/70 border border-slate-800 space-y-1.5 text-[11px] text-slate-200 leading-snug">
+        <div class="font-black text-amber-300 text-xs mb-1">📜 체험 진행 안내</div>
+        <div><strong class="text-amber-300">①</strong> 3×3 공간에 놓인 <strong>촛불의 불빛</strong>을 보고 이 스마트폰의 <strong>패턴 잠금</strong>을 해제하세요.</div>
+        <div><strong class="text-sky-300">②</strong> 공개된 입장코드로 책장 속 <strong>태블릿 4대</strong>를 1인 1대씩 맡아 숫자 암호를 풉니다.</div>
+        <div><strong class="text-red-300">③</strong> <strong>커튼 탈의실 4칸</strong>에서 AR로 무기를 얻고 괴물을 퇴치해 알파벳 5글자를 모으세요.</div>
+        <div><strong class="text-emerald-300">④</strong> 5글자로 <strong>좌측 하단 PC</strong>를 열어 이상 현상 5곳을 찾고, <strong>PC 옆 키 보관함 열쇠</strong>로 <strong>책 모형 금고</strong>를 여세요!</div>
+      </div>
+
+      <div class="p-2.5 rounded-2xl bg-red-950/35 border border-red-500/40 space-y-1 text-[11px] text-red-100 leading-snug">
+        <div class="font-black text-red-300">⚠️ 안전 및 게임 규칙 (필독)</div>
+        <div>• 어두우니 <strong>뛰거나 밀지 마세요</strong> · 기기와 소품을 소중히 다뤄주세요.</div>
+        <div>• 암호 <strong>5회 오답 시 1분 잠금</strong>, <strong>누적 10회 오답 시 미션 실패</strong> (1분 30초 후 자동 힌트)</div>
+        <div>• 깜짝 놀람 연출이 있습니다. 무서우면 언제든 선생님께 말씀하세요.</div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-slate-900/90 border border-amber-400/50 space-y-2.5">
+        <div class="text-xs font-black text-amber-200 text-center">위의 내용을 모두 숙지하였습니까?</div>
+        <label for="intro-ack-check" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-black/70 border border-slate-700 cursor-pointer active:scale-[0.99] transition">
+          <input id="intro-ack-check" type="checkbox" class="w-5 h-5 accent-amber-400 rounded shrink-0 cursor-pointer" />
+          <span class="text-xs font-bold text-white leading-snug">네, 위의 안내문과 안전 수칙을 모두 숙지하였습니다.</span>
+        </label>
+        <button id="btn-intro-start" type="button" disabled
+                class="w-full py-3 rounded-2xl font-black text-sm transition bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed">
+          체크박스를 먼저 선택해 주세요
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. 잠금 화면 (책장 힌트 안내 + 3×3 패턴 잠금) -->
+    <section id="view-locked" class="max-w-md w-full bg-slate-950/90 border-2 border-red-500/40 rounded-3xl p-4 sm:p-5 text-center shadow-[0_0_50px_rgba(185,28,28,0.22)]">
+      <div class="flex items-center justify-center gap-2 mb-1.5">
+        <span class="w-8 h-8 rounded-xl bg-red-950/80 border border-red-400/50 flex items-center justify-center text-base shrink-0">🔒</span>
+        <h1 id="lock-title" class="title-font text-xl sm:text-2xl text-white leading-tight">책장 힌트 패턴 잠금</h1>
+      </div>
+      <div id="pattern-guide-box" class="hidden mb-2.5 p-2.5 rounded-xl bg-amber-950/45 border border-amber-400/50 text-xs font-black text-amber-200 leading-snug">
+        🕯️ “불이 하나면 누워 가고, 불이 둘이면 서서 가라.”
+        <div class="text-[11px] font-medium text-slate-200 mt-0.5">
+          어둠에 잠긴 자리는 지나지 마라. — 촛불이 켜진 길을 따라 패턴을 연결하세요! (양방향 인정)
+        </div>
+      </div>
+      <p id="lock-desc" class="text-[11px] sm:text-xs text-slate-300 leading-snug mb-2.5"></p>
+
+      <!-- 오답 횟수 & 보안 경고 표시 -->
+      <div class="flex items-center justify-center gap-2 mb-2.5 text-[11px]">
+        <span id="attempt-pill" class="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 font-bold">
+          남은 시도: 5회 (1차)
+        </span>
+        <button id="btn-manual-hint" type="button" class="px-2.5 py-0.5 rounded-full bg-sky-950/80 hover:bg-sky-900 border border-sky-400/50 text-sky-300 font-bold">
+          💡 힌트
+        </button>
+        <button id="btn-back-intro" type="button" class="hidden px-2.5 py-0.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-200 font-bold">
+          📜 안내문
+        </button>
+      </div>
+
+      <!-- 1-A. 공기계 ①: 3x3 패턴 입력기 -->
+      <div id="pattern-area" class="hidden">
+        <div id="pattern-wrap" class="pattern-wrap">
+          <svg id="pattern-svg" class="pattern-svg" viewBox="0 0 264 264"></svg>
+          <div id="pattern-grid" class="pattern-grid">
+            <div class="p-node" data-id="1"><span class="dot"></span></div>
+            <div class="p-node" data-id="2"><span class="dot"></span></div>
+            <div class="p-node" data-id="3"><span class="dot"></span></div>
+            <div class="p-node" data-id="4"><span class="dot"></span></div>
+            <div class="p-node" data-id="5"><span class="dot"></span></div>
+            <div class="p-node" data-id="6"><span class="dot"></span></div>
+            <div class="p-node" data-id="7"><span class="dot"></span></div>
+            <div class="p-node" data-id="8"><span class="dot"></span></div>
+            <div class="p-node" data-id="9"><span class="dot"></span></div>
+          </div>
+        </div>
+        <div class="mt-2 flex items-center justify-center gap-2">
+          <span id="pattern-seq-text" class="text-[11px] font-mono text-amber-300 min-h-[16px]">손가락(또는 마우스)으로 드래그해 패턴을 그리세요</span>
+        </div>
+        <div class="mt-2 flex gap-2 justify-center">
+          <button id="btn-pattern-clear" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
+            다시 그리기
+          </button>
+          <button id="btn-pattern-submit" type="button" class="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-black text-white">
+            패턴 확인
+          </button>
+        </div>
+      </div>
+
+      <!-- 1-B. 공기계 ②: 문자/PIN 암호 입력기 -->
+      <form id="password-area" class="hidden space-y-3">
+        <input id="pw-input" type="text" autocomplete="off" autocapitalize="characters"
+               class="w-full text-center tracking-[0.25em] uppercase bg-black/85 border-2 border-slate-600 focus:border-amber-400 rounded-2xl px-4 py-3.5 text-xl font-mono font-black text-white focus:outline-none" />
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-base border border-amber-300/50 shadow-lg active:scale-95 transition">
+          🔓 잠금 해제
+        </button>
+      </form>
+
+      <!-- 상태/에러 메시지 -->
+      <div id="lock-status" class="mt-3 text-xs font-bold text-red-400 min-h-[20px]"></div>
+
+      <!-- 1분 보안 잠금 오버레이 박스 -->
+      <div id="lockout-box" class="hidden mt-4 p-4 rounded-2xl bg-red-950/90 border border-red-400/70">
+        <div class="text-xs font-black text-red-300 mb-1">⚠️ 5회 연속 오답 — 보안 잠금 발동!</div>
+        <div id="lockout-timer" class="title-font text-4xl text-white my-1">01:00</div>
+        <p class="text-[11px] text-red-200">
+          잠금이 풀린 뒤 <strong>다시 5회(누적 10회) 틀리면 미션 실패</strong>로 종료됩니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. 잠금 해제 후 지령 앱 화면 (S20 FE 한 화면 쏙!) -->
+    <section id="view-unlocked" class="hidden max-w-md w-full bg-gradient-to-b from-emerald-950/85 to-slate-950/95 border-2 border-emerald-400/60 rounded-3xl p-4 sm:p-5 shadow-[0_0_55px_rgba(16,185,129,0.25)]">
+      <div class="flex items-center justify-between mb-2">
+        <span id="unlocked-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-900/90 border border-emerald-400/60 text-emerald-200">
+          ORDER APP
+        </span>
+        <span class="text-xs font-bold text-emerald-300">🔓 잠금 해제됨</span>
+      </div>
+
+      <h2 id="unlocked-title" class="title-font text-xl sm:text-2xl text-white mb-2.5">지령 수신 완료</h2>
+
+      <!-- 핵심 공개 PIN / 암호 카드 -->
+      <div class="p-3 rounded-2xl bg-black/75 border-2 border-amber-400/70 text-center mb-3">
+        <div id="reveal-label" class="text-[11px] font-bold text-amber-300 mb-0.5">공개된 PIN 번호</div>
+        <div id="reveal-code" class="title-font text-4xl sm:text-5xl tracking-[0.2em] text-amber-200">0202</div>
+      </div>
+
+      <!-- 지령 단계 목록 -->
+      <div id="unlocked-lines" class="space-y-1.5 text-xs sm:text-sm text-slate-100 leading-snug mb-3"></div>
+
+      <!-- 추가 단서 박스 -->
+      <div id="extra-clue-box" class="p-2.5 rounded-xl bg-amber-950/60 border border-amber-400/50 text-[11px] font-bold text-amber-200 leading-snug"></div>
+
+      <p id="reset-notice-text" class="mt-2.5 text-center text-[10px] text-slate-400"></p>
+    </section>
+
+    <!-- 3. 누적 10회 오답 — 미션 실패 화면 -->
+    <section id="view-failed" class="hidden max-w-md w-full bg-gradient-to-b from-red-950/95 to-black border-2 border-red-500 rounded-3xl p-7 text-center shadow-[0_0_60px_rgba(220,38,38,0.45)]">
+      <div class="text-5xl mb-3">🚨</div>
+      <h2 class="title-font text-3xl text-red-400 mb-2">보안 경보 — 미션 실패</h2>
+      <p class="text-sm text-slate-200 leading-relaxed mb-4">
+        비밀번호를 누적 <strong>10회</strong> 잘못 입력하여 기기가 영구 봉쇄되었습니다.<br>
+        출구 스태프에게 <strong class="text-amber-300">👻 체험 완료 스탬프</strong>를 수령해 주세요!
+      </p>
+      <div class="p-3 rounded-xl bg-black/70 border border-red-500/40 text-xs text-red-200">
+        ※ 다음 팀을 위해 일정 시간 후 자동 초기화되거나 스태프가 즉시 리셋할 수 있습니다.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const CFG = window.GAME_CONFIG;
+      if (!CFG) {
+        alert('game-config.js 파일을 불러오지 못했습니다.');
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      let deviceKey = params.get('device') === 'phone2' ? 'phone2' : 'phone1';
+      let dev = CFG[deviceKey];
+      const SYS = CFG.system;
+
+      // 상태 변수
+      let totalFails = 0;
+      let lockoutLeft = 0;
+      let lockoutTimerId = null;
+      let autoResetLeft = 0;
+      let autoResetTimerId = null;
+      let autoHintTimerId = null;
+      let isUnlocked = false;
+      let isFailed = false;
+      let introCompleted = false;
+
+      // 패턴 입력 상태
+      let isDragging = false;
+      let selectedNodes = [];
+
+      // DOM
+      const elBadge = document.getElementById('device-badge');
+      const elAutoResetPill = document.getElementById('auto-reset-pill');
+      const elHintBanner = document.getElementById('auto-hint-banner');
+      const elHintTitle = document.getElementById('hint-title');
+      const elHintBody = document.getElementById('hint-body');
+      const elViewIntro = document.getElementById('view-intro');
+      const elIntroCoursePill = document.getElementById('intro-course-pill');
+      const elIntroAckCheck = document.getElementById('intro-ack-check');
+      const elBtnIntroStart = document.getElementById('btn-intro-start');
+      const elPatternGuideBox = document.getElementById('pattern-guide-box');
+      const elBtnBackIntro = document.getElementById('btn-back-intro');
+      const elViewLocked = document.getElementById('view-locked');
+      const elViewUnlocked = document.getElementById('view-unlocked');
+      const elViewFailed = document.getElementById('view-failed');
+      const elLockTitle = document.getElementById('lock-title');
+      const elLockDesc = document.getElementById('lock-desc');
+      const elAttemptPill = document.getElementById('attempt-pill');
+      const elPatternArea = document.getElementById('pattern-area');
+      const elPasswordArea = document.getElementById('password-area');
+      const elPwInput = document.getElementById('pw-input');
+      const elLockStatus = document.getElementById('lock-status');
+      const elLockoutBox = document.getElementById('lockout-box');
+      const elLockoutTimer = document.getElementById('lockout-timer');
+      const elPatternSvg = document.getElementById('pattern-svg');
+      const elPatternWrap = document.getElementById('pattern-wrap');
+      const elPatternSeqText = document.getElementById('pattern-seq-text');
+
+      function fmtTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function clearAllTimers() {
+        if (lockoutTimerId) { clearInterval(lockoutTimerId); lockoutTimerId = null; }
+        if (autoResetTimerId) { clearInterval(autoResetTimerId); autoResetTimerId = null; }
+        if (autoHintTimerId) { clearTimeout(autoHintTimerId); autoHintTimerId = null; }
+      }
+
+      // 첫 조작 후 1분 30초(autoHintSeconds) 자동 힌트 타이머 예약
+      let hintArmed = false;
+      function armAutoHintOnFirstAction() {
+        if (hintArmed || isUnlocked || isFailed) return;
+        hintArmed = true;
+        if (autoHintTimerId) clearTimeout(autoHintTimerId);
+        const sec = Math.max(10, Number(SYS.autoHintSeconds) || 90);
+        autoHintTimerId = setTimeout(() => {
+          if (!isUnlocked && !isFailed) {
+            showHintBanner();
+          }
+        }, sec * 1000);
+      }
+
+      function showHintBanner() {
+        elHintTitle.textContent = dev.autoHintTitle || '💡 자동 힌트';
+        elHintBody.textContent = dev.autoHintText || '';
+        elHintBanner.classList.remove('hidden');
+      }
+
+      // 활성화 후 10분 자동 리셋 시작
+      function startAutoResetTimer() {
+        if (autoResetTimerId) clearInterval(autoResetTimerId);
+        const mins = Math.max(1, Number(SYS.autoResetMinutes) || 20);
+        autoResetLeft = mins * 60;
+        elAutoResetPill.classList.remove('hidden');
+        elAutoResetPill.textContent = `⏱ 자동 리셋 ${fmtTime(autoResetLeft)}`;
+
+        autoResetTimerId = setInterval(() => {
+          autoResetLeft -= 1;
+          if (autoResetLeft <= 0) {
+            resetDevice(false);
+          } else {
+            elAutoResetPill.textContent = `⏱ 자동 리셋 ${fmtTime(autoResetLeft)}`;
+          }
+        }, 1000);
+      }
+
+      function updateAttemptBadge() {
+        const perLock = SYS.maxAttemptsPerLock || 5;
+        const maxTotal = SYS.maxTotalAttempts || 10;
+        const stage = totalFails < perLock ? 1 : 2;
+        const remainInStage = stage === 1 ? (perLock - totalFails) : (maxTotal - totalFails);
+        elAttemptPill.textContent = `남은 시도: ${Math.max(0, remainInStage)}회 (${stage}차 · 누적 오답 ${totalFails}/${maxTotal})`;
+      }
+
+      function registerFailure(msg) {
+        const perLock = SYS.maxAttemptsPerLock || 5;
+        const maxTotal = SYS.maxTotalAttempts || 10;
+        const lockSec = SYS.lockoutSeconds || 60;
+
+        totalFails += 1;
+        updateAttemptBadge();
+        elLockStatus.textContent = msg;
+        elViewLocked.classList.remove('shake');
+        void elViewLocked.offsetWidth;
+        elViewLocked.classList.add('shake');
+
+        // 1차라도 시도 시작되면 혹시 팀이 중단하고 나가도 10분 후 자동 리셋되도록 보장
+        if (!autoResetTimerId) startAutoResetTimer();
+
+        if (totalFails >= maxTotal) {
+          isFailed = true;
+          elHintBanner.classList.add('hidden');
+          elViewLocked.classList.add('hidden');
+          elViewUnlocked.classList.add('hidden');
+          elViewFailed.classList.remove('hidden');
+          startAutoResetTimer();
+          return;
+        }
+
+        if (totalFails % perLock === 0) {
+          lockoutLeft = lockSec;
+          elLockoutBox.classList.remove('hidden');
+          elLockoutTimer.textContent = fmtTime(lockoutLeft);
+          elPwInput.disabled = true;
+
+          if (lockoutTimerId) clearInterval(lockoutTimerId);
+          lockoutTimerId = setInterval(() => {
+            lockoutLeft -= 1;
+            if (lockoutLeft <= 0) {
+              clearInterval(lockoutTimerId);
+              lockoutTimerId = null;
+              elLockoutBox.classList.add('hidden');
+              elPwInput.disabled = false;
+              elLockStatus.textContent = '1분 잠금이 해제되었습니다. 신중하게 다시 시도하세요! (5회 추가 오답 시 실패)';
+            } else {
+              elLockoutTimer.textContent = fmtTime(lockoutLeft);
+            }
+          }, 1000);
+        }
+      }
+
+      function unlockSuccess() {
+        isUnlocked = true;
+        if (autoHintTimerId) { clearTimeout(autoHintTimerId); autoHintTimerId = null; }
+        elHintBanner.classList.add('hidden');
+        elViewLocked.classList.add('hidden');
+        elViewFailed.classList.add('hidden');
+        elViewUnlocked.classList.remove('hidden');
+
+        document.getElementById('unlocked-badge').textContent = dev.unlockedBadge;
+        document.getElementById('unlocked-title').textContent = dev.unlockedTitle;
+        document.getElementById('reveal-label').textContent = dev.revealLabel;
+        document.getElementById('reveal-code').textContent = (deviceKey === 'phone1' && SYS.entryCode) ? SYS.entryCode : dev.revealCode;
+        document.getElementById('extra-clue-box').textContent = dev.extraClue;
+        document.getElementById('reset-notice-text').textContent =
+          `※ 활성화 시점으로부터 ${SYS.autoResetMinutes || 20}분 후 자동으로 초기 잠금 화면으로 리셋됩니다.`;
+
+        const linesWrap = document.getElementById('unlocked-lines');
+        linesWrap.innerHTML = '';
+        (dev.unlockedLines || []).forEach((line) => {
+          const p = document.createElement('div');
+          p.className = 'p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 text-xs sm:text-sm';
+          p.textContent = line;
+          linesWrap.appendChild(p);
+        });
+
+        // 활성화(잠금 해제) 시점부터 10분 자동 리셋 시작!
+        startAutoResetTimer();
+      }
+
+      // ---- 3x3 패턴 렌더링 & 포인터 이벤트 ----
+      function nodeCenter(id) {
+        const idx = id - 1;
+        const col = idx % 3;
+        const row = Math.floor(idx / 3);
+        return { x: 44 + col * 88, y: 44 + row * 88 };
+      }
+
+      function renderPattern(isError = false) {
+        const nodes = document.querySelectorAll('.p-node');
+        nodes.forEach((n) => {
+          const id = Number(n.dataset.id);
+          n.classList.toggle('active', !isError && selectedNodes.includes(id));
+          n.classList.toggle('error', isError && selectedNodes.includes(id));
+        });
+
+        let svgHtml = '';
+        const stroke = isError ? '#ef4444' : '#f59e0b';
+        for (let i = 0; i < selectedNodes.length - 1; i++) {
+          const a = nodeCenter(selectedNodes[i]);
+          const b = nodeCenter(selectedNodes[i + 1]);
+          svgHtml += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${stroke}" stroke-width="6" stroke-linecap="round" opacity="0.88" />`;
+        }
+        elPatternSvg.innerHTML = svgHtml;
+        const totalLen = (dev && Array.isArray(dev.pattern) && dev.pattern.length) || 6;
+        elPatternSeqText.textContent = selectedNodes.length
+          ? `선택된 점 (${selectedNodes.length}/${totalLen}): ${selectedNodes.join(' → ')}`
+          : `촛불이 켜진 길을 따라 ${totalLen}개 점을 연결하세요 (양방향 인정)`;
+      }
+
+      function addNodeIfNew(id) {
+        if (lockoutLeft > 0 || isUnlocked || isFailed) return;
+        if (!selectedNodes.includes(id)) {
+          selectedNodes.push(id);
+          renderPattern(false);
+        }
+      }
+
+      function hitTestNode(clientX, clientY) {
+        const rect = elPatternWrap.getBoundingClientRect();
+        const scale = 264 / (rect.width || 264);
+        const x = (clientX - rect.left) * scale;
+        const y = (clientY - rect.top) * scale;
+        for (let id = 1; id <= 9; id++) {
+          const c = nodeCenter(id);
+          const dist = Math.hypot(x - c.x, y - c.y);
+          if (dist <= 36) return id;
+        }
+        return null;
+      }
+
+      function verifyPattern() {
+        if (lockoutLeft > 0 || isUnlocked || isFailed) return;
+        const target = (dev.pattern || []).map(Number);
+        if (selectedNodes.length < target.length) {
+          elLockStatus.textContent = `불이 켜진 칸(${target.length}개 점)을 모두 이어서 연결해 주세요! (현재 ${selectedNodes.length}/${target.length})`;
+          return;
+        }
+        const forwardOk = selectedNodes.length === target.length && selectedNodes.every((v, i) => v === target[i]);
+        const reverseOk = dev.allowReversePattern !== false &&
+          selectedNodes.length === target.length &&
+          selectedNodes.every((v, i) => v === target[target.length - 1 - i]);
+        const ok = forwardOk || reverseOk;
+        if (ok) {
+          unlockSuccess();
+        } else {
+          renderPattern(true);
+          registerFailure('❌ 패턴이 일치하지 않습니다! “불이 하나면 누워 가고(━), 둘이면 서서 가라(┃). 어둠에 잠긴 자리는 지나지 마라.”');
+          setTimeout(() => {
+            selectedNodes = [];
+            renderPattern(false);
+          }, 550);
+        }
+      }
+
+      elPatternWrap.addEventListener('pointerdown', (e) => {
+        if (lockoutLeft > 0 || isUnlocked || isFailed) return;
+        armAutoHintOnFirstAction();
+        const hit = hitTestNode(e.clientX, e.clientY);
+        if (hit) {
+          isDragging = true;
+          // 탭-연결 모드 지원: 이미 선택 중이면 이어서 추가, 아니면 새로 시작
+          if (!selectedNodes.includes(hit)) {
+            addNodeIfNew(hit);
+          }
+          elPatternWrap.setPointerCapture(e.pointerId);
+        }
+      });
+
+      elPatternWrap.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const hit = hitTestNode(e.clientX, e.clientY);
+        if (hit) addNodeIfNew(hit);
+      });
+
+      elPatternWrap.addEventListener('pointerup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        // 드래그로 4개 이상 한 번에 그렸으면 자동 검증
+        if (selectedNodes.length >= (dev.pattern || []).length) {
+          verifyPattern();
+        }
+      });
+
+      document.getElementById('btn-pattern-clear').addEventListener('click', () => {
+        selectedNodes = [];
+        renderPattern(false);
+        elLockStatus.textContent = '';
+      });
+      document.getElementById('btn-pattern-submit').addEventListener('click', verifyPattern);
+
+      // ---- 공기계 ② 문자/PIN 제출 ----
+      elPwInput.addEventListener('focus', armAutoHintOnFirstAction);
+      elPwInput.addEventListener('input', armAutoHintOnFirstAction);
+      elPasswordArea.addEventListener('submit', (e) => {
+        e.preventDefault();
+        armAutoHintOnFirstAction();
+        if (lockoutLeft > 0 || isUnlocked || isFailed) return;
+        const val = (elPwInput.value || '').trim().toUpperCase();
+        const target = String(dev.password || '').trim().toUpperCase();
+        if (!val) {
+          elLockStatus.textContent = '암호를 입력해 주세요.';
+          return;
+        }
+        if (val === target) {
+          unlockSuccess();
+        } else {
+          elPwInput.value = '';
+          registerFailure('❌ 암호가 틀렸습니다! 원형 테이블 겹침카드를 다시 맞춰보세요.');
+        }
+      });
+
+      // ---- 초기화(RESET) ----
+      function resetDevice(askPin) {
+        if (askPin) {
+          const input = prompt(`스태프 즉시 리셋 PIN을 입력하세요 (기본값: ${SYS.staffPin || '0000'})`, '');
+          if (input === null) return;
+          if (input.trim() !== String(SYS.staffPin || '0000')) {
+            alert('스태프 PIN이 일치하지 않습니다.');
+            return;
+          }
+        }
+        clearAllTimers();
+        totalFails = 0;
+        lockoutLeft = 0;
+        isUnlocked = false;
+        isFailed = false;
+        introCompleted = (deviceKey !== 'phone1');
+        selectedNodes = [];
+        dev = CFG[deviceKey];
+
+        elBadge.textContent = dev.badge;
+        const mins = Number(SYS.courseTimeMinutes || SYS.autoResetMinutes || 20);
+        if (elIntroCoursePill) {
+          elIntroCoursePill.textContent = `🏰 고딕 호러 AR 방탈출 · ${mins}분 코스`;
+        }
+        if (elIntroAckCheck) elIntroAckCheck.checked = false;
+        syncIntroStartBtn();
+
+        elAutoResetPill.classList.add('hidden');
+        elHintBanner.classList.add('hidden');
+        elLockoutBox.classList.add('hidden');
+        elLockStatus.textContent = '';
+        elPwInput.value = '';
+        elPwInput.disabled = false;
+        elPwInput.placeholder = dev.placeholder || '암호 입력';
+
+        elViewUnlocked.classList.add('hidden');
+        elViewFailed.classList.add('hidden');
+
+        if (deviceKey === 'phone1') {
+          elLockTitle.textContent = '책장 힌트 패턴 잠금';
+          elLockDesc.classList.add('hidden');
+          elPatternGuideBox.classList.remove('hidden');
+          elBtnBackIntro.classList.remove('hidden');
+          elPatternArea.classList.remove('hidden');
+          elPasswordArea.classList.add('hidden');
+          elViewIntro.classList.remove('hidden');
+          elViewLocked.classList.add('hidden');
+          renderPattern(false);
+        } else {
+          elLockTitle.textContent = dev.lockTitle;
+          elLockDesc.textContent = dev.lockDescription;
+          elLockDesc.classList.remove('hidden');
+          elPatternGuideBox.classList.add('hidden');
+          elBtnBackIntro.classList.add('hidden');
+          elPatternArea.classList.add('hidden');
+          elPasswordArea.classList.remove('hidden');
+          elViewIntro.classList.add('hidden');
+          elViewLocked.classList.remove('hidden');
+        }
+
+        updateAttemptBadge();
+        hintArmed = false;
+      }
+
+      function syncIntroStartBtn() {
+        if (!elBtnIntroStart || !elIntroAckCheck) return;
+        if (elIntroAckCheck.checked) {
+          elBtnIntroStart.disabled = false;
+          elBtnIntroStart.textContent = '▶ 시작하기 (책장 힌트 패턴 풀기)';
+          elBtnIntroStart.className = 'w-full py-3 rounded-2xl font-black text-sm transition bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white border border-amber-300/60 shadow-lg active:scale-95 cursor-pointer';
+        } else {
+          elBtnIntroStart.disabled = true;
+          elBtnIntroStart.textContent = '체크박스를 먼저 선택해 주세요';
+          elBtnIntroStart.className = 'w-full py-3 rounded-2xl font-black text-sm transition bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed';
+        }
+      }
+
+      if (elIntroAckCheck) elIntroAckCheck.addEventListener('change', syncIntroStartBtn);
+      if (elBtnIntroStart) {
+        elBtnIntroStart.addEventListener('click', () => {
+          if (!elIntroAckCheck || !elIntroAckCheck.checked) return;
+          introCompleted = true;
+          elViewIntro.classList.add('hidden');
+          elViewLocked.classList.remove('hidden');
+          if (!autoResetTimerId) startAutoResetTimer();
+          armAutoHintOnFirstAction();
+          renderPattern(false);
+        });
+      }
+      if (elBtnBackIntro) {
+        elBtnBackIntro.addEventListener('click', () => {
+          elViewLocked.classList.add('hidden');
+          elViewIntro.classList.remove('hidden');
+        });
+      }
+
+      document.getElementById('btn-staff-reset').addEventListener('click', () => resetDevice(true));
+      document.getElementById('btn-manual-hint').addEventListener('click', showHintBanner);
+      document.getElementById('hint-close').addEventListener('click', () => elHintBanner.classList.add('hidden'));
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      resetDevice(false);
+
+      // 실시간 중앙 관제 연동 (입장폰 phone1)
+      if (window.BoothSync && deviceKey === 'phone1') {
+        window.BoothSync.startClient({
+          deviceId: 'phone1',
+          getStatus: () => ({
+            label: '📱 모형책 입장폰 (S20 FE)',
+            phase: isFailed ? '실패 (10회 오답)' : (isUnlocked ? '✅ 패턴 해제 완료 (0202 발급)' : (!introCompleted ? '📜 입장 안내문 숙지 대기' : (lockoutLeft > 0 ? `⏳ 1분 잠금 (${lockoutLeft}초)` : '🔒 책장 패턴 풀기 진행 중'))),
+            detail: isUnlocked ? '입장코드 [0202] + 다음 동선 안내 표시 중' : (!introCompleted ? '안내문 숙지 체크 후 [시작하기] 대기' : `오답 ${totalFails}회 · 9칸 양방향 패턴`),
+            progress: isUnlocked ? 100 : (introCompleted ? 35 : 0),
+            fails: totalFails,
+            bgmOn: false,
+            locked: !isUnlocked,
+            cleared: isUnlocked
+          }),
+          onHint: (h) => {
+            if (h.useDefault) {
+              showHintBanner();
+              return true;
+            }
+            return false;
+          },
+          onUnlock: () => {
+            if (!isUnlocked && !isFailed) {
+              introCompleted = true;
+              elViewIntro.classList.add('hidden');
+              unlockSuccess();
+            }
+          },
+          onReset: () => resetDevice(false),
+          onCourseMinutes: (m) => {
+            SYS.autoResetMinutes = m;
+            SYS.courseTimeMinutes = m;
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

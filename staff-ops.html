@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#06040b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>사일런트 나이트 — 선생님 예약 &amp; 1인 운영 대시보드</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./game-config.js"></script>
+  <script src="./booth-sync.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+    body {
+      background: #06040b;
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .title-font { font-family: 'Black Han Sans', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 24px 4px rgba(239, 68, 68, 0.45); }
+    }
+    .timer-urgent { animation: pulseBorder 1.1s infinite; }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .no-print { display: none !important; }
+      .print-card {
+        background: #fff !important;
+        color: #111 !important;
+        border: 1px solid #999 !important;
+        box-shadow: none !important;
+      }
+      input, select {
+        border: none !important;
+        background: transparent !important;
+        color: #111 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen p-2.5 sm:p-3.5">
+  <div class="max-w-7xl mx-auto space-y-3">
+
+    <!-- 상단 바 (갤럭시 탭 S6 Lite 가로 1줄 컴팩트 최적화) -->
+    <header class="no-print px-4 py-3 rounded-2xl bg-gradient-to-r from-red-950/75 via-slate-950 to-slate-950 border border-red-500/40 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="./device-hub.html" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 transition">🏠 목록</a>
+        <a href="./briefing.html" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 transition">📢 브리핑 →</a>
+        <a href="./bookshelf-guide.html" class="px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 transition">📚 책장 도면 →</a>
+        <h1 class="title-font text-xl sm:text-2xl text-white tracking-wide ml-1">📋 예약 &amp; 1인 운영 대시보드</h1>
+      </div>
+
+      <!-- 코스 제한시간 원클릭 전환 (인라인 컴팩트) -->
+      <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-black/70 border border-amber-500/40 shrink-0">
+        <span class="text-[11px] font-bold text-amber-300">⏱️ 코스:</span>
+        <span id="active-min-badge" class="hidden">20분</span>
+        <button type="button" data-course-min="10" class="course-min-btn px-2.5 py-1 rounded-lg text-xs font-black border transition">10분</button>
+        <button type="button" data-course-min="15" class="course-min-btn px-2.5 py-1 rounded-lg text-xs font-black border transition">15분</button>
+        <button type="button" data-course-min="20" class="course-min-btn px-2.5 py-1 rounded-lg text-xs font-black border transition">20분</button>
+      </div>
+    </header>
+
+    <!-- 라이브 진행 타이머 + 테스트 분석 추천 (탭 S6 Lite 가로 12컬럼 1행 압축!) -->
+    <section class="no-print grid grid-cols-1 md:grid-cols-12 gap-3">
+      <!-- 라이브 타이머 -->
+      <div id="live-timer-box" class="md:col-span-7 p-3.5 rounded-2xl bg-slate-950 border-2 border-slate-800 flex flex-col justify-between gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="live-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-800 text-slate-300 shrink-0">대기 중</span>
+            <h2 id="live-team-title" class="text-base sm:text-lg font-black text-white truncate">진행 중인 팀이 없습니다</h2>
+          </div>
+          <button type="button" id="btn-sound-toggle" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-700 text-emerald-300 hover:bg-slate-800 transition shrink-0">🔔 알림음 ON</button>
+        </div>
+        <p id="live-team-sub" class="text-[11px] text-slate-400 -mt-1">아래 예약 목록에서 [▶ 입장 시작]을 누르면 카운트다운이 시작됩니다.</p>
+
+        <div class="flex items-center justify-between gap-3 bg-black/60 px-3.5 py-2.5 rounded-xl border border-slate-800">
+          <div>
+            <div class="text-[10px] text-slate-400">남은 체험 시간</div>
+            <div id="live-clock" class="tabular-nums title-font text-4xl sm:text-5xl text-amber-300 leading-none">20:00</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">실제 경과</div>
+            <div id="live-elapsed" class="tabular-nums font-mono text-lg font-black text-sky-300">00:00</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" id="btn-timer-pause" disabled class="px-3 py-1.5 rounded-lg text-[11px] font-black bg-slate-800 text-slate-200 disabled:opacity-40 hover:bg-slate-700 transition">⏸ 일시정지</button>
+          <button type="button" id="btn-timer-plus" disabled class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-700 text-slate-200 disabled:opacity-40 hover:bg-slate-800 transition">+1분</button>
+          <button type="button" id="btn-timer-minus" disabled class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 border border-slate-700 text-slate-200 disabled:opacity-40 hover:bg-slate-800 transition">-1분</button>
+          <div class="flex-1"></div>
+          <button type="button" id="btn-finish-success" disabled class="px-3 py-1.5 rounded-lg text-[11px] font-black bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-40 transition">🏆 탈출 성공</button>
+          <button type="button" id="btn-finish-fail" disabled class="px-3 py-1.5 rounded-lg text-[11px] font-black bg-red-700 hover:bg-red-600 text-white disabled:opacity-40 transition">👻 체험 완료</button>
+        </div>
+      </div>
+
+      <!-- 운영 현황 요약 + 테스트 2팀 분석 -->
+      <div class="md:col-span-5 p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-between gap-2.5">
+        <div class="grid grid-cols-3 gap-1.5 text-center">
+          <div class="p-2 rounded-xl bg-black/60 border border-slate-800">
+            <div class="text-[10px] text-slate-400">예약 / 정원</div>
+            <div id="stat-booked" class="text-base font-black text-white">0 / 6</div>
+          </div>
+          <div class="p-2 rounded-xl bg-black/60 border border-emerald-500/30">
+            <div class="text-[10px] text-emerald-300">탈출 성공</div>
+            <div id="stat-success" class="text-base font-black text-emerald-300">0팀</div>
+          </div>
+          <div class="p-2 rounded-xl bg-black/60 border border-amber-500/30">
+            <div class="text-[10px] text-amber-300">평균 소요</div>
+            <div id="stat-avg" class="text-base font-black text-amber-300">-</div>
+          </div>
+        </div>
+
+        <div id="recommendation-box" class="p-2.5 rounded-xl bg-sky-950/40 border border-sky-500/40 text-[11px] text-sky-100 leading-snug">
+          <div id="recommendation-text">
+            <strong>🧪 테스트 2팀 기준:</strong> 20분 코스로 시범 운영 후 기록을 바탕으로 최적 제한시간(10·15·20분)을 자동 추천합니다.
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="preset-test2" class="px-2 py-1.5 rounded-lg text-[11px] font-black bg-amber-950/70 hover:bg-amber-900/70 text-amber-200 border border-amber-500/50 transition">🧪 테스트 2팀</button>
+          <button type="button" id="preset-main6" class="px-2 py-1.5 rounded-lg text-[11px] font-black bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">🏰 본행사 6팀</button>
+          <button type="button" id="preset-main10" class="px-2 py-1.5 rounded-lg text-[11px] font-black bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">🔥 본행사 10팀</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 실시간 6대 기기 중앙 관제 패널 (입장폰 1 · 탈의실 태블릿 4 · 보안 PC 1 원격 제어!) -->
+    <section id="remote-control-panel" class="no-print p-3.5 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-950 to-indigo-950/35 border-2 border-sky-500/45 space-y-3">
+      <!-- 1줄: 제목 + 서버 동기화 상태 + 배경음 원격 컨트롤 + 6대 일괄 리셋 -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-sm font-black text-sky-300">🎛️ 실시간 6대 기기 중앙 관제 (태블릿 4 · PC 1 · 모바일 1)</h2>
+          <span id="rc-sync-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-900 border border-slate-700 text-slate-300">⏳ 서버 연결 중...</span>
+          <button type="button" id="rc-gas-url-btn" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 transition">⚙️ 구글 연동 URL</button>
+          <span id="rc-toast-msg" class="text-[11px] font-bold text-emerald-300"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="rc-bgm-all-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-purple-700 hover:bg-purple-600 text-white transition">🔊 전체 BGM ON</button>
+          <button type="button" id="rc-bgm-pc-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/40 transition">💻 PC BGM ON</button>
+          <select id="rc-pc-track" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-black border border-slate-700 text-slate-200">
+            <option value="musicbox">🎵 오르골</option>
+            <option value="ambient">🌫️ 전시실</option>
+          </select>
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 border border-slate-800 text-[10px] text-slate-300 font-bold">
+            PC음량
+            <input id="rc-pc-vol" type="range" min="0" max="100" value="65" class="w-14 accent-amber-400">
+          </label>
+          <button type="button" id="rc-bgm-rooms-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-800 hover:bg-slate-700 text-sky-200 border border-sky-500/40 transition">🚪 탈의실 BGM ON</button>
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-black/70 border border-slate-800 text-[10px] text-slate-300 font-bold">
+            방음량
+            <input id="rc-room-vol" type="range" min="0" max="100" value="80" class="w-14 accent-sky-400">
+          </label>
+          <button type="button" id="rc-reset-all-btn" class="px-3 py-1 rounded-lg text-[11px] font-black bg-red-700 hover:bg-red-600 text-white border border-red-400/50 transition">🔄 6대 전체 즉시 리셋</button>
+        </div>
+      </div>
+
+      <!-- 2줄: 6대 기기 실시간 진행 현황 카드 (탭 S6 Lite 가로 3열 × 2행!) -->
+      <div id="rc-devices-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+
+      <!-- 3줄: 원격 커스텀 힌트 / 전체 공지 즉시 전송 바 -->
+      <form id="rc-hint-form" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
+        <select id="rc-hint-target" class="px-2.5 py-1.5 rounded-xl bg-black border border-sky-500/40 text-xs font-black text-sky-200">
+          <option value="all">📢 전체 6대 기기 방송</option>
+          <option value="phone1">📱 모형책 입장폰 (S20 FE)</option>
+          <option value="room1">🚪 방① 얼어붙은 서재</option>
+          <option value="room2">🚪 방② 웃는 초상화의 방</option>
+          <option value="room3">🚪 방③ 멈춘 오르골의 방</option>
+          <option value="room4">🚪 방④ 자정의 종탑</option>
+          <option value="pc">💻 좌측 하단 보안 PC</option>
+        </select>
+        <input id="rc-hint-input" type="text" maxlength="200" placeholder="학생 화면에 띄울 힌트나 안내 문구를 입력하고 전송하세요 (예: 9칸 책장 ㄱ자는 대각선으로 연결돼요!)" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-black border border-slate-700 text-xs text-white placeholder-slate-500">
+        <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-black bg-sky-500 hover:bg-sky-400 text-black transition">📨 힌트 즉시 전송</button>
+      </form>
+    </section>
+
+    <!-- 메인 영역: 탭 S6 Lite 가로(md:grid-cols-12)에서도 좌8 / 우4 나란히 배치! -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+
+      <!-- 좌측 8칸: 예약 타임슬롯 관리 -->
+      <section class="md:col-span-8 space-y-2.5">
+        <!-- 타임슬롯 설정 바 -->
+        <div class="no-print p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-wrap items-end justify-between gap-3">
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">첫 팀 시작 시각</label>
+              <input id="cfg-start-time" type="time" value="13:00" class="px-3 py-1.5 rounded-xl bg-black border border-slate-700 text-sm font-mono text-white">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">팀 간 준비·리셋 여유</label>
+              <select id="cfg-turnover" class="px-3 py-1.5 rounded-xl bg-black border border-slate-700 text-sm font-bold text-white">
+                <option value="5">5분</option>
+                <option value="10" selected>10분 (권장)</option>
+                <option value="15">15분</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">최대 예약 팀 수</label>
+              <input id="cfg-max-teams" type="number" min="1" max="20" value="6" class="w-20 px-3 py-1.5 rounded-xl bg-black border border-slate-700 text-sm font-mono font-bold text-white">
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-export-csv" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 transition">💾 CSV 저장</button>
+            <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 transition">🖨️ 예약표 인쇄</button>
+            <button type="button" id="btn-clear-all" class="px-3 py-2 rounded-xl text-xs font-bold bg-red-950/60 hover:bg-red-900/70 border border-red-500/40 text-red-200 transition">🗑️ 예약 전체 비우기</button>
+          </div>
+        </div>
+
+        <!-- 인쇄용 헤더 -->
+        <div class="hidden print:block mb-3">
+          <h2 class="text-xl font-black">사일런트 나이트 체험부스 예약 현황표</h2>
+          <p id="print-meta" class="text-xs text-gray-600"></p>
+        </div>
+
+        <!-- 타임슬롯 카드 리스트 -->
+        <div id="slots-container" class="space-y-3"></div>
+      </section>
+
+      <!-- 우측 4칸: 1인 운영 체크리스트 & 비상 치트시트 -->
+      <aside class="no-print md:col-span-4 space-y-3">
+        <!-- 팀 교체 2분 체크리스트 -->
+        <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-black text-emerald-300">✅ 팀 교체 2분 리셋 체크리스트</h3>
+            <button type="button" id="btn-reset-checklist" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300">초기화</button>
+          </div>
+          <p class="text-[11px] text-slate-400">다음 팀 입장 전 아래 6가지만 확인하면 완벽하게 새 회차를 시작할 수 있습니다.</p>
+          <div id="checklist-items" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- 입장 전 1분 안내 바로가기 카드 -->
+        <div class="p-5 rounded-3xl bg-gradient-to-br from-amber-950/50 to-slate-950 border border-amber-500/40 space-y-3">
+          <h3 class="text-sm font-black text-amber-300">📢 학생 입장 전 브리핑 화면</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            예약 팀이 도착하면 아래 화면을 태블릿/모니터에 띄워 <strong>전체 안내문과 체험 동선(정답 비공개)</strong>을 1분간 안내한 뒤 입장시키세요!
+          </p>
+          <div class="grid grid-cols-1 gap-2">
+            <a href="./briefing.html" class="block text-center py-2.5 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-black transition">📢 입장 전 전체 안내문 열기</a>
+            <a href="./briefing.html#flow" class="block text-center py-2.5 rounded-xl text-xs font-black bg-slate-900 hover:bg-slate-800 text-amber-200 border border-amber-500/40 transition">🗺️ 동선 &amp; 부스 배치도 바로 열기</a>
+          </div>
+        </div>
+
+        <!-- 스태프 전용 비상 치트시트 (기본 숨김 — 학생에게 안 보이게!) -->
+        <div class="p-5 rounded-3xl bg-slate-950 border border-red-500/30 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-red-300">🔐 스태프 비상 정답표 (학생 주의!)</h3>
+            <button type="button" id="btn-toggle-cheat" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-red-950/80 hover:bg-red-900 text-red-200 border border-red-500/40">보기 / 숨기기</button>
+          </div>
+          <div id="cheat-sheet" class="hidden space-y-2 text-xs font-mono text-slate-200 bg-black/70 p-3.5 rounded-2xl border border-slate-800">
+            <div>• 모형책 입장폰 패턴: <strong id="cs-pattern" class="text-amber-300"></strong></div>
+            <div>• 태블릿 1차 입장코드: <strong id="cs-entry" class="text-emerald-300"></strong></div>
+            <div>• 방①~④ 2차 PIN: <strong id="cs-pins" class="text-sky-300"></strong></div>
+            <div>• PC 로그인 암호: <strong id="cs-pc" class="text-red-300"></strong></div>
+            <div>• PC 옆 키 보관함: <strong id="cs-safe" class="text-amber-300"></strong> → 시작 테이블 책 금고</div>
+            <div>• 스태프 강제리셋 PIN: <strong id="cs-staff" class="text-pink-300"></strong></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CFG = window.GAME_CONFIG || {
+        system: { entryCode: '0202', courseTimeMinutes: 20, autoResetMinutes: 20, staffPin: '0000' },
+        phone1: { pattern: [7, 4, 5, 2, 3, 6] },
+        rooms: {
+          room1: { pin: '263' },
+          room2: { pin: '5630' },
+          room3: { pin: '48262' },
+          room4: { pin: '674285' }
+        },
+        pcTerminal: { password: 'GHOST', finalSafeCode: '0770' },
+        operations: { startTime: '13:00', turnoverMinutes: 10, maxTeams: 6 }
+      };
+
+      const STORE_KEY = 'sn_staff_ops_v1';
+      const CHECK_KEY = 'sn_staff_checklist_v1';
+
+      const CHECKLIST_DEF = [
+        '소파 앞 테이블 [모형책] 속 입장폰 잠금 화면 & 옆 [책 모형 금고] 간식·도장·잠금 확인',
+        '책장 속 태블릿 4대 제자리 배치 & 3×3 할로윈 캔들 18개 불빛(10개 ON · 8개 OFF) 정상 점등 확인',
+        '2×2 탈의실 커튼 정리 & 벽면 그림/표식 상태 확인',
+        '좌측 하단 PC 터미널 초기 로그인(GHOST) & PC 옆 키 보관함(0770 · 열쇠 투입·잠금) 확인',
+        '스피커 배경음 볼륨 & 관리자 태블릿 6대 기기 리셋 상태 확인',
+        '이전 팀 분실물 확인 & 스태프 출구 체험 완료 도장 준비'
+      ];
+
+      function getActiveMinutes() {
+        return Number((CFG.system && (CFG.system.courseTimeMinutes || CFG.system.autoResetMinutes)) || 20);
+      }
+
+      function defaultState() {
+        const ops = CFG.operations || {};
+        return {
+          startTime: ops.startTime || '13:00',
+          turnoverMinutes: Number(ops.turnoverMinutes) || 10,
+          maxTeams: Number(ops.maxTeams) || 6,
+          soundOn: true,
+          slots: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return Object.assign(defaultState(), parsed);
+          }
+        } catch (_) {}
+        return defaultState();
+      }
+
+      let state = loadState();
+      let activeTimer = {
+        slotIndex: null,
+        running: false,
+        paused: false,
+        totalSeconds: getActiveMinutes() * 60,
+        remainingSeconds: getActiveMinutes() * 60,
+        elapsedSeconds: 0,
+        warned5: false,
+        warned1: false,
+        warned0: false,
+        intervalId: null
+      };
+
+      function saveState() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function ensureSlots() {
+        const count = Math.max(1, Math.min(20, Number(state.maxTeams) || 6));
+        state.maxTeams = count;
+        while (state.slots.length < count) {
+          state.slots.push({
+            teamName: '',
+            members: 4,
+            contact: '',
+            status: 'open', // open | booked | briefing | running | success | completed | noshow
+            elapsedSeconds: null,
+            courseMinutesUsed: null,
+            isTest: false
+          });
+        }
+        if (state.slots.length > count) {
+          state.slots = state.slots.slice(0, count);
+        }
+      }
+
+      function addMinutesToTime(hhmm, addMin) {
+        const [h, m] = (hhmm || '13:00').split(':').map(Number);
+        const total = ((h || 0) * 60 + (m || 0) + addMin) % (24 * 60);
+        const nh = String(Math.floor(total / 60)).padStart(2, '0');
+        const nm = String(total % 60).padStart(2, '0');
+        return `${nh}:${nm}`;
+      }
+
+      function fmtMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = String(Math.floor(s / 60)).padStart(2, '0');
+        const r = String(s % 60).padStart(2, '0');
+        return `${m}:${r}`;
+      }
+
+      function fmtKoreanDuration(sec) {
+        if (sec == null || isNaN(sec)) return '-';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}분 ${String(s).padStart(2, '0')}초`;
+      }
+
+      // 간단한 Web Audio 알림음
+      function playBeep(freq, dur, repeat) {
+        if (!state.soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AC();
+          for (let i = 0; i < (repeat || 1); i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq || 660;
+            gain.gain.setValueAtTime(0.18, ctx.currentTime + i * (dur + 0.12));
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * (dur + 0.12) + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * (dur + 0.12));
+            osc.stop(ctx.currentTime + i * (dur + 0.12) + dur);
+          }
+        } catch (_) {}
+      }
+
+      function renderCourseButtons() {
+        const activeMin = getActiveMinutes();
+        document.getElementById('active-min-badge').textContent = `${activeMin}분`;
+        document.querySelectorAll('.course-min-btn').forEach((btn) => {
+          const m = Number(btn.dataset.courseMin);
+          if (m === activeMin) {
+            btn.className = 'course-min-btn px-4 py-2 rounded-xl text-xs font-black border bg-amber-500 text-black border-amber-300 shadow-lg transition';
+          } else {
+            btn.className = 'course-min-btn px-4 py-2 rounded-xl text-xs font-black border bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400/60 transition';
+          }
+        });
+        if (!activeTimer.running && activeTimer.slotIndex === null) {
+          document.getElementById('live-clock').textContent = fmtMMSS(activeMin * 60);
+        }
+      }
+
+      function renderStatsAndRecommendation() {
+        ensureSlots();
+        const total = state.slots.length;
+        const booked = state.slots.filter((s) => s.status !== 'open' && s.status !== 'noshow').length;
+        const successes = state.slots.filter((s) => s.status === 'success').length;
+        const finished = state.slots.filter((s) => (s.status === 'success' || s.status === 'completed') && s.elapsedSeconds > 0);
+
+        document.getElementById('stat-booked').textContent = `${booked} / ${total}`;
+        document.getElementById('stat-success').textContent = `${successes}팀`;
+
+        const avgEl = document.getElementById('stat-avg');
+        const recEl = document.getElementById('recommendation-text');
+
+        if (finished.length === 0) {
+          avgEl.textContent = '-';
+          recEl.innerHTML = '먼저 <strong>20분 코스</strong>로 테스트 2팀을 진행해 보세요! 완료 기록이 쌓이면 실제 평균 소요시간을 계산해 <strong>10분 / 15분 / 20분</strong> 중 최적의 본 행사 제한시간을 추천해 드립니다.';
+        } else {
+          const avgSec = finished.reduce((a, b) => a + b.elapsedSeconds, 0) / finished.length;
+          const maxSec = Math.max(...finished.map((f) => f.elapsedSeconds));
+          avgEl.textContent = fmtKoreanDuration(avgSec);
+
+          let recMin = 20;
+          let reason = '';
+          if (avgSec <= 8.5 * 60 && maxSec <= 10 * 60) {
+            recMin = 10;
+            reason = '학생들이 매우 빠르게 클리어했습니다! 회전율을 극대화하려면 <strong>10분 제한</strong>으로 압축 운영해도 충분합니다.';
+          } else if (avgSec <= 13 * 60 && maxSec <= 15 * 60) {
+            recMin = 15;
+            reason = '긴장감과 클리어 확률의 균형이 딱 좋습니다! 본 행사는 <strong>15분 제한</strong>으로 설정하는 것을 추천합니다.';
+          } else {
+            recMin = 20;
+            reason = '충분히 즐기고 탈출 성공률을 유지하려면 <strong>20분 제한</strong>을 그대로 유지하는 것이 가장 안정적입니다.';
+          }
+          recEl.innerHTML = `완료 ${finished.length}팀 기준 평균 <strong>${fmtKoreanDuration(avgSec)}</strong> (최장 ${fmtKoreanDuration(maxSec)}).<br>👉 추천 제한시간: <strong class="text-amber-300">${recMin}분</strong> — ${reason}`;
+        }
+      }
+
+      const STATUS_META = {
+        open:      { label: '빈 자리',     cls: 'bg-slate-800 text-slate-300 border-slate-700' },
+        booked:    { label: '예약 확정',   cls: 'bg-sky-950 text-sky-200 border-sky-500/50' },
+        briefing:  { label: '브리핑 중',   cls: 'bg-amber-950 text-amber-200 border-amber-500/50' },
+        running:   { label: '🔥 체험 진행중', cls: 'bg-red-950 text-red-200 border-red-500/70' },
+        success:   { label: '🏆 탈출 성공', cls: 'bg-emerald-950 text-emerald-200 border-emerald-500/60' },
+        completed: { label: '👻 체험 완료', cls: 'bg-purple-950 text-purple-200 border-purple-500/50' },
+        noshow:    { label: '취소/노쇼',   cls: 'bg-slate-900 text-slate-500 border-slate-800' }
+      };
+
+      function renderSlots() {
+        ensureSlots();
+        const container = document.getElementById('slots-container');
+        const activeMin = getActiveMinutes();
+        const turnover = Number(state.turnoverMinutes) || 10;
+        const step = activeMin + turnover;
+
+        document.getElementById('print-meta').textContent =
+          `코스 제한시간: ${activeMin}분 | 교체 여유: ${turnover}분 | 총 정원: ${state.maxTeams}팀 | 시작: ${state.startTime}`;
+
+        container.innerHTML = '';
+        state.slots.forEach((slot, idx) => {
+          const startStr = addMinutesToTime(state.startTime, idx * step);
+          const endStr = addMinutesToTime(state.startTime, idx * step + activeMin);
+          const meta = STATUS_META[slot.status] || STATUS_META.open;
+          const isRunning = activeTimer.slotIndex === idx && activeTimer.running;
+
+          const card = document.createElement('div');
+          card.className = `print-card p-4 rounded-2xl border transition ${
+            isRunning
+              ? 'bg-red-950/30 border-red-500/80'
+              : slot.isTest
+                ? 'bg-amber-950/15 border-amber-500/40'
+                : 'bg-slate-950 border-slate-800'
+          }`;
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-black/80 border border-slate-700 font-mono text-xs font-black text-amber-300">
+                  ${slot.isTest ? `🧪 테스트 ${idx + 1}팀` : `${idx + 1}회차`}
+                </span>
+                <span class="font-mono text-sm font-black text-white">${startStr} ~ ${endStr}</span>
+                <span class="text-[11px] text-slate-400">(${activeMin}분)</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black border ${meta.cls}">${meta.label}</span>
+                ${slot.elapsedSeconds != null ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 font-mono text-[11px] font-bold">기록: ${fmtKoreanDuration(slot.elapsedSeconds)}</span>` : ''}
+              </div>
+              <div class="no-print flex flex-wrap items-center gap-1.5">
+                <button type="button" data-action="brief" data-idx="${idx}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-950/70 hover:bg-amber-900 text-amber-200 border border-amber-500/40">📢 브리핑</button>
+                <button type="button" data-action="start" data-idx="${idx}" class="px-3 py-1 rounded-lg text-[11px] font-black bg-red-600 hover:bg-red-500 text-white">▶ 입장 시작</button>
+                <button type="button" data-action="clear" data-idx="${idx}" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700">비우기</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+              <div class="sm:col-span-4">
+                <input type="text" data-field="teamName" data-idx="${idx}" value="${(slot.teamName || '').replace(/"/g, '&quot;')}"
+                  placeholder="팀명 (예: 2-3반 용사팀)"
+                  class="slot-input w-full px-3 py-2 rounded-xl bg-black/70 border border-slate-700 text-white placeholder-slate-500 font-bold">
+              </div>
+              <div class="sm:col-span-2">
+                <select data-field="members" data-idx="${idx}" class="slot-input w-full px-2.5 py-2 rounded-xl bg-black/70 border border-slate-700 text-white font-bold">
+                  ${[2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${Number(slot.members) === n ? 'selected' : ''}>${n}명</option>`).join('')}
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <input type="text" data-field="contact" data-idx="${idx}" value="${(slot.contact || '').replace(/"/g, '&quot;')}"
+                  placeholder="대표자 학반·이름 / 메모"
+                  class="slot-input w-full px-3 py-2 rounded-xl bg-black/70 border border-slate-700 text-slate-200 placeholder-slate-500">
+              </div>
+              <div class="sm:col-span-2">
+                <select data-field="status" data-idx="${idx}" class="slot-input w-full px-2 py-2 rounded-xl bg-black/70 border border-slate-700 text-slate-200 font-bold">
+                  ${Object.keys(STATUS_META).map((k) => `<option value="${k}" ${slot.status === k ? 'selected' : ''}>${STATUS_META[k].label}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        // 입력 바인딩
+        container.querySelectorAll('.slot-input').forEach((el) => {
+          const handler = () => {
+            const idx = Number(el.dataset.idx);
+            const field = el.dataset.field;
+            const slot = state.slots[idx];
+            if (!slot) return;
+            slot[field] = field === 'members' ? Number(el.value) : el.value;
+            if ((field === 'teamName' || field === 'contact') && el.value.trim() && slot.status === 'open') {
+              slot.status = 'booked';
+              renderSlots();
+            }
+            saveState();
+            renderStatsAndRecommendation();
+          };
+          el.addEventListener('change', handler);
+        });
+
+        container.querySelectorAll('button[data-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            const action = btn.dataset.action;
+            const slot = state.slots[idx];
+            if (!slot) return;
+
+            if (action === 'brief') {
+              slot.status = 'briefing';
+              saveState();
+              renderSlots();
+              const teamLabel = encodeURIComponent(slot.teamName || `${idx + 1}회차 팀`);
+              window.open(`./briefing.html?team=${teamLabel}&time=${getActiveMinutes()}`, '_blank');
+            } else if (action === 'start') {
+              startTeamTimer(idx);
+            } else if (action === 'clear') {
+              if (activeTimer.slotIndex === idx && activeTimer.running) {
+                stopTimerInterval();
+                activeTimer.slotIndex = null;
+                activeTimer.running = false;
+                updateLiveTimerUI();
+              }
+              state.slots[idx] = { teamName: '', members: 4, contact: '', status: 'open', elapsedSeconds: null, courseMinutesUsed: null, isTest: slot.isTest };
+              saveState();
+              renderSlots();
+              renderStatsAndRecommendation();
+            }
+          });
+        });
+      }
+
+      function stopTimerInterval() {
+        if (activeTimer.intervalId) {
+          clearInterval(activeTimer.intervalId);
+          activeTimer.intervalId = null;
+        }
+      }
+
+      function startTeamTimer(idx) {
+        stopTimerInterval();
+        const slot = state.slots[idx];
+        const mins = getActiveMinutes();
+        slot.status = 'running';
+        slot.courseMinutesUsed = mins;
+        saveState();
+
+        activeTimer = {
+          slotIndex: idx,
+          running: true,
+          paused: false,
+          totalSeconds: mins * 60,
+          remainingSeconds: mins * 60,
+          elapsedSeconds: 0,
+          warned5: false,
+          warned1: false,
+          warned0: false,
+          intervalId: null
+        };
+
+        playBeep(740, 0.18, 2);
+        updateLiveTimerUI();
+        renderSlots();
+        renderStatsAndRecommendation();
+
+        activeTimer.intervalId = setInterval(() => {
+          if (!activeTimer.running || activeTimer.paused) return;
+          activeTimer.elapsedSeconds += 1;
+          activeTimer.remainingSeconds = Math.max(0, activeTimer.remainingSeconds - 1);
+
+          if (!activeTimer.warned5 && activeTimer.remainingSeconds === 300) {
+            activeTimer.warned5 = true;
+            playBeep(580, 0.22, 2);
+          }
+          if (!activeTimer.warned1 && activeTimer.remainingSeconds === 60) {
+            activeTimer.warned1 = true;
+            playBeep(880, 0.2, 3);
+          }
+          if (!activeTimer.warned0 && activeTimer.remainingSeconds === 0) {
+            activeTimer.warned0 = true;
+            playBeep(440, 0.45, 3);
+          }
+          updateLiveTimerUI();
+        }, 1000);
+      }
+
+      function updateLiveTimerUI() {
+        const box = document.getElementById('live-timer-box');
+        const pill = document.getElementById('live-status-pill');
+        const title = document.getElementById('live-team-title');
+        const sub = document.getElementById('live-team-sub');
+        const clock = document.getElementById('live-clock');
+        const elapsed = document.getElementById('live-elapsed');
+
+        const btns = ['btn-timer-pause', 'btn-timer-plus', 'btn-timer-minus', 'btn-finish-success', 'btn-finish-fail'];
+
+        if (activeTimer.slotIndex === null || !state.slots[activeTimer.slotIndex]) {
+          box.classList.remove('timer-urgent', 'border-red-500', 'border-amber-500');
+          box.classList.add('border-slate-800');
+          pill.textContent = '대기 중';
+          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-800 text-slate-300';
+          title.textContent = '진행 중인 팀이 없습니다';
+          sub.textContent = '아래 예약 목록에서 팀의 [▶ 입장 시작] 버튼을 누르면 카운트다운이 시작됩니다.';
+          clock.textContent = fmtMMSS(getActiveMinutes() * 60);
+          clock.className = 'tabular-nums title-font text-5xl sm:text-6xl text-amber-300 leading-none mt-1';
+          elapsed.textContent = '00:00';
+          btns.forEach((id) => { document.getElementById(id).disabled = true; });
+          return;
+        }
+
+        const idx = activeTimer.slotIndex;
+        const slot = state.slots[idx];
+        const label = slot.teamName ? `${idx + 1}회차 · ${slot.teamName}` : `${idx + 1}회차 팀`;
+        title.textContent = `${label} (${slot.members || 4}명)`;
+        sub.textContent = slot.contact ? `대표/메모: ${slot.contact}` : `설정 제한시간: ${Math.round(activeTimer.totalSeconds / 60)}분`;
+
+        clock.textContent = fmtMMSS(activeTimer.remainingSeconds);
+        elapsed.textContent = fmtMMSS(activeTimer.elapsedSeconds);
+        btns.forEach((id) => { document.getElementById(id).disabled = false; });
+
+        const pauseBtn = document.getElementById('btn-timer-pause');
+        pauseBtn.textContent = activeTimer.paused ? '▶ 재개' : '⏸ 일시정지';
+
+        if (activeTimer.remainingSeconds === 0) {
+          box.classList.add('timer-urgent', 'border-red-500');
+          box.classList.remove('border-slate-800', 'border-amber-500');
+          pill.textContent = '⏰ 제한시간 종료! 퇴장 안내';
+          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-black bg-red-600 text-white';
+          clock.className = 'tabular-nums title-font text-5xl sm:text-6xl text-red-400 leading-none mt-1';
+        } else if (activeTimer.remainingSeconds <= 180) {
+          box.classList.add('border-amber-500');
+          box.classList.remove('border-slate-800', 'timer-urgent', 'border-red-500');
+          pill.textContent = activeTimer.paused ? '⏸ 일시정지' : '⚡ 마감 임박 (3분 이내)';
+          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500 text-black';
+          clock.className = 'tabular-nums title-font text-5xl sm:text-6xl text-red-300 leading-none mt-1';
+        } else {
+          box.classList.remove('timer-urgent', 'border-red-500', 'border-amber-500');
+          box.classList.add('border-emerald-500/60');
+          pill.textContent = activeTimer.paused ? '⏸ 일시정지' : '🔥 체험 진행 중';
+          pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-black bg-emerald-600 text-white';
+          clock.className = 'tabular-nums title-font text-5xl sm:text-6xl text-amber-300 leading-none mt-1';
+        }
+      }
+
+      function finishCurrentTeam(resultStatus) {
+        if (activeTimer.slotIndex === null) return;
+        const idx = activeTimer.slotIndex;
+        const slot = state.slots[idx];
+        stopTimerInterval();
+        if (slot) {
+          slot.status = resultStatus;
+          slot.elapsedSeconds = Math.max(1, activeTimer.elapsedSeconds);
+        }
+        activeTimer.running = false;
+        activeTimer.slotIndex = null;
+        saveState();
+        playBeep(resultStatus === 'success' ? 980 : 390, 0.25, 2);
+        updateLiveTimerUI();
+        renderSlots();
+        renderStatsAndRecommendation();
+      }
+
+      // 체크리스트
+      function renderChecklist() {
+        let checks = [];
+        try { checks = JSON.parse(localStorage.getItem(CHECK_KEY) || '[]'); } catch (_) {}
+        const wrap = document.getElementById('checklist-items');
+        wrap.innerHTML = '';
+        CHECKLIST_DEF.forEach((text, i) => {
+          const checked = Boolean(checks[i]);
+          const label = document.createElement('label');
+          label.className = `flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition ${
+            checked ? 'bg-emerald-950/35 border-emerald-500/50 text-emerald-200 line-through' : 'bg-black/60 border-slate-800 text-slate-200 hover:border-slate-600'
+          }`;
+          label.innerHTML = `
+            <input type="checkbox" ${checked ? 'checked' : ''} class="mt-0.5 accent-emerald-500">
+            <span class="leading-snug">${text}</span>
+          `;
+          label.querySelector('input').addEventListener('change', (e) => {
+            checks[i] = e.target.checked;
+            try { localStorage.setItem(CHECK_KEY, JSON.stringify(checks)); } catch (_) {}
+            renderChecklist();
+          });
+          wrap.appendChild(label);
+        });
+      }
+
+      // 이벤트 연결
+      document.querySelectorAll('.course-min-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = Number(btn.dataset.courseMin);
+          if (typeof window.setSilentNightCourseMinutes === 'function') {
+            window.setSilentNightCourseMinutes(m);
+          } else {
+            CFG.system.courseTimeMinutes = m;
+            CFG.system.autoResetMinutes = m;
+            try { localStorage.setItem('sn_course_minutes', String(m)); } catch (_) {}
+          }
+          renderCourseButtons();
+          renderSlots();
+        });
+      });
+
+      document.getElementById('btn-sound-toggle').addEventListener('click', (e) => {
+        state.soundOn = !state.soundOn;
+        e.currentTarget.textContent = state.soundOn ? '🔔 알림음 ON' : '🔕 알림음 OFF';
+        saveState();
+      });
+
+      document.getElementById('btn-timer-pause').addEventListener('click', () => {
+        if (!activeTimer.running) return;
+        activeTimer.paused = !activeTimer.paused;
+        updateLiveTimerUI();
+      });
+      document.getElementById('btn-timer-plus').addEventListener('click', () => {
+        if (!activeTimer.running) return;
+        activeTimer.remainingSeconds += 60;
+        activeTimer.totalSeconds += 60;
+        updateLiveTimerUI();
+      });
+      document.getElementById('btn-timer-minus').addEventListener('click', () => {
+        if (!activeTimer.running) return;
+        activeTimer.remainingSeconds = Math.max(0, activeTimer.remainingSeconds - 60);
+        updateLiveTimerUI();
+      });
+      document.getElementById('btn-finish-success').addEventListener('click', () => finishCurrentTeam('success'));
+      document.getElementById('btn-finish-fail').addEventListener('click', () => finishCurrentTeam('completed'));
+
+      // 설정 변경
+      const elStart = document.getElementById('cfg-start-time');
+      const elTurn = document.getElementById('cfg-turnover');
+      const elMax = document.getElementById('cfg-max-teams');
+      elStart.value = state.startTime;
+      elTurn.value = String(state.turnoverMinutes);
+      elMax.value = String(state.maxTeams);
+
+      elStart.addEventListener('change', () => { state.startTime = elStart.value || '13:00'; saveState(); renderSlots(); });
+      elTurn.addEventListener('change', () => { state.turnoverMinutes = Number(elTurn.value) || 10; saveState(); renderSlots(); });
+      elMax.addEventListener('change', () => {
+        state.maxTeams = Math.max(1, Math.min(20, Number(elMax.value) || 6));
+        elMax.value = String(state.maxTeams);
+        saveState();
+        renderSlots();
+        renderStatsAndRecommendation();
+      });
+
+      // 프리셋
+      document.getElementById('preset-test2').addEventListener('click', () => {
+        if (typeof window.setSilentNightCourseMinutes === 'function') window.setSilentNightCourseMinutes(20);
+        state.maxTeams = 2;
+        state.turnoverMinutes = 10;
+        state.slots = [
+          { teamName: '테스트 1팀', members: 4, contact: '소요시간 측정용 1팀', status: 'booked', elapsedSeconds: null, courseMinutesUsed: 20, isTest: true },
+          { teamName: '테스트 2팀', members: 4, contact: '소요시간 측정용 2팀', status: 'booked', elapsedSeconds: null, courseMinutesUsed: 20, isTest: true }
+        ];
+        elMax.value = '2';
+        elTurn.value = '10';
+        saveState();
+        renderCourseButtons();
+        renderSlots();
+        renderStatsAndRecommendation();
+      });
+
+      function applyMainPreset(count) {
+        state.maxTeams = count;
+        elMax.value = String(count);
+        ensureSlots();
+        state.slots.forEach((s) => { s.isTest = false; });
+        saveState();
+        renderSlots();
+        renderStatsAndRecommendation();
+      }
+      document.getElementById('preset-main6').addEventListener('click', () => applyMainPreset(6));
+      document.getElementById('preset-main10').addEventListener('click', () => applyMainPreset(10));
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        if (!confirm('모든 예약 목록과 기록을 초기화할까요?')) return;
+        stopTimerInterval();
+        activeTimer.running = false;
+        activeTimer.slotIndex = null;
+        state.slots = [];
+        ensureSlots();
+        saveState();
+        updateLiveTimerUI();
+        renderSlots();
+        renderStatsAndRecommendation();
+      });
+
+      document.getElementById('btn-reset-checklist').addEventListener('click', () => {
+        try { localStorage.removeItem(CHECK_KEY); } catch (_) {}
+        renderChecklist();
+      });
+
+      // CSV 백업
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const activeMin = getActiveMinutes();
+        const step = activeMin + (Number(state.turnoverMinutes) || 10);
+        const rows = [['회차', '시작', '종료', '팀명', '인원', '대표/메모', '상태', '소요시간']];
+        state.slots.forEach((s, i) => {
+          const st = addMinutesToTime(state.startTime, i * step);
+          const en = addMinutesToTime(state.startTime, i * step + activeMin);
+          rows.push([
+            `${i + 1}회차`, st, en, s.teamName || '', `${s.members || 4}명`,
+            s.contact || '', (STATUS_META[s.status] || {}).label || s.status,
+            fmtKoreanDuration(s.elapsedSeconds)
+          ]);
+        });
+        const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `silent_night_reservations_${activeMin}min.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // 비상 치트시트 채우기
+      document.getElementById('cs-pattern').textContent = (CFG.phone1 && CFG.phone1.pattern ? `${CFG.phone1.pattern.join('→')} (양방향 인정)` : '1→2→3→6→9→8→7→4→5 (양방향 인정)');
+      document.getElementById('cs-entry').textContent = (CFG.system && CFG.system.entryCode) || '0202';
+      const r = CFG.rooms || {};
+      document.getElementById('cs-pins').textContent = [r.room1, r.room2, r.room3, r.room4].map((x, i) => `방${i + 1}:${x ? x.pin : '-'}`).join(' / ');
+      document.getElementById('cs-pc').textContent = (CFG.pcTerminal && CFG.pcTerminal.password) || 'GHOST';
+      document.getElementById('cs-safe').textContent = (CFG.pcTerminal && CFG.pcTerminal.finalSafeCode) || '0770';
+      document.getElementById('cs-staff').textContent = (CFG.system && CFG.system.staffPin) || '0000';
+
+      document.getElementById('btn-toggle-cheat').addEventListener('click', () => {
+        document.getElementById('cheat-sheet').classList.toggle('hidden');
+      });
+
+      // 초기 렌더
+      document.getElementById('btn-sound-toggle').textContent = state.soundOn ? '🔔 알림음 ON' : '🔕 알림음 OFF';
+      renderCourseButtons();
+      renderSlots();
+      renderStatsAndRecommendation();
+      updateLiveTimerUI();
+      renderChecklist();
+
+      // ======================================================================
+      // 🎛️ 실시간 6대 기기 중앙 관제 (Netlify Functions / 로컬 서버 자동 연동)
+      // ======================================================================
+      (function initRemoteControlConsole() {
+        if (!window.BoothSync) return;
+
+        const DEVICE_DEFS = [
+          { id: 'phone1', name: '📱 모형책 입장폰', sub: '갤럭시 S20 FE · 9칸 패턴' },
+          { id: 'room1',  name: '🚪 방① 얼어붙은 서재', sub: '탭 S6 Lite · 권총/유령 [G]' },
+          { id: 'room2',  name: '🚪 방② 웃는 초상화', sub: '탭 S6 Lite · 산탄총/좀비 [H]' },
+          { id: 'room3',  name: '🚪 방③ 멈춘 오르골', sub: '탭 S6 Lite · 석궁/뱀파이어 [O]' },
+          { id: 'room4',  name: '🚪 방④ 자정의 종탑', sub: '탭 S6 Lite · 은도끼/보스 [S,T]' },
+          { id: 'pc',     name: '💻 좌측 하단 보안 PC', sub: '21인치 · GHOST / 틀린그림 5곳' }
+        ];
+
+        const elBadge = document.getElementById('rc-sync-badge');
+        const elMsg = document.getElementById('rc-toast-msg');
+        const elGrid = document.getElementById('rc-devices-grid');
+        const btnAllBgm = document.getElementById('rc-bgm-all-btn');
+        const btnPcBgm = document.getElementById('rc-bgm-pc-btn');
+        const selPcTrack = document.getElementById('rc-pc-track');
+        const rngPcVol = document.getElementById('rc-pc-vol');
+        const btnRoomsBgm = document.getElementById('rc-bgm-rooms-btn');
+        const rngRoomVol = document.getElementById('rc-room-vol');
+        const btnResetAll = document.getElementById('rc-reset-all-btn');
+        const hintForm = document.getElementById('rc-hint-form');
+        const hintTarget = document.getElementById('rc-hint-target');
+        const hintInput = document.getElementById('rc-hint-input');
+
+        let latestAdmin = {
+          bgm: { allEnabled: true, pcEnabled: true, pcTrack: 'musicbox', pcVolume: 65, roomsEnabled: true, roomVolume: 80 }
+        };
+        let msgTimer = null;
+        function flashMsg(txt) {
+          if (!elMsg) return;
+          elMsg.textContent = txt;
+          if (msgTimer) clearTimeout(msgTimer);
+          msgTimer = setTimeout(() => { elMsg.textContent = ''; }, 3200);
+        }
+
+        function syncBgmControls(bgm) {
+          if (!bgm) return;
+          const allOn = Boolean(bgm.allEnabled);
+          const pcOn = Boolean(bgm.pcEnabled);
+          const roomsOn = Boolean(bgm.roomsEnabled);
+          btnAllBgm.textContent = allOn ? '🔊 전체 BGM ON' : '🔇 전체 BGM OFF';
+          btnAllBgm.className = allOn
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-purple-700 hover:bg-purple-600 text-white transition'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-600 transition';
+          btnPcBgm.textContent = pcOn ? '💻 PC BGM ON' : '💻 PC BGM OFF';
+          btnPcBgm.className = pcOn
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-950/90 hover:bg-amber-900 text-amber-200 border border-amber-500/50 transition'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 text-slate-500 border border-slate-700 transition';
+          btnRoomsBgm.textContent = roomsOn ? '🚪 탈의실 BGM ON' : '🚪 탈의실 BGM OFF';
+          btnRoomsBgm.className = roomsOn
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-sky-950/90 hover:bg-sky-900 text-sky-200 border border-sky-500/50 transition'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 text-slate-500 border border-slate-700 transition';
+          if (document.activeElement !== selPcTrack && bgm.pcTrack) selPcTrack.value = bgm.pcTrack;
+          if (document.activeElement !== rngPcVol && typeof bgm.pcVolume === 'number') rngPcVol.value = String(bgm.pcVolume);
+          if (document.activeElement !== rngRoomVol && typeof bgm.roomVolume === 'number') rngRoomVol.value = String(bgm.roomVolume);
+        }
+
+        function renderDevices(devices, serverTime) {
+          let onlineCount = 0;
+          elGrid.innerHTML = DEVICE_DEFS.map((def) => {
+            const d = devices && devices[def.id];
+            const ageMs = d && d.lastSeen ? Math.max(0, (serverTime || Date.now()) - d.lastSeen) : Infinity;
+            const online = ageMs < 12000;
+            if (online) onlineCount++;
+            const prog = d ? Math.max(0, Math.min(100, Number(d.progress) || 0)) : 0;
+            const cleared = Boolean(d && d.cleared);
+            const borderCls = cleared
+              ? 'border-emerald-500/70 bg-emerald-950/20'
+              : (online ? 'border-sky-500/50 bg-black/70' : 'border-slate-800 bg-black/45 opacity-80');
+            return `
+              <div class="p-2.5 rounded-xl border ${borderCls} flex flex-col justify-between gap-2">
+                <div class="flex items-center justify-between gap-1.5">
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-white truncate">${def.name}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${def.sub}</div>
+                  </div>
+                  <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black ${online ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/50' : 'bg-slate-900 text-slate-500 border border-slate-700'}">
+                    ${online ? '🟢 연결' : '⚪ 대기'}
+                  </span>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between text-[11px] mb-1">
+                    <span class="font-bold ${cleared ? 'text-emerald-300' : 'text-amber-200'} truncate">${d ? d.phase : '미접속 (대기 중)'}</span>
+                    <span class="font-mono font-bold text-slate-400 shrink-0 ml-1">${prog}%</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full transition-all duration-300 ${cleared ? 'bg-emerald-400' : 'bg-sky-400'}" style="width:${prog}%"></div>
+                  </div>
+                  <div class="text-[10px] text-slate-400 mt-1 truncate">${d && d.detail ? d.detail : '기기에서 해당 페이지를 열면 자동 연결됩니다'}</div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1">
+                  <button type="button" data-rc-act="hint" data-rc-dev="${def.id}" class="py-1 rounded-lg text-[10px] font-black bg-sky-950/90 hover:bg-sky-900 text-sky-200 border border-sky-500/40 transition">💡 기본 힌트</button>
+                  <button type="button" data-rc-act="unlock" data-rc-dev="${def.id}" class="py-1 rounded-lg text-[10px] font-black bg-amber-950/90 hover:bg-amber-900 text-amber-200 border border-amber-500/40 transition">🔓 강제 해제</button>
+                  <button type="button" data-rc-act="reset" data-rc-dev="${def.id}" class="py-1 rounded-lg text-[10px] font-black bg-red-950/80 hover:bg-red-900 text-red-200 border border-red-500/40 transition">🔄 리셋</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const backendLbl = window.BoothSync.getBackendLabel ? window.BoothSync.getBackendLabel() : '실시간 서버 연동';
+          elBadge.textContent = `🟢 ${backendLbl} (연결 ${onlineCount}/6대)`;
+          elBadge.className = onlineCount > 0
+            ? 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-950 border border-emerald-500/60 text-emerald-300'
+            : 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-950 border border-sky-500/50 text-sky-200';
+        }
+
+        const btnGasUrl = document.getElementById('rc-gas-url-btn');
+        if (btnGasUrl) {
+          btnGasUrl.addEventListener('click', () => {
+            const cur = window.BoothSync.getConfiguredEndpoint ? window.BoothSync.getConfiguredEndpoint() : '';
+            const next = prompt(
+              '구글 Apps Script 웹앱 주소(.../exec)를 붙여넣으세요.\n(비우고 확인하면 game-config.js 또는 로컬 서버 기본값을 사용합니다.)',
+              cur && cur.startsWith('http') ? cur : ''
+            );
+            if (next === null) return;
+            window.BoothSync.setLocalOverrideUrl(next.trim());
+            flashMsg(next.trim() ? '✅ 구글 웹앱 주소 저장 완료! 즉시 연결합니다.' : '🔄 기본 서버 주소로 복원했습니다.');
+            refreshSnapshot();
+          });
+        }
+
+        async function refreshSnapshot() {
+          const snap = await window.BoothSync.fetchSnapshot();
+          if (!snap || !snap.ok) {
+            const backendLbl = window.BoothSync.getBackendLabel ? window.BoothSync.getBackendLabel() : '서버 대기';
+            elBadge.textContent = backendLbl === '구글 URL 미설정'
+              ? '⚠️ 구글 웹앱 URL 미설정 (game-config.js 또는 우측 버튼 입력)'
+              : '⚠️ 서버 대기 (구글 웹앱 또는 로컬 서버 연결 필요)';
+            elBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-950 border border-amber-500/50 text-amber-300';
+            renderDevices({}, Date.now());
+            return;
+          }
+          latestAdmin = snap.admin || latestAdmin;
+          syncBgmControls(latestAdmin.bgm);
+          renderDevices(snap.devices || {}, snap.serverTime);
+        }
+
+        async function sendBgmPatch(patch, label) {
+          const res = await window.BoothSync.sendCommand({ cmd: 'bgm', patch });
+          if (res && res.ok) {
+            latestAdmin = res.admin;
+            syncBgmControls(latestAdmin.bgm);
+            flashMsg(`✅ ${label}`);
+          }
+        }
+
+        btnAllBgm.addEventListener('click', () => {
+          const next = !(latestAdmin.bgm && latestAdmin.bgm.allEnabled);
+          sendBgmPatch({ allEnabled: next }, next ? '전체 기기 BGM ON 전송' : '전체 기기 BGM 음소거 전송');
+        });
+        btnPcBgm.addEventListener('click', () => {
+          const next = !(latestAdmin.bgm && latestAdmin.bgm.pcEnabled);
+          sendBgmPatch({ pcEnabled: next }, next ? 'PC 배경음 ON' : 'PC 배경음 OFF');
+        });
+        selPcTrack.addEventListener('change', () => {
+          sendBgmPatch({ pcTrack: selPcTrack.value, pcEnabled: true }, `PC 트랙 변경: ${selPcTrack.value === 'ambient' ? '전시실' : '오르골'}`);
+        });
+        rngPcVol.addEventListener('change', () => {
+          sendBgmPatch({ pcVolume: Number(rngPcVol.value) }, `PC 음량 ${rngPcVol.value}% 적용`);
+        });
+        btnRoomsBgm.addEventListener('click', () => {
+          const next = !(latestAdmin.bgm && latestAdmin.bgm.roomsEnabled);
+          sendBgmPatch({ roomsEnabled: next }, next ? '탈의실 4대 BGM ON' : '탈의실 4대 BGM OFF');
+        });
+        rngRoomVol.addEventListener('change', () => {
+          sendBgmPatch({ roomVolume: Number(rngRoomVol.value) }, `탈의실 4대 음량 ${rngRoomVol.value}% 적용`);
+        });
+
+        btnResetAll.addEventListener('click', async () => {
+          if (!confirm('입장폰 + 탈의실 태블릿 4대 + PC(총 6대)를 모두 즉시 초기 화면으로 리셋할까요?')) return;
+          const res = await window.BoothSync.sendCommand({ cmd: 'reset', target: 'all' });
+          if (res && res.ok) flashMsg('🔄 6대 기기 전체 리셋 명령 전송 완료!');
+        });
+
+        elGrid.addEventListener('click', async (e) => {
+          const btn = e.target.closest('button[data-rc-act]');
+          if (!btn) return;
+          const act = btn.dataset.rcAct;
+          const dev = btn.dataset.rcDev;
+          if (act === 'hint') {
+            const res = await window.BoothSync.sendCommand({ cmd: 'hint', target: dev, useDefault: true, title: '💡 선생님 원격 힌트' });
+            if (res && res.ok) flashMsg(`💡 [${dev}] 기본 단계 힌트 전송 완료!`);
+          } else if (act === 'unlock') {
+            if (!confirm(`[${dev}] 기기의 현재 잠금/단계를 원격으로 해제할까요?`)) return;
+            const res = await window.BoothSync.sendCommand({ cmd: 'unlock', target: dev, mode: 'step' });
+            if (res && res.ok) flashMsg(`🔓 [${dev}] 원격 잠금 해제 명령 전송!`);
+          } else if (act === 'reset') {
+            if (!confirm(`[${dev}] 기기만 초기화할까요?`)) return;
+            const res = await window.BoothSync.sendCommand({ cmd: 'reset', target: dev });
+            if (res && res.ok) flashMsg(`🔄 [${dev}] 단독 리셋 전송!`);
+          }
+        });
+
+        hintForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const text = (hintInput.value || '').trim();
+          if (!text) return;
+          const target = hintTarget.value;
+          const res = await window.BoothSync.sendCommand({
+            cmd: 'hint',
+            target,
+            useDefault: false,
+            title: target === 'all' ? '📢 선생님 전체 안내' : '💡 선생님 개별 힌트',
+            text
+          });
+          if (res && res.ok) {
+            hintInput.value = '';
+            flashMsg(target === 'all' ? '📢 전체 6대 기기에 안내 전송 완료!' : `📨 [${target}] 개별 힌트 전송 완료!`);
+          }
+        });
+
+        // 코스 제한시간 변경 버튼 클릭 시 6대 기기에도 자동 동기화
+        document.querySelectorAll('.course-min-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const m = Number(btn.dataset.courseMin);
+            if ([10, 15, 20].includes(m)) {
+              window.BoothSync.sendCommand({ cmd: 'courseMinutes', minutes: m });
+            }
+          });
+        });
+
+        refreshSnapshot();
+        setInterval(refreshSnapshot, 2200);
+      })();
+    })();
+  </script>
+</body>
+</html>

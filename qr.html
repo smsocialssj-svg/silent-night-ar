@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사일런트 나이트 AR — 게임 접속 QR 코드</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap');
+    body { font-family: 'Noto Sans KR', sans-serif; background: #09030d; color: #f8fafc; }
+    .title-font { font-family: 'Black Han Sans', sans-serif; }
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      .qr-card { border: 3px solid #000 !important; box-shadow: none !important; color: #000 !important; background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6">
+  <div class="qr-card max-w-md w-full bg-slate-950 border-2 border-amber-400/60 rounded-3xl p-7 text-center shadow-2xl">
+    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950/80 border border-red-500/50 text-red-300 text-xs font-bold mb-3">
+      <span>🎄</span><span>방탈출 AR 체험부스 입장</span><span>👻</span>
+    </div>
+    <h1 class="title-font text-3xl text-white mb-1">사일런트 나이트: 빙의된 갤러리</h1>
+    <p class="text-xs text-amber-200/80 mb-5">스마트폰 카메라로 아래 QR 코드를 스캔해 입장하세요</p>
+
+    <div class="bg-white p-4 rounded-2xl inline-block border-4 border-amber-400/70 shadow-xl mb-4">
+      <canvas id="game-qr" width="280" height="280"></canvas>
+    </div>
+
+    <div id="qr-url-text" class="text-xs font-mono text-sky-300 break-all mb-5"></div>
+
+    <div class="no-print flex flex-wrap justify-center gap-2">
+      <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black">
+        🖨️ 입장 포스터 인쇄
+      </button>
+      <a id="qr-open-link" href="./index.html" target="_blank" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">
+        🎮 게임 바로 열기
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const url = new URL('./index.html', window.location.href).href;
+    document.getElementById('qr-url-text').textContent = url;
+    document.getElementById('qr-open-link').href = url;
+    const canvas = document.getElementById('game-qr');
+    const ctx = canvas.getContext('2d');
+    const size = 280;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+    const qr = window.qrcode(0, 'H');
+    qr.addData(url);
+    qr.make();
+    const count = qr.getModuleCount();
+    const quiet = 3;
+    const cell = Math.floor(size / (count + quiet * 2));
+    const offset = Math.floor((size - cell * count) / 2);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>사일런트 나이트 — 스태프 기기 런처 &amp; 설정 확인 허브</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./game-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+    body {
+      background: #06040b;
+      color: #f8fafc;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .title-font { font-family: 'Black Han Sans', sans-serif; }
+    .hub-card {
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5">
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- 실행 환경 안내 배너 (file:// 또는 미리보기에서 열렸을 때만 표시) -->
+    <div id="env-warning" class="hidden p-4 rounded-2xl bg-amber-950/90 border-2 border-amber-400/70 text-xs text-amber-100 leading-relaxed">
+      <div class="font-black text-amber-300 text-sm mb-1">⚠️ 로컬 서버로 열어야 모든 기기 이동과 AR 카메라가 정상 작동합니다!</div>
+      <div>
+        현재 파일을 직접(또는 미리보기 창으로) 열어서 <code class="text-amber-300">game-config.js</code> 연결이나 페이지 이동이 제한될 수 있습니다.<br>
+        프로젝트 폴더의 <strong class="text-white">로컬테스트_실행.bat</strong>을 더블클릭하거나 브라우저에서
+        <code class="text-emerald-300">http://localhost:8080/device-hub.html</code>로 열어주세요!
+      </div>
+    </div>
+
+    <!-- 헤더 (탭 S6 Lite 가로 컴팩트) -->
+    <header class="px-5 py-4 rounded-2xl bg-gradient-to-r from-red-950/70 via-slate-950 to-slate-950 border border-red-500/40 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div>
+        <span class="px-3 py-1 rounded-full text-xs font-black bg-amber-500/20 border border-amber-400/50 text-amber-300">
+          STAFF CONTROL HUB · game-config.js 실시간 연동
+        </span>
+        <h1 id="hub-title" class="title-font text-3xl sm:text-4xl text-white mt-2">사일런트 나이트 기기 런처</h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+          각 기기(입장폰 1대 · 책장 태블릿 4대 · PC 1대)에서 아래 버튼을 눌러 전체화면으로 세팅하세요.
+        </p>
+      </div>
+      <div id="sys-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center shrink-0">
+        <div class="px-3 py-2 rounded-xl bg-black/70 border border-emerald-500/50">
+          <div class="text-[11px] text-emerald-300">1차 입장코드</div>
+          <div id="val-entry" class="text-lg font-black text-emerald-200 font-mono">0202</div>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-black/70 border border-slate-700">
+          <div class="text-[11px] text-slate-400">코스·리셋 시간</div>
+          <div id="val-reset" class="text-lg font-black text-amber-300">20분</div>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-black/70 border border-slate-700">
+          <div class="text-[11px] text-slate-400">자동 힌트</div>
+          <div id="val-hint" class="text-lg font-black text-sky-300">1분 30초</div>
+        </div>
+        <div class="px-3 py-2 rounded-xl bg-black/70 border border-slate-700">
+          <div class="text-[11px] text-slate-400">스태프 PIN</div>
+          <div id="val-staff" class="text-lg font-black text-red-300 font-mono">0000</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 0. 선생님 1인 운영 · 예약 관리 & 입장 전 안내문 / 제한시간 스위치 -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-sm font-black text-sky-300 tracking-wide">🧭 0단계 — 선생님 1인 운영 · 예약 관리 &amp; 입장 전 학생 브리핑</h2>
+        <div class="flex items-center gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-amber-500/40">
+          <span class="text-[11px] font-bold text-amber-300 px-2">⏱️ 코스 제한시간:</span>
+          <button type="button" data-course-min="10" class="hub-time-btn px-3 py-1 rounded-xl text-xs font-black border transition">10분</button>
+          <button type="button" data-course-min="15" class="hub-time-btn px-3 py-1 rounded-xl text-xs font-black border transition">15분</button>
+          <button type="button" data-course-min="20" class="hub-time-btn px-3 py-1 rounded-xl text-xs font-black border transition">20분</button>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <button type="button" data-url="./staff-ops.html" class="hub-card block p-5 rounded-2xl bg-gradient-to-br from-red-950/60 to-slate-950 hover:from-red-900/60 border-2 border-red-500/60 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-black text-base text-white">📋 예약 관리 &amp; 운영 대시보드</span>
+            <span class="text-xs font-bold text-red-300">열기 →</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">테스트 2팀 소요시간 측정·제한시간 추천, 정원별 타임슬롯 예약 관리, 라이브 카운트다운, 1인 리셋 체크리스트</p>
+        </button>
+
+        <button type="button" data-url="./briefing.html" class="hub-card block p-5 rounded-2xl bg-gradient-to-br from-amber-950/50 to-slate-950 hover:from-amber-900/50 border-2 border-amber-500/50 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-black text-base text-white">📢 입장 전 전체 안내문</span>
+            <span class="text-xs font-bold text-amber-300">열기 →</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">학생 공개용(정답 비공개) 스토리·제한시간·안전 수칙·힌트·보상 안내 및 선생님 1분 진행 대본</p>
+        </button>
+
+        <button type="button" data-url="./briefing.html#flow" class="hub-card block p-5 rounded-2xl bg-gradient-to-br from-sky-950/50 to-slate-950 hover:from-sky-900/50 border-2 border-sky-500/50 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-black text-base text-white">🗺️ 체험 동선 &amp; 부스 배치도</span>
+            <span class="text-xs font-bold text-sky-300">열기 →</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">모형책 → 9칸 책장 태블릿 4대 → 2×2 탈의실 AR → PC → 출구 금고 4단계 동선 &amp; 공간 도면</p>
+        </button>
+
+        <button type="button" data-url="./pattern-poster.html" class="hub-card block p-5 rounded-2xl bg-gradient-to-br from-emerald-950/50 to-slate-950 hover:from-emerald-900/50 border-2 border-emerald-500/50 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-black text-base text-white">🕯️ 촛불 18개 패턴 받침판 &amp; 규칙판 (A4)</span>
+            <span class="text-xs font-bold text-emerald-300">열기 →</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">할로윈 캔들 18개 3×3 고정판 + “불이 하나면 누워 가고, 둘이면 서서 가라” 고딕 규칙 안내판 인쇄</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. 입장폰 (소파 앞 모형책 속 — 첫 화면 브리핑 + 패턴 → 입장코드 0202 발급) -->
+    <section class="space-y-3">
+      <h2 class="text-sm font-black text-amber-300 tracking-wide">📖 1단계 — 소파 앞 테이블 [모형책] 속 입장폰 (할로윈 캔들 18개 패턴 → 입장코드 0202)</h2>
+      <div class="grid grid-cols-1 gap-4">
+        <button type="button" data-url="./phone-lock.html?device=phone1" class="hub-card block p-5 rounded-2xl bg-slate-950 hover:bg-slate-900 border-2 border-amber-500/60 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-black text-base text-white">📖📱 모형책 속 입장폰 (소파 앞 테이블 배치 · 시작 기기)</span>
+            <span class="text-xs font-bold text-amber-300">열기 →</span>
+          </div>
+          <p class="text-xs text-slate-300 mb-3">소파 앞 모형책 시작 → 안내문 숙지 체크 → 3×3 촛불 18개(1개=누워/2개=서서/꺼짐=빈칸) 패턴 해제 → 입장코드 공개</p>
+          <div class="flex flex-wrap gap-2 text-xs font-mono">
+            <span id="p1-pattern" class="px-2.5 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-200">패턴(6칸·양방향): 7→4→5→2→3→6</span>
+            <span id="p1-reveal" class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-200">입장코드: 0202</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 책장 태블릿 4대 → 2×2 커튼 탈의실 4칸 -->
+    <section class="space-y-3">
+      <h2 class="text-sm font-black text-red-300 tracking-wide">🚪 2단계 — 책장 속 태블릿 4대 → 2×2 커튼 탈의실 4칸 (1차 0202 → 2차 3~6자리 암호)</h2>
+      <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 3. PC 터미널 & 인쇄 도구 -->
+    <section class="space-y-3">
+      <h2 class="text-sm font-black text-emerald-300 tracking-wide">💻 3단계 — 좌측 하단 PC 터미널 · 인쇄물 시트 · 시뮬레이터</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button type="button" data-url="./pc-terminal.html" class="hub-card block p-5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-red-500/40 transition">
+          <div class="font-black text-base text-white mb-1">💻 PC 보안 터미널</div>
+          <p class="text-xs text-slate-300 mb-3">5글자 로그인 + 전체화면 양분할 심령 틀린그림찾기 5곳</p>
+          <div class="flex flex-wrap gap-1.5 text-xs font-mono">
+            <span id="pc-pw" class="px-2 py-1 rounded bg-red-950 text-red-200 border border-red-500/40">로그인: GHOST</span>
+            <span id="pc-safe" class="px-2 py-1 rounded bg-amber-950 text-amber-200 border border-amber-500/40">키 보관함: 0770</span>
+          </div>
+        </button>
+
+        <button type="button" data-url="./markers.html" class="hub-card block p-5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-slate-700 transition">
+          <div class="font-black text-base text-white mb-1">🖼️ 그림 마커 인쇄 시트</div>
+          <p class="text-xs text-slate-300 mb-3">A4 대형·절약형 PDF 저장 · 소형 표식 4분할 · PC 교육청 폰트</p>
+          <span class="text-xs font-bold text-amber-300">markers.html 열기 →</span>
+        </button>
+
+        <button type="button" data-url="./index.html" class="hub-card block p-5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-slate-700 transition">
+          <div class="font-black text-base text-white mb-1">📷 AR 전체 자유 모드</div>
+          <p class="text-xs text-slate-300 mb-3">PIN 잠금 없이 16그림 + 마크 함정 8종 전체를 바로 테스트</p>
+          <span class="text-xs font-bold text-sky-300">index.html 열기 →</span>
+        </button>
+
+        <button type="button" data-url="./simulator.html" class="hub-card block p-5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-purple-500/50 transition">
+          <div class="font-black text-base text-white mb-1">🎬 학생 1인칭 시뮬레이터</div>
+          <p class="text-xs text-slate-300 mb-3">모형책 입장폰 → 태블릿 4대 → 탈의실 AR → PC → 금고 전 과정 체험</p>
+          <span class="text-xs font-bold text-purple-300">simulator.html 열기 →</span>
+        </button>
+      </div>
+    </section>
+
+    <footer class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs text-slate-400 leading-relaxed">
+      💡 <strong>변수 수정 안내:</strong> 비밀번호, 패턴, 입장코드(0202), 힌트, 코스 제한시간(기본 20분 · 10/15/20분 선택)은 모두
+      <code class="text-amber-300">game-config.js</code> 파일 한 곳 또는 위 스위치에서 변경하면 모든 기기 화면에 즉시 반영됩니다.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // 미리보기/단독 실행 환경에서도 화면이 깨지지 않도록 기본 폴백 내장
+      const FALLBACK = {
+        meta: { title: '사일런트 나이트: 버려진 성에서의 하룻밤' },
+        system: { entryCode: '0202', courseTimeMinutes: 20, autoResetMinutes: 20, autoHintSeconds: 90, staffPin: '0000' },
+        phone1: { pattern: [7, 4, 5, 2, 3, 6], revealCode: '0202' },
+        phone2: { password: 'SNOW', revealCode: 'G · H · O · S · T' },
+        pcTerminal: { password: 'GHOST', finalSafeCode: '0770' },
+        rooms: {
+          room1: { id: 1, group: '태블릿 ① · 난이도 [하] (3자리)', themeTitle: '방① 얼어붙은 서재', pin: '263', cardCount: 4, rewardLetters: ['G'], puzzleLines: ['7 , 4 → 328', '9 , 3 → 627', '9 , 7 → ? ? ?'], cardsSummary: ['벽면 1~4 (함정 1장 필수 포함)'] },
+          room2: { id: 2, group: '태블릿 ② · 난이도 [중] (4자리)', themeTitle: '방② 웃는 초상화의 방', pin: '5630', cardCount: 4, rewardLetters: ['H'], puzzleLines: ['7 , 4 → 2822', '9 , 5 → 4528', '8 , 7 → ? ? ? ?'], cardsSummary: ['벽면 1~4 (함정 1장 필수 포함)'] },
+          room3: { id: 3, group: '태블릿 ③ · 난이도 [상] (5자리)', themeTitle: '방③ 멈춘 오르골의 방', pin: '48262', cardCount: 4, rewardLetters: ['O'], puzzleLines: ['7 , 4 → 28339', '9 , 4 → 36549', '8 , 6 → ? ? ? ? ?'], cardsSummary: ['벽면 1~4 (함정 1장 필수 포함)'] },
+          room4: { id: 4, group: '태블릿 ④ · 난이도 [최상] (6자리)', themeTitle: '방④ 자정의 종탑', pin: '674285', cardCount: 4, rewardLetters: ['S', 'T'], puzzleLines: ['① 341225', '② 452041', '③ 563061', '④ ? ? ? ? ? ?'], cardsSummary: ['벽면 1~4 (함정 1장 필수 포함)'] }
+        }
+      };
+
+      const isConfigLoaded = Boolean(window.GAME_CONFIG);
+      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      if (!isConfigLoaded || !isHttp) {
+        document.getElementById('env-warning').classList.remove('hidden');
+      }
+
+      const CFG = window.GAME_CONFIG || FALLBACK;
+
+      document.getElementById('hub-title').textContent = `${CFG.meta.title} — 기기 런처`;
+      document.getElementById('val-entry').textContent = CFG.system.entryCode || '0202';
+      document.getElementById('val-reset').textContent = `${CFG.system.autoResetMinutes}분`;
+      const hs = Number(CFG.system.autoHintSeconds) || 90;
+      const hm = Math.floor(hs / 60), hrem = hs % 60;
+      document.getElementById('val-hint').textContent = hrem ? `${hm}분 ${hrem}초` : `${hm}분`;
+      document.getElementById('val-staff').textContent = CFG.system.staffPin;
+
+      document.getElementById('p1-pattern').textContent = `패턴(${CFG.phone1.pattern.length}칸·양방향): ${CFG.phone1.pattern.join('→')}`;
+      document.getElementById('p1-reveal').textContent = `입장코드: ${CFG.system.entryCode || CFG.phone1.revealCode}`;
+
+      document.getElementById('pc-pw').textContent = `로그인: ${CFG.pcTerminal.password}`;
+      document.getElementById('pc-safe').textContent = `키 보관함: ${CFG.pcTerminal.finalSafeCode}`;
+
+      const grid = document.getElementById('rooms-grid');
+      ['room1', 'room2', 'room3', 'room4'].forEach((key) => {
+        const r = CFG.rooms[key];
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.url = `./index.html?room=${r.id}`;
+        card.className = 'hub-card block p-5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-slate-700 hover:border-red-400/60 transition';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-black text-red-400">${r.group}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-950/80 border border-amber-500/40 text-amber-200 font-mono text-xs font-bold">PIN: ${r.pin}</span>
+          </div>
+          <div class="font-black text-base text-white mb-2">${r.themeTitle}</div>
+          ${Array.isArray(r.puzzleLines) ? `<div class="mb-2.5 p-2.5 rounded-xl bg-black/70 border border-slate-800 font-mono text-xs text-amber-200 space-y-0.5">${r.puzzleLines.map((l) => `<div>${l}</div>`).join('')}</div>` : ''}
+          <div class="text-xs text-slate-300 mb-2">보상 알파벳: <strong class="text-emerald-300 font-mono">[${r.rewardLetters.join(', ')}]</strong> · 방 전용 4그림(무기1·함정2·전투1) + 마크 함정 8종</div>
+          <ul class="space-y-1 text-[11px] text-slate-400 mb-3">
+            ${(r.cardsSummary || []).map((c) => `<li>• ${c}</li>`).join('')}
+          </ul>
+          <div class="text-xs font-bold text-amber-300">태블릿 방${r.id} 모드 실행 →</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      function syncHubTimeUI() {
+        const activeMin = Number(CFG.system.courseTimeMinutes || CFG.system.autoResetMinutes || 20);
+        document.getElementById('val-reset').textContent = `${activeMin}분`;
+        document.querySelectorAll('.hub-time-btn').forEach((btn) => {
+          const m = Number(btn.dataset.courseMin);
+          if (m === activeMin) {
+            btn.className = 'hub-time-btn px-3 py-1 rounded-xl text-xs font-black border bg-amber-500 text-black border-amber-300 transition';
+          } else {
+            btn.className = 'hub-time-btn px-3 py-1 rounded-xl text-xs font-black border bg-slate-900 text-slate-300 border-slate-700 hover:border-amber-400/60 transition';
+          }
+        });
+      }
+
+      document.querySelectorAll('.hub-time-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = Number(btn.dataset.courseMin);
+          if (typeof window.setSilentNightCourseMinutes === 'function') {
+            window.setSilentNightCourseMinutes(m);
+          } else {
+            CFG.system.courseTimeMinutes = m;
+            CFG.system.autoResetMinutes = m;
+            try { localStorage.setItem('sn_course_minutes', String(m)); } catch (_) {}
+          }
+          syncHubTimeUI();
+        });
+      });
+
+      syncHubTimeUI();
+
+      document.querySelectorAll('.hub-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.url;
+          if (target) window.location.href = target;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
