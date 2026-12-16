@@ -1,68 +1,240 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>사일런트 나이트 AR — 게임 접속 QR 코드</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사일런트 나이트 — 7대 기기 접속용 QR 시트 (A4 1장)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap');
-    body { font-family: 'Noto Sans KR', sans-serif; background: #09030d; color: #f8fafc; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      background: #09060e;
+      color: #f8fafc;
+    }
     .title-font { font-family: 'Black Han Sans', sans-serif; }
+    .a4-sheet {
+      width: 194mm;
+      min-height: 277mm;
+      margin: 16px auto 32px;
+      padding: 8mm 9mm;
+      background: #ffffff;
+      color: #111827;
+      border-radius: 8px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4.5mm;
+      margin: 4mm 0;
+    }
+    .qr-item {
+      border: 1.8px solid #d1d5db;
+      border-radius: 3.5mm;
+      padding: 3.5mm 4mm;
+      display: flex;
+      align-items: center;
+      gap: 4mm;
+      background: #fafafa;
+      break-inside: avoid;
+    }
+    .qr-item.accent-amber { border-color: #d97706; background: #fffbeb; }
+    .qr-item.accent-red   { border-color: #b91c1c; background: #fef2f2; }
+    .qr-item.accent-sky   { border-color: #0284c7; background: #f0f9ff; }
+    .qr-item.accent-green { border-color: #059669; background: #ecfdf5; }
+    .qr-box {
+      background: #ffffff;
+      border: 1.5px solid #111827;
+      border-radius: 2.5mm;
+      padding: 1.5mm;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-meta { min-width: 0; flex: 1; }
+    .qr-badge {
+      display: inline-block;
+      font-size: 7.8pt;
+      font-weight: 900;
+      padding: 0.6mm 2.2mm;
+      border-radius: 999px;
+      background: #111827;
+      color: #ffffff;
+      margin-bottom: 1.2mm;
+    }
+    .qr-name { font-size: 11.5pt; font-weight: 900; color: #111827; line-height: 1.25; }
+    .qr-desc { font-size: 8.2pt; color: #374151; margin-top: 1mm; line-height: 1.35; }
+    .qr-url  { font-size: 6.8pt; font-family: Consolas, monospace; color: #4b5563; margin-top: 1.2mm; word-break: break-all; }
+
+    @page { size: A4 portrait; margin: 8mm; }
     @media print {
-      body { background: #ffffff !important; color: #000000 !important; }
+      body { background: #ffffff !important; }
       .no-print { display: none !important; }
-      .qr-card { border: 3px solid #000 !important; box-shadow: none !important; color: #000 !important; background: #fff !important; }
+      .a4-sheet { margin: 0 !important; box-shadow: none !important; border-radius: 0 !important; width: 194mm !important; min-height: 277mm !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-6">
-  <div class="qr-card max-w-md w-full bg-slate-950 border-2 border-amber-400/60 rounded-3xl p-7 text-center shadow-2xl">
-    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950/80 border border-red-500/50 text-red-300 text-xs font-bold mb-3">
-      <span>🎄</span><span>방탈출 AR 체험부스 입장</span><span>👻</span>
-    </div>
-    <h1 class="title-font text-3xl text-white mb-1">사일런트 나이트: 빙의된 갤러리</h1>
-    <p class="text-xs text-amber-200/80 mb-5">스마트폰 카메라로 아래 QR 코드를 스캔해 입장하세요</p>
-
-    <div class="bg-white p-4 rounded-2xl inline-block border-4 border-amber-400/70 shadow-xl mb-4">
-      <canvas id="game-qr" width="280" height="280"></canvas>
-    </div>
-
-    <div id="qr-url-text" class="text-xs font-mono text-sky-300 break-all mb-5"></div>
-
-    <div class="no-print flex flex-wrap justify-center gap-2">
-      <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black">
-        🖨️ 입장 포스터 인쇄
+<body>
+  <!-- 상단 컨트롤 바 -->
+  <div class="no-print sticky top-0 z-50 bg-slate-950/95 backdrop-blur border-b border-amber-500/40 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <a href="./device-hub.html" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300">🏠 허브</a>
+        <div>
+          <div class="text-sm font-black text-amber-300">📱 7대 기기 접속용 QR 시트 (A4 1장 · 스캔 즉시 접속!)</div>
+          <div id="base-url-pill" class="text-[11px] font-mono text-sky-300"></div>
+        </div>
+      </div>
+      <button onclick="window.print()" type="button" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black text-xs font-black shadow">
+        🖨️ A4 PDF 저장 / 인쇄
       </button>
-      <a id="qr-open-link" href="./index.html" target="_blank" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-600">
-        🎮 게임 바로 열기
-      </a>
     </div>
   </div>
 
+  <!-- A4 1장 본문 -->
+  <article class="a4-sheet">
+    <header style="text-align:center; border-bottom:2px solid #7f1d1d; padding-bottom:3mm;">
+      <div style="font-size:8.5pt; font-weight:800; color:#991b1b; letter-spacing:0.2em;">
+        SILENT NIGHT: A NIGHT IN THE ABANDONED CASTLE · DEVICE QR SHEET
+      </div>
+      <h1 class="title-font" style="font-size:20pt; color:#111827; margin:1.5mm 0 1mm;">
+        🏰 사일런트 나이트 — 7대 기기 현장 접속용 QR 시트
+      </h1>
+      <p style="font-size:8.8pt; color:#374151; margin:0;">
+        각 기기 카메라로 아래 QR을 스캔해 Chrome에서 연 뒤, 화면을 1번 터치하면 <strong>자동 전체화면</strong>이 됩니다. (안드로이드 <strong>앱 고정</strong> 권장!)
+      </p>
+    </header>
+
+    <main id="qr-grid" class="qr-grid"></main>
+
+    <footer style="border-top:1px solid #d1d5db; padding-top:2.5mm; font-size:8pt; color:#374151; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:2mm;">
+      <div>
+        <strong>🔒 안드로이드 홈버튼 잠금:</strong> 설정 → 보안 → 기타 보안 설정 → <strong>앱 고정 ON</strong> → 최근 앱(<code>|||</code>) → Chrome 아이콘 → <strong>이 앱 고정</strong>
+      </div>
+      <div id="footer-base" style="font-family:Consolas,monospace; color:#1d4ed8; font-weight:700;"></div>
+    </footer>
+  </article>
+
   <script>
-    const url = new URL('./index.html', window.location.href).href;
-    document.getElementById('qr-url-text').textContent = url;
-    document.getElementById('qr-open-link').href = url;
-    const canvas = document.getElementById('game-qr');
-    const ctx = canvas.getContext('2d');
-    const size = 280;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, size, size);
-    const qr = window.qrcode(0, 'H');
-    qr.addData(url);
-    qr.make();
-    const count = qr.getModuleCount();
-    const quiet = 3;
-    const cell = Math.floor(size / (count + quiet * 2));
-    const offset = Math.floor((size - cell * count) / 2);
-    ctx.fillStyle = '#000000';
-    for (let r = 0; r < count; r++) {
-      for (let c = 0; c < count; c++) {
-        if (qr.isDark(r, c)) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
-      }
-    }
+    (() => {
+      const DEFAULT_LIVE_BASE = 'https://smsocialssj-svg.github.io/silent-night-ar/';
+      const baseHref = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+        ? new URL('./', window.location.href).href
+        : DEFAULT_LIVE_BASE;
+
+      document.getElementById('base-url-pill').textContent = `기준 서버: ${baseHref}`;
+      document.getElementById('footer-base').textContent = baseHref;
+
+      const DEVICES = [
+        {
+          badge: '1. 입장폰 · S20 FE',
+          name: '📖 모형책 속 입장폰',
+          desc: '안내문 숙지 → 촛불 18개 패턴(6칸) → 입장코드 0202',
+          path: 'phone-lock.html?device=phone1',
+          accent: 'accent-amber'
+        },
+        {
+          badge: '2. 관리자 · 탭 S6 Lite',
+          name: '📋 선생님 운영 대시보드',
+          desc: '예약 · 타이머 · 6대 진행 현황 · 원격 힌트 · BGM · 전체 리셋',
+          path: 'staff-ops.html',
+          accent: 'accent-green'
+        },
+        {
+          badge: '3. 탈의실 방① · 탭 S6 Lite',
+          name: '🚪 방① 얼어붙은 서재',
+          desc: '볼륨 50% · 0202 → 263 · 은빛 권총 → [G]',
+          path: 'index.html?room=1',
+          accent: 'accent-red'
+        },
+        {
+          badge: '4. 탈의실 방② · 탭 S6 Lite',
+          name: '🚪 방② 웃는 초상화의 방',
+          desc: '볼륨 50% · 0202 → 5630 · 축성 산탄총 → [H]',
+          path: 'index.html?room=2',
+          accent: 'accent-red'
+        },
+        {
+          badge: '5. 탈의실 방③ · 탭 S6 Lite',
+          name: '🚪 방③ 멈춘 오르골의 방',
+          desc: '볼륨 50% · 0202 → 48262 · 은화살 석궁 → [O]',
+          path: 'index.html?room=3',
+          accent: 'accent-red'
+        },
+        {
+          badge: '6. 탈의실 방④ · 탭 S6 Lite',
+          name: '🚪 방④ 자정의 종탑',
+          desc: '볼륨 50% · 0202 → 674285 · 축성 은도끼 → [S, T]',
+          path: 'index.html?room=4',
+          accent: 'accent-red'
+        },
+        {
+          badge: '7. 보안 PC · 21인치 모니터',
+          name: '💻 PC 최종 터미널 (F11)',
+          desc: 'GHOST 로그인 → 틀린그림 5곳 → 키 보관함 [0770] · 메인 BGM',
+          path: 'pc-terminal.html',
+          accent: 'accent-sky'
+        },
+        {
+          badge: '8. 전체 런처 · 인쇄물·시뮬레이터',
+          name: '🏠 스태프 기기 허브',
+          desc: '모든 기기 · 마커 PDF · 촛불 받침판 · 시뮬레이터 원클릭 실행',
+          path: 'device-hub.html',
+          accent: 'accent-green'
+        }
+      ];
+
+      const grid = document.getElementById('qr-grid');
+      DEVICES.forEach((d, idx) => {
+        const fullUrl = new URL(d.path, baseHref).href;
+        const item = document.createElement('a');
+        item.href = fullUrl;
+        item.target = '_blank';
+        item.className = `qr-item ${d.accent}`;
+        item.style.textDecoration = 'none';
+        item.innerHTML = `
+          <div class="qr-box"><canvas id="qr-c-${idx}" width="118" height="118"></canvas></div>
+          <div class="qr-meta">
+            <span class="qr-badge">${d.badge}</span>
+            <div class="qr-name">${d.name}</div>
+            <div class="qr-desc">${d.desc}</div>
+            <div class="qr-url">${fullUrl}</div>
+          </div>
+        `;
+        grid.appendChild(item);
+
+        const canvas = item.querySelector(`#qr-c-${idx}`);
+        const ctx = canvas.getContext('2d');
+        const size = 118;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        if (window.qrcode) {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(fullUrl);
+          qr.make();
+          const count = qr.getModuleCount();
+          const quiet = 2;
+          const cell = Math.floor(size / (count + quiet * 2));
+          const offset = Math.floor((size - cell * count) / 2);
+          ctx.fillStyle = '#000000';
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (qr.isDark(r, c)) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+            }
+          }
+        }
+      });
+    })();
   </script>
 </body>
 </html>
