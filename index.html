@@ -3733,9 +3733,6 @@
           <div id="rk-attempt-pill" class="inline-block px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300">
             남은 시도: 5회 (1차)
           </div>
-          <button id="rk-lock-hint-btn" type="button" class="px-3 py-1 rounded-full bg-sky-950/80 hover:bg-sky-900 border border-sky-400/50 text-[11px] font-bold text-sky-300">
-            💡 힌트
-          </button>
         </div>
 
         <!-- 잠금화면 자동 힌트 박스 -->
@@ -3798,19 +3795,21 @@
     <span class="text-slate-600">|</span>
     <span id="rf-reset-timer" class="font-mono text-emerald-300">⏱ 20:00</span>
     <button id="rf-bgm-btn" type="button" class="px-2 py-0.5 rounded-full bg-purple-950 border border-purple-400/50 text-purple-200">🔊 BGM</button>
-    <button id="rf-hint-btn" type="button" class="px-2 py-0.5 rounded-full bg-sky-950 border border-sky-400/50 text-sky-200">💡 힌트</button>
     <button id="rf-info-btn" type="button" class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-slate-200">📋 방 지령</button>
     <button id="rf-reset-btn" type="button" class="px-2 py-0.5 rounded-full bg-red-950 border border-red-500/50 text-red-200">🔄</button>
   </div>
 
-  <!-- 2분 자동 힌트 / 방 지령 팝업 -->
-  <div id="room-hint-toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-[80] max-w-md w-[92%] p-4 rounded-2xl bg-sky-950/95 border-2 border-sky-400/70 shadow-2xl">
-    <div class="flex items-start justify-between gap-2">
-      <div>
-        <div id="rt-title" class="text-xs font-black text-sky-300 mb-1">💡 2분 자동 힌트</div>
-        <div id="rt-body" class="text-xs text-slate-100 leading-relaxed whitespace-pre-line"></div>
+  <!-- 1분 30초 자동 힌트 / 방 지령 중앙 팝업 모달 (수동 힌트 버튼 제거 · 자동 팝업) -->
+  <div id="room-hint-toast" class="hidden fixed inset-0 z-[130] bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="max-w-md w-full p-5 rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-sky-400/70 shadow-[0_0_50px_rgba(56,189,248,0.3)] space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div id="rt-title" class="text-sm font-black text-sky-300">💡 1분 30초 자동 힌트</div>
+        <button id="rt-close" type="button" class="text-sky-300 hover:text-white font-black text-base px-1">✕</button>
       </div>
-      <button id="rt-close" type="button" class="text-sky-300 hover:text-white font-black text-sm px-1">✕</button>
+      <div id="rt-body" class="text-xs sm:text-sm text-slate-100 leading-relaxed whitespace-pre-line"></div>
+      <button id="rt-ok" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-black text-xs transition">
+        확인하고 계속 진행
+      </button>
     </div>
   </div>
 
@@ -3883,17 +3882,17 @@
       }
 
       function showLockHint() {
-        if (gatePhase === 'entry') {
-          document.getElementById('rk-lock-hint-title').textContent = '💡 1단계 안내 — 입장코드 필요';
-          document.getElementById('rk-lock-hint-body').textContent =
-            '입장폰의 3×3 패턴(B구간 9칸 책장 단서)을 먼저 풀어야 4자리 입장코드가 공개됩니다!';
-        } else {
-          document.getElementById('rk-lock-hint-title').textContent = room.lockAutoHintTitle || '💡 2분 자동 힌트';
-          document.getElementById('rk-lock-hint-body').textContent = room.lockAutoHintText || room.lockHint || '';
-        }
+        const title = gatePhase === 'entry'
+          ? '💡 1분 30초 자동 힌트 — 입장코드 필요'
+          : (room.lockAutoHintTitle || '💡 1분 30초 자동 힌트');
+        const body = gatePhase === 'entry'
+          ? '소파 앞 모형책 입장폰의 촛불 18개 패턴(“불이 하나면 누워 가고, 둘이면 서서 가라”)을 먼저 풀어야 4자리 입장코드가 공개됩니다!'
+          : (room.lockAutoHintText || room.lockHint || '');
+        document.getElementById('rk-lock-hint-title').textContent = title;
+        document.getElementById('rk-lock-hint-body').textContent = body;
         elLockHintBox.classList.remove('hidden');
+        showToast(title, body);
       }
-      document.getElementById('rk-lock-hint-btn').addEventListener('click', showLockHint);
 
       function applyGateUI() {
         entered = '';
@@ -3907,7 +3906,7 @@
           elStep2Badge.textContent = '② 사칙연산 암호';
           elGroup.textContent = `${room.group} · 1차 관문`;
           elTitle.textContent = '입장코드 4자리 입력';
-          elDesc.textContent = '입장폰(9칸 책장 3×3 패턴)을 해제해 받은 4자리 입장코드를 먼저 입력해야 다음 암호 화면이 열립니다!';
+          elDesc.textContent = '소파 앞 모형책 입장폰(촛불 패턴)을 해제해 받은 4자리 입장코드를 먼저 입력해야 다음 암호 화면이 열립니다!';
           elPuzzleBox.classList.add('hidden');
         } else {
           elStep1Badge.className = 'px-2.5 py-1 rounded-full bg-emerald-600 text-white';
@@ -3954,6 +3953,11 @@
         document.getElementById('rt-title').textContent = title;
         document.getElementById('rt-body').textContent = body;
         elToast.classList.remove('hidden');
+        elToast.classList.add('flex');
+      }
+      function hideToast() {
+        elToast.classList.add('hidden');
+        elToast.classList.remove('flex');
       }
 
       function submitCode() {
@@ -4047,9 +4051,6 @@
             : 'px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-slate-400';
         });
       }
-      document.getElementById('rf-hint-btn').addEventListener('click', () => {
-        showToast(room.autoHintTitle || '💡 방 힌트', room.autoHintText || '');
-      });
       document.getElementById('rf-info-btn').addEventListener('click', () => {
         const list = (room.cardsSummary || []).map((c) => `• ${c}`).join('\n');
         showToast(
@@ -4057,7 +4058,8 @@
           `보상 알파벳: [${(room.rewardLetters || []).join(', ')}]\n${room.nextRoomLabel}: ${room.nextRoomPin}\n\n${list}`
         );
       });
-      document.getElementById('rt-close').addEventListener('click', () => elToast.classList.add('hidden'));
+      document.getElementById('rt-close').addEventListener('click', hideToast);
+      document.getElementById('rt-ok').addEventListener('click', hideToast);
 
       function staffReset() {
         const p = prompt(`스태프 즉시 리셋 PIN 입력 (기본값: ${SYS.staffPin || '0000'})`, '');

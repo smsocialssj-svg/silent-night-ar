@@ -123,14 +123,17 @@
     </div>
   </header>
 
-  <!-- 자동 힌트 배너 -->
-  <div id="auto-hint-banner" class="hidden mx-auto max-w-md w-[94%] mt-2 p-2.5 rounded-2xl bg-sky-950/95 border border-sky-400/60 shadow-lg">
-    <div class="flex items-start justify-between gap-2">
-      <div>
-        <div id="hint-title" class="text-[11px] font-black text-sky-300 mb-0.5">💡 자동 힌트</div>
-        <p id="hint-body" class="text-[11px] text-slate-100 leading-snug"></p>
+  <!-- 1분 30초 경과 자동 힌트 중앙 팝업 모달 (수동 힌트 버튼 없이 자동 팝업) -->
+  <div id="auto-hint-banner" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="max-w-sm w-full p-5 rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-sky-400/70 shadow-[0_0_45px_rgba(56,189,248,0.28)] space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div id="hint-title" class="text-sm font-black text-sky-300">💡 1분 30초 자동 힌트</div>
+        <button id="hint-close" type="button" class="text-sky-300 hover:text-white text-base font-black px-1">✕</button>
       </div>
-      <button id="hint-close" type="button" class="text-sky-300 hover:text-white text-sm font-black px-1">✕</button>
+      <p id="hint-body" class="text-xs text-slate-100 leading-relaxed"></p>
+      <button id="hint-ok" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-black text-xs transition">
+        확인하고 계속 풀기
+      </button>
     </div>
   </div>
 
@@ -190,14 +193,11 @@
       </div>
       <p id="lock-desc" class="text-[11px] sm:text-xs text-slate-300 leading-snug mb-2.5"></p>
 
-      <!-- 오답 횟수 & 보안 경고 표시 -->
+      <!-- 오답 횟수 & 보안 경고 표시 (수동 힌트 UI 제거 · 1분 30초 후 자동 팝업) -->
       <div class="flex items-center justify-center gap-2 mb-2.5 text-[11px]">
         <span id="attempt-pill" class="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 font-bold">
           남은 시도: 5회 (1차)
         </span>
-        <button id="btn-manual-hint" type="button" class="px-2.5 py-0.5 rounded-full bg-sky-950/80 hover:bg-sky-900 border border-sky-400/50 text-sky-300 font-bold">
-          💡 힌트
-        </button>
         <button id="btn-back-intro" type="button" class="hidden px-2.5 py-0.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-200 font-bold">
           📜 안내문
         </button>
@@ -377,9 +377,14 @@
       }
 
       function showHintBanner() {
-        elHintTitle.textContent = dev.autoHintTitle || '💡 자동 힌트';
+        elHintTitle.textContent = dev.autoHintTitle || '💡 1분 30초 자동 힌트';
         elHintBody.textContent = dev.autoHintText || '';
         elHintBanner.classList.remove('hidden');
+        elHintBanner.classList.add('flex');
+      }
+      function hideHintBanner() {
+        elHintBanner.classList.add('hidden');
+        elHintBanner.classList.remove('flex');
       }
 
       // 활성화 후 10분 자동 리셋 시작
@@ -425,7 +430,7 @@
 
         if (totalFails >= maxTotal) {
           isFailed = true;
-          elHintBanner.classList.add('hidden');
+          hideHintBanner();
           elViewLocked.classList.add('hidden');
           elViewUnlocked.classList.add('hidden');
           elViewFailed.classList.remove('hidden');
@@ -713,8 +718,8 @@
       }
 
       document.getElementById('btn-staff-reset').addEventListener('click', () => resetDevice(true));
-      document.getElementById('btn-manual-hint').addEventListener('click', showHintBanner);
-      document.getElementById('hint-close').addEventListener('click', () => elHintBanner.classList.add('hidden'));
+      document.getElementById('hint-close').addEventListener('click', hideHintBanner);
+      document.getElementById('hint-ok').addEventListener('click', hideHintBanner);
       document.getElementById('btn-fullscreen').addEventListener('click', () => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
         else document.exitFullscreen?.();
@@ -728,8 +733,8 @@
           deviceId: 'phone1',
           getStatus: () => ({
             label: '📱 모형책 입장폰 (S20 FE)',
-            phase: isFailed ? '실패 (10회 오답)' : (isUnlocked ? '✅ 패턴 해제 완료 (0202 발급)' : (!introCompleted ? '📜 입장 안내문 숙지 대기' : (lockoutLeft > 0 ? `⏳ 1분 잠금 (${lockoutLeft}초)` : '🔒 책장 패턴 풀기 진행 중'))),
-            detail: isUnlocked ? '입장코드 [0202] + 다음 동선 안내 표시 중' : (!introCompleted ? '안내문 숙지 체크 후 [시작하기] 대기' : `오답 ${totalFails}회 · 9칸 양방향 패턴`),
+            phase: isFailed ? '실패 (10회 오답)' : (isUnlocked ? '✅ 패턴 해제 완료 (0202 발급)' : (!introCompleted ? '📜 입장 안내문 숙지 대기' : (lockoutLeft > 0 ? `⏳ 1분 잠금 (${lockoutLeft}초)` : '🔒 촛불 18개 패턴 풀기 진행 중'))),
+            detail: isUnlocked ? '입장코드 [0202] + 다음 동선 안내 표시 중' : (!introCompleted ? '안내문 숙지 체크 후 [시작하기] 대기' : `오답 ${totalFails}회 · 촛불 6칸 양방향 패턴`),
             progress: isUnlocked ? 100 : (introCompleted ? 35 : 0),
             fails: totalFails,
             bgmOn: false,

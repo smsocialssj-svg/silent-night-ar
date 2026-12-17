@@ -134,7 +134,7 @@
         { id: 'entry',  label: '📖📱 모형책 속 입장폰 (S20 FE)', way: '안내문 숙지 + 할로윈 캔들 18개 패턴(6칸) → 입장코드 [0202]' },
         { id: 'tabs',   label: '📚 책장 태블릿 4대 (탭 S6 Lite)', way: '① 입장코드 [0202] → ② 사칙연산 3~6자리 (1분30초 힌트)' },
         { id: 'booths', label: '🚪 커튼 탈의실 4칸 동시 AR', way: '방별 4그림(무기1·함정2·전투1) + 마크 함정 8종 → G·H·O·S·T' },
-        { id: 'pc',     label: '💻 좌측 하단 21" PC 터미널', way: '로그인 [GHOST] → 배너 없는 대형 양분할 틀린그림 5곳' },
+        { id: 'pc',     label: '💻 좌측 하단 21" PC 터미널', way: '로그인 [GHOST] → 대형 양분할 틀린그림 2장(숨은 유령 10곳)' },
         { id: 'safe',   label: '🔑 PC 옆 키 보관함 → 📖 시작 테이블 책 금고', way: '키 보관함 [0770] 열쇠 → 소파 앞 책 금고 (스탬프·금화초콜릿·젤리!)' }
       ];
 
@@ -648,37 +648,41 @@
           }
         },
         {
-          tab: '5. PC 틀린그림 5곳',
+          tab: '5. PC 틀린그림 2장(10곳)',
           rangeFrac: [0.725, 0.90],
           zone: '좌측 하단 21인치 PC 데스크',
-          devTitle: '👁️ 배너 없는 대형 양분할 심령 틀린그림 5곳 (3×3 영역별 9종 원혼 반응)',
-          devBadge: 'PC DIFF GAME',
+          devTitle: '👁️ 배너 없는 대형 양분할 심령 틀린그림 2장 · 숨은 유령 10곳 (3×3 원혼 반응)',
+          devBadge: 'PC DIFF 2 STAGES',
           hudDev: '좌측 하단 PC',
           hudAlpha: () => 'GHOST',
           unlocked: ['entry', 'tabs', 'booths', 'pc'],
-          title: '21인치 전체화면 양분할 심령사진 5곳 봉인 → PC 옆 키 보관함 암호 [0770] 해금!',
-          desc: '상단 설명 배너를 없애고 원본·저주받은 초상화 2장을 양분할 대형 캔버스로 꽉 채웠습니다. 오답 클릭 시 클릭한 3×3 위치 방향에 맞춰 9종 원혼이 전체 화면 반투명 오버레이로 튀어나옵니다(천사상 빨간선 제거 완료).',
-          offline: '4명이 21인치 대형 화면을 함께 보며 어둠 속 심령 형체 5곳을 클릭하고, 하단 1줄 상태바에서 발견 수·오답 수·힌트를 확인합니다.',
+          title: '21인치 전체화면 양분할 심령사진 2장(숨은 유령 10곳) 봉인 → PC 옆 키 보관함 [0770]!',
+          desc: '1장 《웃는 가족 초상화》(5곳) + 2장 《빈 의자의 심야 만찬》(5곳) = 총 10곳에 점프스케어 유령 6종이 곳곳에 숨어 있습니다! 수동 힌트 버튼 없이 1분 30초 경과 시 자동으로 힌트 팝업이 뜹니다.',
+          offline: '4명이 21인치 대형 화면을 함께 보며 2장의 어두운 구석에 숨은 유령 10곳을 찾아 봉인하면 PC 옆 키 보관함 4자리 암호 [0770]이 공개됩니다.',
           render(el, next) {
             const spots = [
-              { name: '좌측 그림 속에 빙의된 여성의 형체', hint: '왼쪽 위, 아버지 뒤쪽 벽면 그림(태피스트리) 안쪽!' },
-              { name: '부모님 사이 뒤편에 숨은 그림자 형체', hint: '아버지와 어머니 머리 사이, 트리 왼쪽 뒤 어두운 틈!' },
-              { name: '트리 옆으로 고개를 내민 남자의 모습', hint: '오른쪽 위, 트리 나뭇가지 옆 어두운 틈!' },
-              { name: '남자아이 어깨에 올려진 창백한 손', hint: '오른쪽 아래, 남자아이의 오른쪽 어깨 위!' },
-              { name: '벽난로 안에 웅크린 어린 아기의 형체', hint: '오른쪽 끝, 어두운 벽난로 아궁이 안쪽!' }
+              { name: '[1/2장] 벽면 그림 속 서리 유령', hint: '1번째 그림 왼쪽 위 벽면 그림 안쪽!' },
+              { name: '[1/2장] 부모님 사이 서리 좀비', hint: '1번째 그림 부모님 머리 사이 어두운 틈!' },
+              { name: '[1/2장] 트리 뒤 석조 천사', hint: '1번째 그림 트리 오른쪽 뒤 어두운 틈!' },
+              { name: '[1/2장] 어깨 위 뻗는 손 좀비', hint: '1번째 그림 남자아이 오른쪽 어깨 위!' },
+              { name: '[1/2장] 벽난로 속 목 꺾인 인형', hint: '1번째 그림 오른쪽 끝 벽난로 아궁이!' },
+              { name: '[2/2장] 창문 너머 서리 유령', hint: '2번째 그림 왼쪽 서리 창문 유리 너머!' },
+              { name: '[2/2장] 커튼 틈새 서리 좀비', hint: '2번째 그림 가운데 두 촛대 사이 커튼 틈!' },
+              { name: '[2/2장] 액자 속 목 꺾인 인형', hint: '2번째 그림 오른쪽 위 어두운 액자 안쪽!' },
+              { name: '[2/2장] 벽난로 연기 속 대악령', hint: '2번째 그림 오른쪽 벽난로 연기 너머!' },
+              { name: '[2/2장] 식탁 아래 뻗는 손 좀비', hint: '2번째 그림 왼쪽 아래 식탁 밑 그림자!' }
             ];
             const found = new Set();
             let miss = 0;
             let scare = false;
-            let hintMsg = '🕯️ 왼쪽 원본과 비교해 오른쪽 저주받은 초상화에서 달라진 5곳을 찾으세요!';
+            let hintMsg = '🕯️ 2장의 저주받은 그림 곳곳에 숨은 점프스케어 유령 10곳을 찾으세요! (수동 힌트 UI 없음 · 1분 30초 자동 팝업)';
             const draw = () => {
               el.innerHTML = `
-                <div class="space-y-2.5 ${scare ? 'shake-now' : ''}">
+                <div class="space-y-2 ${scare ? 'shake-now' : ''}">
                   <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold">
                     <div class="flex items-center gap-1.5">
-                      <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--warning)] text-[var(--warning)]">발견 ${found.size}/5</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--warning)] text-[var(--warning)]">발견 ${found.size}/10 (2장)</span>
                       <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--error)] text-[var(--error)]">오답 ${miss}</span>
-                      <button id="diff-hint" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--link)] text-[var(--link)]">💡 힌트</button>
                     </div>
                     <button id="wrong-spot" type="button" class="px-2.5 py-0.5 rounded-lg border border-[var(--error)] text-[var(--error)]">😱 오답 원혼 반응 테스트</button>
                   </div>
@@ -689,10 +693,10 @@
                       <div class="text-sm font-bold text-[var(--error)]">거기가 아니야...!! (클릭 방향 3×3 전체화면 반투명 원혼 반응!)</div>
                     </div>
                   ` : `
-                    <div class="grid grid-cols-1 gap-1.5">
+                    <div class="grid grid-cols-2 gap-1.5">
                       ${spots.map((s, i) => `
-                        <button type="button" data-si="${i}" class="spot-btn p-2.5 rounded-xl border text-left text-xs font-bold ${found.has(i) ? 'border-[var(--success)] text-[var(--success)] bg-[var(--card)]' : 'border-[var(--border)] bg-[var(--card)]'}">
-                          ${found.has(i) ? '✓ 봉인 완료: ' : '🔍 심령 #' + (i+1) + ': '}${s.name}
+                        <button type="button" data-si="${i}" class="spot-btn p-2 rounded-xl border text-left text-[11px] font-bold truncate ${found.has(i) ? 'border-[var(--success)] text-[var(--success)] bg-[var(--card)]' : 'border-[var(--border)] bg-[var(--card)]'}">
+                          ${found.has(i) ? '✓ ' : '👻 '}${s.name}
                         </button>
                       `).join('')}
                     </div>
@@ -700,14 +704,14 @@
 
                   <div class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[11px] font-bold text-[var(--warning)]">${hintMsg}</div>
 
-                  ${found.size === 5 ? `
+                  ${found.size === 10 ? `
                     <div class="p-3 rounded-xl border-2 border-[var(--success)] bg-[var(--card)] text-center space-y-1">
-                      <div class="text-xs font-bold text-[var(--success)]">✨ 5곳 봉인 완료! PC 바로 옆 키 보관함 4자리 암호 공개!</div>
+                      <div class="text-xs font-bold text-[var(--success)]">✨ 2장 10곳 봉인 완료! PC 바로 옆 키 보관함 4자리 암호 공개!</div>
                       <div class="text-2xl font-mono font-bold tracking-[0.3em] text-[var(--warning)]">0 7 7 0</div>
                     </div>
                     <button id="go-next" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🔑 PC 옆 키 보관함 [0770] → 시작 테이블 책 금고 열기 →</button>
                   ` : `
-                    <button id="auto-diff" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--card)]">⚡ 5곳 모두 봉인한 상태로 넘어가기</button>
+                    <button id="auto-diff" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--card)]">⚡ 2장 10곳 모두 봉인한 상태로 넘어가기</button>
                   `}
                 </div>
               `;
@@ -717,20 +721,16 @@
                 draw();
                 setTimeout(() => { scare = false; draw(); }, 950);
               };
-              el.querySelector('#diff-hint').onclick = () => {
-                const rem = spots.find((_, i) => !found.has(i));
-                if (rem) { hintMsg = '💡 힌트: ' + rem.hint; draw(); }
-              };
               el.querySelectorAll('.spot-btn').forEach(b => {
                 b.onclick = () => {
                   const idx = Number(b.dataset.si);
                   found.add(idx);
-                  hintMsg = `✨ 봉인 완료 (${found.size}/5): ${spots[idx].name}`;
+                  hintMsg = `✨ 봉인 완료 (${found.size}/10): ${spots[idx].name}`;
                   draw();
                 };
               });
               const ad = el.querySelector('#auto-diff');
-              if (ad) ad.onclick = () => { [0,1,2,3,4].forEach(i => found.add(i)); draw(); };
+              if (ad) ad.onclick = () => { [0,1,2,3,4,5,6,7,8,9].forEach(i => found.add(i)); draw(); };
               const gn = el.querySelector('#go-next');
               if (gn) gn.onclick = next;
             };

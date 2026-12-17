@@ -128,12 +128,12 @@
       </div>
     </section>
 
-    <!-- 실시간 6대 기기 중앙 관제 패널 (입장폰 1 · 탈의실 태블릿 4 · 보안 PC 1 원격 제어!) -->
+    <!-- 실시간 6대 기기 진행 현황 패널 (입장폰 1 · 탈의실 태블릿 4 · 보안 PC 1) -->
     <section id="remote-control-panel" class="no-print p-3.5 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-950 to-indigo-950/35 border-2 border-sky-500/45 space-y-3">
       <!-- 1줄: 제목 + 서버 동기화 상태 + 배경음 원격 컨트롤 + 6대 일괄 리셋 -->
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-sm font-black text-sky-300">🎛️ 실시간 6대 기기 중앙 관제 (태블릿 4 · PC 1 · 모바일 1)</h2>
+          <h2 class="text-sm font-black text-sky-300">📡 6대 기기 진행 현황 확인 (태블릿 4 · PC 1 · 입장폰 1)</h2>
           <span id="rc-sync-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-900 border border-slate-700 text-slate-300">⏳ 서버 연결 중...</span>
           <button type="button" id="rc-gas-url-btn" class="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 transition">⚙️ 구글 연동 URL</button>
           <span id="rc-toast-msg" class="text-[11px] font-bold text-emerald-300"></span>
@@ -160,21 +160,10 @@
 
       <!-- 2줄: 6대 기기 실시간 진행 현황 카드 (탭 S6 Lite 가로 3열 × 2행!) -->
       <div id="rc-devices-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
-
-      <!-- 3줄: 원격 커스텀 힌트 / 전체 공지 즉시 전송 바 -->
-      <form id="rc-hint-form" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80">
-        <select id="rc-hint-target" class="px-2.5 py-1.5 rounded-xl bg-black border border-sky-500/40 text-xs font-black text-sky-200">
-          <option value="all">📢 전체 6대 기기 방송</option>
-          <option value="phone1">📱 모형책 입장폰 (S20 FE)</option>
-          <option value="room1">🚪 방① 얼어붙은 서재</option>
-          <option value="room2">🚪 방② 웃는 초상화의 방</option>
-          <option value="room3">🚪 방③ 멈춘 오르골의 방</option>
-          <option value="room4">🚪 방④ 자정의 종탑</option>
-          <option value="pc">💻 좌측 하단 보안 PC</option>
-        </select>
-        <input id="rc-hint-input" type="text" maxlength="200" placeholder="학생 화면에 띄울 힌트나 안내 문구를 입력하고 전송하세요 (예: 9칸 책장 ㄱ자는 대각선으로 연결돼요!)" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-black border border-slate-700 text-xs text-white placeholder-slate-500">
-        <button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-black bg-sky-500 hover:bg-sky-400 text-black transition">📨 힌트 즉시 전송</button>
-      </form>
+      <div class="text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/70">
+        <span>💡 학생 기기에는 수동 힌트 버튼 없이 <strong>첫 조작 후 1분 30초 경과 시 자동으로 힌트 팝업</strong>이 표시됩니다.</span>
+        <span>📊 모든 단계 변화는 연결된 Google 시트 <code>진행기록</code> 탭에 자동 저장됩니다.</span>
+      </div>
     </section>
 
     <!-- 메인 영역: 탭 S6 Lite 가로(md:grid-cols-12)에서도 좌8 / 우4 나란히 배치! -->
@@ -908,9 +897,6 @@
         const btnRoomsBgm = document.getElementById('rc-bgm-rooms-btn');
         const rngRoomVol = document.getElementById('rc-room-vol');
         const btnResetAll = document.getElementById('rc-reset-all-btn');
-        const hintForm = document.getElementById('rc-hint-form');
-        const hintTarget = document.getElementById('rc-hint-target');
-        const hintInput = document.getElementById('rc-hint-input');
 
         let latestAdmin = {
           bgm: { allEnabled: true, pcEnabled: true, pcTrack: 'musicbox', pcVolume: 65, roomsEnabled: true, roomVolume: 80 }
@@ -980,10 +966,9 @@
                   <div class="text-[10px] text-slate-400 mt-1 truncate">${d && d.detail ? d.detail : '기기에서 해당 페이지를 열면 자동 연결됩니다'}</div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-1">
-                  <button type="button" data-rc-act="hint" data-rc-dev="${def.id}" class="py-1 rounded-lg text-[10px] font-black bg-sky-950/90 hover:bg-sky-900 text-sky-200 border border-sky-500/40 transition">💡 기본 힌트</button>
-                  <button type="button" data-rc-act="unlock" data-rc-dev="${def.id}" class="py-1 rounded-lg text-[10px] font-black bg-amber-950/90 hover:bg-amber-900 text-amber-200 border border-amber-500/40 transition">🔓 강제 해제</button>
-                  <button type="button" data-rc-act="reset" data-rc-dev="${def.id}" class="py-1 rounded-lg text-[10px] font-black bg-red-950/80 hover:bg-red-900 text-red-200 border border-red-500/40 transition">🔄 리셋</button>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" data-rc-act="unlock" data-rc-dev="${def.id}" class="py-1 rounded-lg text-[10px] font-black bg-amber-950/90 hover:bg-amber-900 text-amber-200 border border-amber-500/40 transition">🔓 비상 해제</button>
+                  <button type="button" data-rc-act="reset" data-rc-dev="${def.id}" class="py-1 rounded-lg text-[10px] font-black bg-red-950/80 hover:bg-red-900 text-red-200 border border-red-500/40 transition">🔄 단독 리셋</button>
                 </div>
               </div>
             `;
@@ -1069,10 +1054,7 @@
           if (!btn) return;
           const act = btn.dataset.rcAct;
           const dev = btn.dataset.rcDev;
-          if (act === 'hint') {
-            const res = await window.BoothSync.sendCommand({ cmd: 'hint', target: dev, useDefault: true, title: '💡 선생님 원격 힌트' });
-            if (res && res.ok) flashMsg(`💡 [${dev}] 기본 단계 힌트 전송 완료!`);
-          } else if (act === 'unlock') {
+          if (act === 'unlock') {
             if (!confirm(`[${dev}] 기기의 현재 잠금/단계를 원격으로 해제할까요?`)) return;
             const res = await window.BoothSync.sendCommand({ cmd: 'unlock', target: dev, mode: 'step' });
             if (res && res.ok) flashMsg(`🔓 [${dev}] 원격 잠금 해제 명령 전송!`);
@@ -1080,24 +1062,6 @@
             if (!confirm(`[${dev}] 기기만 초기화할까요?`)) return;
             const res = await window.BoothSync.sendCommand({ cmd: 'reset', target: dev });
             if (res && res.ok) flashMsg(`🔄 [${dev}] 단독 리셋 전송!`);
-          }
-        });
-
-        hintForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const text = (hintInput.value || '').trim();
-          if (!text) return;
-          const target = hintTarget.value;
-          const res = await window.BoothSync.sendCommand({
-            cmd: 'hint',
-            target,
-            useDefault: false,
-            title: target === 'all' ? '📢 선생님 전체 안내' : '💡 선생님 개별 힌트',
-            text
-          });
-          if (res && res.ok) {
-            hintInput.value = '';
-            flashMsg(target === 'all' ? '📢 전체 6대 기기에 안내 전송 완료!' : `📨 [${target}] 개별 힌트 전송 완료!`);
           }
         });
 

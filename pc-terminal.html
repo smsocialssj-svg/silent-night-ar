@@ -119,14 +119,17 @@
     </div>
   </header>
 
-  <!-- 2분 자동 힌트 배너 -->
-  <div id="pc-hint-banner" class="hidden relative z-20 mx-auto max-w-2xl w-[94%] mt-3 p-3.5 rounded-2xl bg-sky-950/95 border border-sky-400/60 shadow-lg">
-    <div class="flex items-start justify-between gap-2">
-      <div>
-        <div id="pc-hint-title" class="text-xs font-black text-sky-300 mb-1">💡 2분 자동 힌트</div>
-        <p id="pc-hint-body" class="text-xs text-slate-100 leading-relaxed"></p>
+  <!-- 1분 30초 경과 자동 힌트 중앙 팝업 모달 (수동 힌트 버튼 없이 자동 안내) -->
+  <div id="pc-hint-banner" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div class="max-w-md w-full p-5 rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-sky-400/70 shadow-[0_0_50px_rgba(56,189,248,0.3)] space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div id="pc-hint-title" class="text-sm font-black text-sky-300">💡 1분 30초 자동 힌트</div>
+        <button id="pc-hint-close" type="button" class="text-sky-300 hover:text-white text-base font-black px-1.5">✕</button>
       </div>
-      <button id="pc-hint-close" type="button" class="text-sky-300 hover:text-white text-sm font-black px-1">✕</button>
+      <p id="pc-hint-body" class="text-xs sm:text-sm text-slate-100 leading-relaxed"></p>
+      <button id="pc-hint-ok" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-black text-xs transition">
+        확인하고 계속 찾기
+      </button>
     </div>
   </div>
 
@@ -173,14 +176,14 @@
     </div>
   </main>
 
-  <!-- 2단계: 최종 미션 — 심령 틀린그림찾기 5곳 (배너 없이 양분할 초대형 그림 중심!) -->
+  <!-- 2단계: 최종 미션 — 심령 틀린그림찾기 2장 × 5곳 = 총 10곳 (배너 없이 양분할 초대형 그림 중심!) -->
   <main id="screen-diff" class="relative z-10 flex-1 flex flex-col items-center justify-center px-3 py-1.5 sm:px-4 sm:py-2 hidden">
     <div class="max-w-[1760px] w-full space-y-2">
       <!-- 좌/우 양분할 초대형 캔버스 -->
       <div class="flex flex-col md:flex-row items-center justify-center gap-3">
         <div class="bg-black/80 border-2 border-slate-700 rounded-2xl p-2">
           <div class="flex justify-between items-center text-[11px] font-bold mb-1 px-1">
-            <span class="text-slate-300">🖼️ 원본 초상화</span>
+            <span id="orig-caption" class="text-slate-300">🖼️ 원본 그림 (1/2 · 《웃는 가족 초상화》)</span>
             <span class="text-slate-500">ORIGINAL</span>
           </div>
           <canvas id="canvas-orig" width="600" height="600" class="pc-canvas-fit aspect-square rounded-xl block bg-black mx-auto"></canvas>
@@ -188,28 +191,28 @@
 
         <div class="bg-black/80 border-2 border-red-500/60 rounded-2xl p-2 shadow-[0_0_30px_rgba(220,38,38,0.2)]">
           <div class="flex justify-between items-center text-[11px] font-bold mb-1 px-1">
-            <span class="text-red-300">👻 저주받은 초상화 (다른 5곳 클릭!)</span>
+            <span id="cursed-caption" class="text-red-300">👻 저주받은 그림 (숨은 유령 5곳 클릭! · 1/2장)</span>
             <span class="text-amber-300">오답 클릭 시 원혼 반응</span>
           </div>
           <canvas id="canvas-cursed" width="600" height="600" class="diff-canvas pc-canvas-fit aspect-square rounded-xl block bg-black mx-auto"></canvas>
         </div>
       </div>
 
-      <!-- 하단 통합 1줄 바 (발견 수 + 오답 수 + 힌트 + 상태 메시지 + 체크리스트) -->
+      <!-- 하단 통합 1줄 바 (스테이지 + 발견 수 + 오답 수 + 상태 메시지 + 체크리스트 · 수동 힌트 버튼 제거) -->
       <div id="diff-status-bar" class="bg-black/85 border border-slate-700 rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 shrink-0">
+          <span id="stage-badge" class="px-2.5 py-1 rounded-lg bg-purple-950/90 border border-purple-400/60 text-purple-200 font-black">
+            그림 1 / 2
+          </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-amber-400/50 text-amber-300 font-bold">
-            발견 <strong id="found-counter" class="text-white font-mono text-sm ml-1">0 / 5</strong>
+            발견 <strong id="found-counter" class="text-white font-mono text-sm ml-1">0 / 5 (총 0/10)</strong>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-red-500/40 text-red-400 font-bold">
             오답 <strong id="miss-counter" class="text-red-200 font-mono text-sm ml-1">0</strong>
           </span>
-          <button id="diff-hint-btn" type="button" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-400/50 text-sky-300 text-xs font-black transition">
-            💡 힌트
-          </button>
         </div>
         <div id="diff-message" class="font-bold text-amber-200 text-xs truncate">
-          🕯️ 왼쪽 원본과 비교해 오른쪽 그림에서 달라진 5곳을 클릭하세요!
+          🕯️ 왼쪽 원본과 비교해 오른쪽 그림 곳곳에 숨은 점프스케어 유령 5곳을 클릭하세요! (총 2장 · 10곳)
         </div>
         <div id="found-pills" class="flex flex-wrap gap-1"></div>
       </div>
@@ -300,16 +303,40 @@
       if (PCCFG.finalSubtitle) document.getElementById('final-subtitle').textContent = PCCFG.finalSubtitle;
       if (PCCFG.stampSuccessText) document.getElementById('stamp-success-guide').textContent = PCCFG.stampSuccessText;
 
-      const diffLabels = PCCFG.diffLabels || [];
-
-      // 5곳의 고난이도 심령사진 이상 현상 (채도 0 · 2번과 동일한 투명도/명도 기법으로 통일!)
-      const DIFFERENCES = [
-        { id: 1, name: diffLabels[0] || '좌측 그림 속에 빙의된 여성의 형체', x: 0.115, y: 0.238, r: 0.072, hint: '왼쪽 위, 아버지 뒤쪽 벽에 걸린 그림(태피스트리) 안쪽을 유심히 들여다보세요!' },
-        { id: 2, name: diffLabels[1] || '부모님 사이 뒤편에 숨은 그림자 형체', x: 0.340, y: 0.212, r: 0.064, hint: '아버지와 어머니 머리 사이, 트리 왼쪽 뒤 어두운 틈에 누군가 서 있습니다!' },
-        { id: 3, name: diffLabels[2] || '트리 옆으로 고개를 내민 남자의 모습', x: 0.688, y: 0.255, r: 0.068, hint: '오른쪽 위, 트리 나뭇가지 옆 어두운 틈에서 누군가 고개를 빼꼼 내밀고 있습니다!' },
-        { id: 4, name: diffLabels[3] || '남자아이 어깨에 올려진 창백한 손', x: 0.822, y: 0.562, r: 0.066, hint: '오른쪽 아래, 남자아이의 오른쪽 어깨 위(벽난로 쪽)를 원본과 비교해 보세요!' },
-        { id: 5, name: diffLabels[4] || '벽난로 안에 웅크린 어린 아기의 형체', x: 0.942, y: 0.578, r: 0.070, hint: '오른쪽 끝, 어두운 벽난로 아궁이 안쪽을 가까이에서 자세히 들여다보세요!' }
+      // 2장 × 5곳 = 총 10곳! 보유 중인 점프스케어 유령 6종(ghost, zombie_a, zombie_b, boss, doll, angel)을 곳곳에 심령 합성!
+      const DIFF_STAGES = [
+        {
+          id: 1,
+          title: '《웃는 가족 초상화》',
+          imgKey: 'stage1',
+          autoHintText: '1번째 그림(《웃는 가족 초상화》)의 어두운 5곳을 보세요! ① 왼쪽 위 벽면 그림 속 ② 부모님 머리 사이 어둠 ③ 트리 오른쪽 뒤 틈 ④ 남자아이 오른쪽 어깨 위 ⑤ 오른쪽 끝 벽난로 안쪽에 점프스케어 유령이 숨어 있습니다!',
+          spots: [
+            { id: 1, name: '벽면 그림 속 서리 유령', sprite: 'ghost',    x: 0.115, y: 0.238, r: 0.072, wFrac: 0.125, hFrac: 0.145, alpha: 0.44, rot: 0.06,  flipX: false },
+            { id: 2, name: '부모님 사이 서리 좀비',  sprite: 'zombie_a', x: 0.340, y: 0.212, r: 0.068, wFrac: 0.112, hFrac: 0.130, alpha: 0.44, rot: -0.05, flipX: false },
+            { id: 3, name: '트리 뒤 석조 천사',     sprite: 'angel',    x: 0.688, y: 0.255, r: 0.068, wFrac: 0.115, hFrac: 0.135, alpha: 0.46, rot: 0.14,  flipX: true  },
+            { id: 4, name: '어깨 위 뻗는 손 좀비',   sprite: 'zombie_b', x: 0.822, y: 0.562, r: 0.068, wFrac: 0.120, hFrac: 0.135, alpha: 0.46, rot: -0.22, flipX: false },
+            { id: 5, name: '벽난로 속 목 꺾인 인형', sprite: 'doll',     x: 0.935, y: 0.578, r: 0.072, wFrac: 0.118, hFrac: 0.135, alpha: 0.46, rot: -0.08, flipX: false }
+          ]
+        },
+        {
+          id: 2,
+          title: '《빈 의자의 심야 만찬》',
+          imgKey: 'stage2',
+          autoHintText: '2번째 그림(《빈 의자의 심야 만찬》)의 어두운 5곳을 보세요! ① 왼쪽 서리 창문 유리 너머 ② 가운데 두 촛대 사이 어두운 커튼 틈 ③ 오른쪽 위 액자 안쪽 ④ 오른쪽 벽난로 연기 속 ⑤ 왼쪽 아래 식탁 밑 그림자에 유령이 숨어 있습니다!',
+          spots: [
+            { id: 6,  name: '창문 너머 서리 유령',     sprite: 'ghost',    x: 0.135, y: 0.285, r: 0.074, wFrac: 0.130, hFrac: 0.150, alpha: 0.44, rot: 0.05,  flipX: false },
+            { id: 7,  name: '커튼 틈새 서리 좀비',     sprite: 'zombie_a', x: 0.568, y: 0.258, r: 0.072, wFrac: 0.125, hFrac: 0.145, alpha: 0.48, rot: -0.04, flipX: false },
+            { id: 8,  name: '액자 속 목 꺾인 인형',    sprite: 'doll',     x: 0.895, y: 0.145, r: 0.072, wFrac: 0.125, hFrac: 0.145, alpha: 0.48, rot: 0.08,  flipX: true  },
+            { id: 9,  name: '벽난로 연기 속 대악령',   sprite: 'boss',     x: 0.905, y: 0.435, r: 0.072, wFrac: 0.130, hFrac: 0.148, alpha: 0.46, rot: -0.06, flipX: false },
+            { id: 10, name: '식탁 아래 뻗는 손 좀비',  sprite: 'zombie_b', x: 0.195, y: 0.785, r: 0.074, wFrac: 0.135, hFrac: 0.150, alpha: 0.48, rot: 0.16,  flipX: false }
+          ]
+        }
       ];
+      let currentStageIdx = 0;
+      let stageTransitioning = false;
+      function getCurrentStage() { return DIFF_STAGES[currentStageIdx] || DIFF_STAGES[0]; }
+      function getTotalSpotsCount() { return DIFF_STAGES.reduce((acc, st) => acc + st.spots.length, 0); }
+      function getCurrentStageFoundCount() { return getCurrentStage().spots.filter((s) => foundIds.has(s.id)).length; }
 
       // 보안 잠금 & 자동 리셋(10분) & 자동 힌트(2분) 상태
       let loginFails = 0;
@@ -355,22 +382,36 @@
         }, 1000);
       }
 
+      function showPcHintPopup(title, body) {
+        pcHintTitle.textContent = title;
+        pcHintBody.textContent = body;
+        pcHintBanner.classList.remove('hidden');
+        pcHintBanner.classList.add('flex');
+      }
+      function hidePcHintPopup() {
+        pcHintBanner.classList.add('hidden');
+        pcHintBanner.classList.remove('flex');
+      }
+
       let pcHintArmedMode = null;
       function schedulePcAutoHint(mode) {
         if (pcHintArmedMode === mode) return;
         pcHintArmedMode = mode;
         if (pcAutoHintTimer) clearTimeout(pcAutoHintTimer);
-        pcHintBanner.classList.add('hidden');
+        hidePcHintPopup();
         const sec = Math.max(10, Number(SYS.autoHintSeconds) || 90);
         pcAutoHintTimer = setTimeout(() => {
           if (mode === 'login' && !screenLogin.classList.contains('hidden') && !pcFailed) {
-            pcHintTitle.textContent = PCCFG.loginAutoHintTitle || '💡 자동 힌트 — PC 비밀번호';
-            pcHintBody.textContent = PCCFG.loginAutoHintText || '탈의실 4칸에서 모은 영문 5글자를 조합해 입력해 보세요!';
-            pcHintBanner.classList.remove('hidden');
-          } else if (mode === 'diff' && !screenDiff.classList.contains('hidden')) {
-            pcHintTitle.textContent = PCCFG.diffAutoHintTitle || '💡 자동 힌트 — 심령사진 이상 현상';
-            pcHintBody.textContent = PCCFG.diffAutoHintText || '오른쪽 그림의 어두운 배경 5곳을 유심히 비교해 보세요!';
-            pcHintBanner.classList.remove('hidden');
+            showPcHintPopup(
+              PCCFG.loginAutoHintTitle || '💡 1분 30초 자동 힌트 — PC 비밀번호',
+              PCCFG.loginAutoHintText || '탈의실 4칸에서 모은 영문 5글자(G, H, O, S, T)를 조합해 입력해 보세요!'
+            );
+          } else if (mode.startsWith('diff') && !screenDiff.classList.contains('hidden')) {
+            const st = getCurrentStage();
+            showPcHintPopup(
+              `💡 1분 30초 자동 힌트 — 그림 ${st.id}/2 (${st.title})`,
+              st.autoHintText
+            );
           }
         }, sec * 1000);
       }
@@ -383,14 +424,17 @@
         loginAttemptPill.textContent = `남은 시도: ${Math.max(0, remain)}회 (${stage}차 · 누적 오답 ${loginFails}/${maxT})`;
       }
 
-      document.getElementById('pc-hint-close').addEventListener('click', () => pcHintBanner.classList.add('hidden'));
+      document.getElementById('pc-hint-close').addEventListener('click', hidePcHintPopup);
+      document.getElementById('pc-hint-ok').addEventListener('click', hidePcHintPopup);
 
       const foundIds = new Set();
       let missCount = 0;
       let hintTargetId = null;
+      const stageImages = {};
       let portraitImg = null;
       let scareImg = null;
       let spiritLumaSprite = null;
+      const spiritSprites = {};
       let scareRunning = false;
 
       const screenLogin = document.getElementById('screen-login');
@@ -614,22 +658,41 @@
         return off;
       }
 
-      function drawGhostLumaFace(ctx, cx, cy, dw, dh, alpha, rot = 0, flipX = false) {
-        if (!spiritLumaSprite) return;
+      function drawEmbeddedJumpScareGhost(ctx, spot, w, h, I) {
+        const sprite = spiritSprites[spot.sprite] || spiritLumaSprite;
+        if (!sprite) return;
+        const cx = spot.x * w;
+        const cy = spot.y * h;
+        const dw = w * (spot.wFrac || 0.12);
+        const dh = h * (spot.hFrac || 0.14);
+        const baseAlpha = Math.min(0.86, (spot.alpha || 0.45) * I);
+
         ctx.save();
         ctx.translate(cx, cy);
-        if (rot) ctx.rotate(rot);
-        if (flipX) ctx.scale(-1, 1);
-        // 1) 미세한 어두운 음영 바탕(눈·윤곽이 배경에 묻히지 않도록)
+        if (spot.rot) ctx.rotate(spot.rot);
+        if (spot.flipX) ctx.scale(-1, 1);
+
+        // 1) 유령 뒤 어두운 그림자 음영 (밝은 배경 영역에서도 유령 윤곽이 또렷히 드러나도록)
+        ctx.globalCompositeOperation = 'multiply';
+        const shG = ctx.createRadialGradient(0, 0, dw * 0.1, 0, 0, dw * 0.52);
+        shG.addColorStop(0, `rgba(10, 8, 12, ${Math.min(0.62, baseAlpha * 0.85)})`);
+        shG.addColorStop(1, 'rgba(10, 8, 12, 0)');
+        ctx.fillStyle = shG;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, dw * 0.50, dh * 0.50, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2) 실제 점프스케어 유령 실루엣 기본 레이어 (눈·입 등 어두운 이목구비 유지)
         ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = Math.min(0.65, alpha * 0.52);
-        ctx.filter = 'blur(0.75px) grayscale(100%) contrast(1.32)';
-        ctx.drawImage(spiritLumaSprite, -dw / 2, -dh / 2, dw, dh);
-        // 2) 채도 0 창백한 심령 명도 레이어
+        ctx.globalAlpha = Math.min(0.72, baseAlpha * 0.68);
+        ctx.filter = 'blur(0.55px) grayscale(100%) contrast(1.38)';
+        ctx.drawImage(sprite, -dw / 2, -dh / 2, dw, dh);
+
+        // 3) 창백한 심령 하이라이트 (어두운 그림 구석에 은은하게 떠오르는 심령사진 질감)
         ctx.globalCompositeOperation = 'screen';
-        ctx.globalAlpha = Math.min(0.88, alpha);
-        ctx.filter = 'blur(0.75px) grayscale(100%) contrast(1.22)';
-        ctx.drawImage(spiritLumaSprite, -dw / 2, -dh / 2, dw, dh);
+        ctx.globalAlpha = Math.min(0.88, baseAlpha * 0.96);
+        ctx.filter = 'blur(0.65px) grayscale(100%) contrast(1.25)';
+        ctx.drawImage(sprite, -dw / 2, -dh / 2, dw, dh);
         ctx.restore();
       }
 
@@ -637,226 +700,27 @@
         const w = canvasOrig.width;
         const h = canvasOrig.height;
         const I = spiritIntensity;
+        const stage = getCurrentStage();
+        const bgImg = stageImages[stage.imgKey] || portraitImg;
 
         ctxOrig.fillStyle = '#07040a';
         ctxOrig.fillRect(0, 0, w, h);
         ctxCursed.fillStyle = '#07040a';
         ctxCursed.fillRect(0, 0, w, h);
 
-        if (portraitImg) {
-          ctxOrig.drawImage(portraitImg, 0, 0, w, h);
-          ctxCursed.drawImage(portraitImg, 0, 0, w, h);
+        if (bgImg) {
+          ctxOrig.drawImage(bgImg, 0, 0, w, h);
+          ctxCursed.drawImage(bgImg, 0, 0, w, h);
         }
 
-        // 오른쪽 저주받은 초상화에 5가지 "채도 0 · 2번과 동일한 투명도" 심령 형체 합성!
+        // 오른쪽 저주받은 그림의 5곳에 실제 점프스케어 유령 스프라이트 숨김 합성!
         ctxCursed.save();
-
-        // -----------------------------------------------------------------
-        // 1) 좌측 위 그림(태피스트리) 속에 빙의된 듯한 긴 머리 여성의 형체
-        // -----------------------------------------------------------------
-        ctxCursed.save();
-        ctxCursed.translate(w * 0.115, h * 0.238);
-        ctxCursed.rotate(0.06);
-        ctxCursed.filter = 'blur(1.3px)';
-        // 길게 흘러내린 어두운 머리카락 윤곽 (그림 속에 스며든 느낌)
-        ctxCursed.globalCompositeOperation = 'multiply';
-        ctxCursed.fillStyle = `rgba(12, 10, 10, ${Math.min(0.75, 0.48 * I)})`;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(0, 6, w * 0.044, h * 0.068, 0, 0, Math.PI * 2);
-        ctxCursed.fill();
-        // 창백한 여성 얼굴 + 목선 (2번과 동일한 screen 명도)
-        ctxCursed.globalCompositeOperation = 'screen';
-        const f1G = ctxCursed.createRadialGradient(0, -8, 2, 0, -6, w * 0.042);
-        f1G.addColorStop(0, `rgba(182, 176, 165, ${Math.min(0.55, 0.25 * I)})`);
-        f1G.addColorStop(0.58, `rgba(138, 132, 122, ${Math.min(0.42, 0.14 * I)})`);
-        f1G.addColorStop(1, 'rgba(90, 86, 80, 0)');
-        ctxCursed.fillStyle = f1G;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(0, -8, w * 0.025, h * 0.036, 0, 0, Math.PI * 2);
-        ctxCursed.fill();
-        // 희미한 목·어깨·드레스 깃 명도
-        ctxCursed.fillStyle = `rgba(154, 148, 138, ${Math.min(0.4, 0.14 * I)})`;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(0, 26, w * 0.038, h * 0.028, 0, Math.PI, Math.PI * 2);
-        ctxCursed.fill();
-        // 움푹 팬 여성의 눈·입 (그림 속에서 정면을 응시)
-        ctxCursed.globalCompositeOperation = 'multiply';
-        ctxCursed.fillStyle = `rgba(10, 10, 10, ${Math.min(0.82, 0.56 * I)})`;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(-6.5, -10, 4.0, 2.8, -0.08, 0, Math.PI * 2);
-        ctxCursed.ellipse(6.5, -10, 4.0, 2.8, 0.08, 0, Math.PI * 2);
-        ctxCursed.ellipse(0, 3, 2.8, 4.0, 0, 0, Math.PI * 2);
-        ctxCursed.fill();
-        // 그림 위에 스며든 아주 희미한 실사 심령 질감(저투명도)
-        if (spiritLumaSprite) {
-          ctxCursed.globalCompositeOperation = 'screen';
-          ctxCursed.globalAlpha = Math.min(0.35, 0.14 * I);
-          ctxCursed.drawImage(spiritLumaSprite, -w * 0.048, -h * 0.056, w * 0.096, h * 0.112);
-        }
-        ctxCursed.restore();
-
-        // -----------------------------------------------------------------
-        // 2) 아버지와 어머니 사이 어두운 틈 뒤편에 숨어 엿보는 그림자 형체 (기준 투명도!)
-        // -----------------------------------------------------------------
-        ctxCursed.save();
-        ctxCursed.translate(w * 0.340, h * 0.212);
-        ctxCursed.filter = 'blur(1.4px)';
-        const headG = ctxCursed.createRadialGradient(0, -4, 2, 0, 0, w * 0.045);
-        headG.addColorStop(0, `rgba(178, 172, 160, ${Math.min(0.55, 0.24 * I)})`);
-        headG.addColorStop(0.55, `rgba(132, 126, 118, ${Math.min(0.45, 0.13 * I)})`);
-        headG.addColorStop(1, 'rgba(90, 86, 80, 0)');
-        ctxCursed.globalCompositeOperation = 'screen';
-        ctxCursed.fillStyle = headG;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(0, -2, w * 0.026, h * 0.038, -0.05, 0, Math.PI * 2);
-        ctxCursed.fill();
-        ctxCursed.globalCompositeOperation = 'multiply';
-        ctxCursed.fillStyle = `rgba(10, 10, 10, ${Math.min(0.85, 0.58 * I)})`;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(-6, -4, 4.2, 3.2, 0, 0, Math.PI * 2);
-        ctxCursed.ellipse(6, -3, 4.2, 3.2, 0, 0, Math.PI * 2);
-        ctxCursed.ellipse(0, 9, 3.5, 5.2, 0, 0, Math.PI * 2);
-        ctxCursed.fill();
-        ctxCursed.globalCompositeOperation = 'screen';
-        ctxCursed.fillStyle = `rgba(148, 142, 132, ${Math.min(0.4, 0.13 * I)})`;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(0, 32, w * 0.044, h * 0.026, 0, Math.PI, Math.PI * 2);
-        ctxCursed.fill();
-        ctxCursed.restore();
-
-        // -----------------------------------------------------------------
-        // 3) 트리 오른쪽 옆으로 고개를 슬쩍 기울여 내민 남자의 모습 (+0.02~0.03 미세 보강)
-        // -----------------------------------------------------------------
-        ctxCursed.save();
-        ctxCursed.translate(w * 0.688, h * 0.255);
-        ctxCursed.rotate(0.24); // 트리 뒤에서 오른쪽으로 고개를 빼꼼 내민 각도!
-        ctxCursed.filter = 'blur(1.15px)';
-        // 남자의 각진 얼굴 + 긴 턱선 (배경이 어두워 +0.03 미세 상향으로 2번과 동일한 체감 시인성 맞춤)
-        ctxCursed.globalCompositeOperation = 'screen';
-        const mHeadG = ctxCursed.createRadialGradient(2, -4, 2, 0, 0, w * 0.048);
-        mHeadG.addColorStop(0, `rgba(192, 186, 174, ${Math.min(0.60, 0.28 * I)})`);
-        mHeadG.addColorStop(0.58, `rgba(144, 138, 128, ${Math.min(0.48, 0.165 * I)})`);
-        mHeadG.addColorStop(1, 'rgba(90, 86, 80, 0)');
-        ctxCursed.fillStyle = mHeadG;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(0, 0, w * 0.025, h * 0.041, 0, 0, Math.PI * 2);
-        ctxCursed.fill();
-        // 목과 한쪽 정장 칼라/어깨 실루엣
-        ctxCursed.fillStyle = `rgba(158, 152, 142, ${Math.min(0.44, 0.16 * I)})`;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(-10, 34, w * 0.037, h * 0.023, -0.25, Math.PI, Math.PI * 2);
-        ctxCursed.fill();
-        // 짧은 어두운 머리카락 + 짙은 눈썹·눈구멍·콧대·입 음영
-        ctxCursed.globalCompositeOperation = 'multiply';
-        ctxCursed.fillStyle = `rgba(8, 8, 8, ${Math.min(0.88, 0.64 * I)})`;
-        ctxCursed.beginPath();
-        // 짧은 머리 윗부분
-        ctxCursed.ellipse(0, -24, w * 0.025, h * 0.015, 0, Math.PI, Math.PI * 2);
-        ctxCursed.fill();
-        ctxCursed.beginPath();
-        // 움푹 팬 두 눈 & 긴 콧그림자 & 굳게 다문/벌린 입
-        ctxCursed.ellipse(-6.5, -5, 4.4, 2.8, 0, 0, Math.PI * 2);
-        ctxCursed.ellipse(6.5, -4, 4.4, 2.8, 0, 0, Math.PI * 2);
-        ctxCursed.ellipse(0, 4, 2.0, 5.2, 0, 0, Math.PI * 2);
-        ctxCursed.ellipse(0, 14, 5.5, 2.6, 0, 0, Math.PI * 2);
-        ctxCursed.fill();
-        ctxCursed.restore();
-
-        // -----------------------------------------------------------------
-        // 4) 남자아이의 오른쪽 어깨(벽난로 쪽) 위에 살포시 올려진 창백한 손
-        // -----------------------------------------------------------------
-        ctxCursed.save();
-        ctxCursed.translate(w * 0.822, h * 0.562);
-        ctxCursed.rotate(-0.48); // 뒤쪽 어둠에서 어깨를 감싸 안듯 내려온 손 각도
-        ctxCursed.filter = 'blur(1.15px)';
-        const handA = Math.min(0.55, 0.25 * I);
-        // 손이 어깨에 드리우는 미세한 어두운 그림자
-        ctxCursed.globalCompositeOperation = 'multiply';
-        ctxCursed.fillStyle = `rgba(8, 8, 8, ${Math.min(0.7, 0.44 * I)})`;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(2, 6, 18, 12, 0.1, 0, Math.PI * 2);
-        ctxCursed.fill();
-        // 창백한 손등과 손목
-        ctxCursed.globalCompositeOperation = 'screen';
-        const palmG = ctxCursed.createRadialGradient(8, -2, 2, 6, 0, 22);
-        palmG.addColorStop(0, `rgba(186, 180, 168, ${handA * 0.92})`);
-        palmG.addColorStop(0.65, `rgba(142, 136, 126, ${handA * 0.48})`);
-        palmG.addColorStop(1, 'rgba(100, 96, 90, 0)');
-        ctxCursed.fillStyle = palmG;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(8, -2, 14, 11, 0.15, 0, Math.PI * 2);
-        ctxCursed.fill();
-        // 어깨 앞쪽으로 길게 뻗어 감싼 창백한 5개 손가락
-        [
-          [-12, -8, -0.35, 13],
-          [-16, -2, -0.15, 16],
-          [-16,  5,  0.04, 17],
-          [-13, 12,  0.22, 15],
-          [ -2, 15,  0.72, 11]
-        ].forEach(([fx, fy, rot, len]) => {
-          ctxCursed.save();
-          ctxCursed.translate(fx, fy);
-          ctxCursed.rotate(rot);
-          const fg = ctxCursed.createLinearGradient(-len, 0, len, 0);
-          fg.addColorStop(0, `rgba(196, 190, 178, ${handA})`);
-          fg.addColorStop(0.6, `rgba(154, 148, 138, ${handA * 0.72})`);
-          fg.addColorStop(1, 'rgba(100, 96, 90, 0)');
-          ctxCursed.fillStyle = fg;
-          ctxCursed.beginPath();
-          ctxCursed.ellipse(0, 0, len * 0.65, 2.8, 0, 0, Math.PI * 2);
-          ctxCursed.fill();
-          ctxCursed.restore();
+        stage.spots.forEach((spot) => {
+          drawEmbeddedJumpScareGhost(ctxCursed, spot, w, h, I);
         });
-        ctxCursed.restore();
 
-        // -----------------------------------------------------------------
-        // 5) 우측 벽난로 아궁이 어둠 속에 무릎을 감싸고 웅크린 어린 아기의 형체
-        // -----------------------------------------------------------------
-        ctxCursed.save();
-        ctxCursed.translate(w * 0.942, h * 0.578);
-        ctxCursed.filter = 'blur(1.3px)';
-        const babyA = Math.min(0.55, 0.25 * I);
-        // 웅크린 아기의 작은 몸통·등·접힌 무릎 실루엣
-        ctxCursed.globalCompositeOperation = 'screen';
-        const bBodyG = ctxCursed.createRadialGradient(4, 18, 3, 2, 16, w * 0.050);
-        bBodyG.addColorStop(0, `rgba(174, 168, 156, ${babyA * 0.85})`);
-        bBodyG.addColorStop(0.6, `rgba(128, 122, 114, ${babyA * 0.45})`);
-        bBodyG.addColorStop(1, 'rgba(80, 76, 70, 0)');
-        ctxCursed.fillStyle = bBodyG;
-        ctxCursed.beginPath();
-        // 웅크린 등과 굽힌 무릎 곡선
-        ctxCursed.ellipse(8, 20, w * 0.028, h * 0.036, 0.25, 0, Math.PI * 2);
-        ctxCursed.ellipse(-10, 24, w * 0.020, h * 0.028, -0.2, 0, Math.PI * 2);
-        ctxCursed.fill();
-        // 어린 아기의 둥글고 창백한 작은 머리 (무릎 위로 살짝 내밀어 이쪽을 응시)
-        const bHeadG = ctxCursed.createRadialGradient(-4, -8, 2, -4, -8, w * 0.032);
-        bHeadG.addColorStop(0, `rgba(188, 182, 170, ${babyA})`);
-        bHeadG.addColorStop(0.62, `rgba(140, 134, 124, ${babyA * 0.55})`);
-        bHeadG.addColorStop(1, 'rgba(85, 80, 75, 0)');
-        ctxCursed.fillStyle = bHeadG;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(-4, -8, w * 0.021, h * 0.025, -0.08, 0, Math.PI * 2);
-        ctxCursed.fill();
-        // 무릎을 감싼 아주 작은 양팔
-        ctxCursed.strokeStyle = `rgba(172, 166, 154, ${babyA * 0.72})`;
-        ctxCursed.lineWidth = 4.5;
-        ctxCursed.lineCap = 'round';
-        ctxCursed.beginPath();
-        ctxCursed.moveTo(4, 10);
-        ctxCursed.quadraticCurveTo(-8, 22, -16, 18);
-        ctxCursed.stroke();
-        // 이쪽을 뚫어져라 쳐다보는 어린 아기의 크고 어두운 두 눈 & 작은 입
-        ctxCursed.globalCompositeOperation = 'multiply';
-        ctxCursed.fillStyle = `rgba(8, 8, 8, ${Math.min(0.84, 0.58 * I)})`;
-        ctxCursed.beginPath();
-        ctxCursed.ellipse(-10, -9, 3.4, 3.6, 0, 0, Math.PI * 2);
-        ctxCursed.ellipse(1.5, -8.5, 3.4, 3.6, 0, 0, Math.PI * 2);
-        ctxCursed.ellipse(-4.5, 1, 2.4, 2.2, 0, 0, Math.PI * 2);
-        ctxCursed.fill();
-        ctxCursed.restore();
-
-        // 찾은 정답 원 표시 & 힌트 링 표시
-        DIFFERENCES.forEach((d) => {
+        // 찾은 정답 원 표시
+        stage.spots.forEach((d) => {
           const px = d.x * w;
           const py = d.y * h;
           const pr = d.r * w;
@@ -875,14 +739,6 @@
             ctxOrig.beginPath();
             ctxOrig.arc(px, py, pr * 0.85, 0, Math.PI * 2);
             ctxOrig.stroke();
-          } else if (hintTargetId === d.id) {
-            ctxCursed.strokeStyle = '#38bdf8';
-            ctxCursed.lineWidth = 4;
-            ctxCursed.setLineDash([8, 6]);
-            ctxCursed.beginPath();
-            ctxCursed.arc(px, py, pr * 1.15, 0, Math.PI * 2);
-            ctxCursed.stroke();
-            ctxCursed.setLineDash([]);
           }
         });
 
@@ -890,15 +746,23 @@
       }
 
       function updateDiffStatusUI() {
-        document.getElementById('found-counter').textContent = `${foundIds.size} / ${DIFFERENCES.length}`;
+        const stage = getCurrentStage();
+        const stageFound = getCurrentStageFoundCount();
+        const totalFound = foundIds.size;
+        const totalAll = getTotalSpotsCount();
+
+        document.getElementById('orig-caption').textContent = `🖼️ 원본 그림 (${stage.id}/${DIFF_STAGES.length} · ${stage.title})`;
+        document.getElementById('cursed-caption').textContent = `👻 저주받은 그림 (숨은 유령 ${stage.spots.length}곳 클릭! · ${stage.id}/${DIFF_STAGES.length}장)`;
+        document.getElementById('stage-badge').textContent = `그림 ${stage.id} / ${DIFF_STAGES.length}`;
+        document.getElementById('found-counter').textContent = `${stageFound} / ${stage.spots.length} (총 ${totalFound}/${totalAll})`;
         document.getElementById('miss-counter').textContent = String(missCount);
 
         const pills = document.getElementById('found-pills');
-        pills.innerHTML = DIFFERENCES.map((d) => {
+        pills.innerHTML = stage.spots.map((d, idx) => {
           const ok = foundIds.has(d.id);
           return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${
             ok ? 'bg-emerald-950/90 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-500'
-          }">${ok ? '✓ ' + d.name : '??? #' + d.id}</span>`;
+          }">${ok ? '✓ ' + d.name : '👻 #' + (idx + 1)}</span>`;
         }).join('');
       }
 
@@ -1179,15 +1043,16 @@
         requestAnimationFrame(frame);
       }
 
-      // 오른쪽 저주받은 초상화 클릭 판정
+      // 오른쪽 저주받은 그림 클릭 판정 (2장 × 5곳 = 총 10곳!)
       canvasCursed.addEventListener('pointerdown', (e) => {
-        if (scareRunning || foundIds.size >= DIFFERENCES.length) return;
+        const stage = getCurrentStage();
+        if (scareRunning || stageTransitioning || getCurrentStageFoundCount() >= stage.spots.length) return;
         const rect = canvasCursed.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / rect.width;
         const ny = (e.clientY - rect.top) / rect.height;
 
         let hit = null;
-        for (const d of DIFFERENCES) {
+        for (const d of stage.spots) {
           if (Math.hypot(nx - d.x, ny - d.y) <= d.r) {
             hit = d;
             break;
@@ -1197,50 +1062,61 @@
         const msgEl = document.getElementById('diff-message');
         if (hit) {
           if (foundIds.has(hit.id)) {
-            msgEl.textContent = `ℹ️ 이미 봉인한 이상 현상입니다: [${hit.name}]`;
+            msgEl.textContent = `ℹ️ 이미 봉인한 유령입니다: [${hit.name}]`;
             return;
           }
           foundIds.add(hit.id);
-          if (hintTargetId === hit.id) hintTargetId = null;
           audio.playFound();
           renderDiffCanvases();
           updateDiffStatusUI();
-          msgEl.textContent = `✨ 이상 현상 발견 (${foundIds.size}/5): [${hit.name}] 봉인 완료!`;
-          msgEl.className = 'font-bold text-emerald-300';
+          const stFound = getCurrentStageFoundCount();
+          msgEl.textContent = `✨ 유령 발견 (${stFound}/${stage.spots.length} · 총 ${foundIds.size}/${getTotalSpotsCount()}): [${hit.name}] 봉인!`;
+          msgEl.className = 'font-bold text-emerald-300 text-xs truncate';
 
-          if (foundIds.size === DIFFERENCES.length) {
-            setTimeout(() => {
+          if (stFound === stage.spots.length) {
+            if (currentStageIdx < DIFF_STAGES.length - 1) {
+              stageTransitioning = true;
               audio.playUnlock();
-              showClearScreen();
-            }, 750);
+              msgEl.textContent = `🔓 그림 ${stage.id}/${DIFF_STAGES.length} 봉인 완료! 두 번째 저주받은 그림이 열립니다...`;
+              msgEl.className = 'font-bold text-amber-300 text-xs truncate';
+              setTimeout(() => {
+                currentStageIdx += 1;
+                stageTransitioning = false;
+                hidePcHintPopup();
+                renderDiffCanvases();
+                updateDiffStatusUI();
+                schedulePcAutoHint(`diff_${currentStageIdx + 1}`);
+                const nextSt = getCurrentStage();
+                msgEl.textContent = `🕯️ 두 번째 그림 (${nextSt.title})! 숨어 있는 유령 5곳을 모두 찾으세요!`;
+                msgEl.className = 'font-bold text-amber-200 text-xs truncate';
+              }, 1400);
+            } else {
+              stageTransitioning = true;
+              setTimeout(() => {
+                stageTransitioning = false;
+                audio.playUnlock();
+                showClearScreen();
+              }, 800);
+            }
           }
         } else {
           // 오답 클릭 → 클릭한 3×3 영역 방향에 맞춰 9종 점프스케어 발동!!
           missCount++;
           updateDiffStatusUI();
           msgEl.textContent = '😱 오답입니다! 클릭한 방향에서 원혼이 튀어나왔습니다! 신중하게 비교하세요!';
-          msgEl.className = 'font-bold text-red-400';
+          msgEl.className = 'font-bold text-red-400 text-xs truncate';
           triggerWrongClickJumpscare(nx, ny);
         }
       });
 
-      document.getElementById('diff-hint-btn').addEventListener('click', () => {
-        const remaining = DIFFERENCES.find((d) => !foundIds.has(d.id));
-        if (!remaining) return;
-        hintTargetId = remaining.id;
-        renderDiffCanvases();
-        const msgEl = document.getElementById('diff-message');
-        msgEl.textContent = `💡 힌트: ${remaining.hint}`;
-        msgEl.className = 'font-bold text-sky-300';
-      });
-
       /* =====================================================================
-       * 화면 전환 (로그인 → 틀린그림찾기 → 클리어 → 재잠금)
+       * 화면 전환 (로그인 → 틀린그림찾기 2장(10곳) → 클리어 → 재잠금)
        * ===================================================================== */
       function showLoginScreen() {
         clearPcTimers();
-        // 스피커 연결 운영 시 배경음이 10~20분 내내 끊김 없이 이어지도록 여기서 강제 정지하지 않음!
         foundIds.clear();
+        currentStageIdx = 0;
+        stageTransitioning = false;
         missCount = 0;
         hintTargetId = null;
         loginFails = 0;
@@ -1252,7 +1128,7 @@
         document.getElementById('login-submit-btn').disabled = false;
         document.getElementById('login-error').textContent = '';
         pcResetPill.classList.add('hidden');
-        pcHintBanner.classList.add('hidden');
+        hidePcHintPopup();
         pcLockoutBox.classList.add('hidden');
         pcFailedBox.classList.add('hidden');
         updateLoginAttemptUI();
@@ -1269,7 +1145,9 @@
       });
 
       function showDiffScreen() {
-        pcHintBanner.classList.add('hidden');
+        hidePcHintPopup();
+        currentStageIdx = 0;
+        stageTransitioning = false;
         screenLogin.classList.add('hidden');
         screenDiff.classList.remove('hidden');
         screenClear.classList.add('hidden');
@@ -1277,20 +1155,19 @@
         renderDiffCanvases();
         updateDiffStatusUI();
         startPcAutoReset();
-        schedulePcAutoHint('diff');
+        schedulePcAutoHint('diff_1');
         audio.startAmbient();
       }
 
       function showClearScreen() {
         if (pcAutoHintTimer) { clearTimeout(pcAutoHintTimer); pcAutoHintTimer = null; }
-        // 클리어 후에도 부스 스피커 배경음은 자연스럽게 유지 (선생님이 원할 때 버튼으로 끄기 가능)
-        pcHintBanner.classList.add('hidden');
+        hidePcHintPopup();
         screenLogin.classList.add('hidden');
         screenDiff.classList.add('hidden');
         screenClear.classList.remove('hidden');
         relockBtn.classList.remove('hidden');
         document.getElementById('final-box-code').textContent = finalBoxCode;
-        document.getElementById('clear-stats').textContent = `심령 이상 현상 5/5 봉인 완료 · 오답 점프스케어 발동 ${missCount}회`;
+        document.getElementById('clear-stats').textContent = `저주받은 그림 2장 · 숨은 유령 ${getTotalSpotsCount()}/${getTotalSpotsCount()} 봉인 완료 · 오답 원혼 반응 ${missCount}회`;
       }
 
       document.getElementById('login-form').addEventListener('submit', (e) => {
@@ -1423,14 +1300,17 @@
 
       Promise.all([
         loadImage('assets/marker_04.jpg'),
+        loadImage('assets/marker_12.jpg'),
         loadImage('assets/ghost_frost.jpg'),
         loadImage('assets/zombie_scare_a.jpg'),
         loadImage('assets/zombie_scare_b.jpg'),
         loadImage('assets/marker_07.jpg'),
         loadImage('assets/marker_09.jpg'),
         loadImage('assets/marker_10.jpg')
-      ]).then(([pImg, sImg, zA, zB, bossImg, dollImg, angelImg]) => {
-        portraitImg = pImg;
+      ]).then(([pImg1, pImg2, sImg, zA, zB, bossImg, dollImg, angelImg]) => {
+        portraitImg = pImg1;
+        stageImages.stage1 = pImg1;
+        stageImages.stage2 = pImg2 || pImg1;
         scareImg = sImg;
         scareAssets.ghost = sImg;
         scareAssets.zombie_a = zA;
@@ -1439,6 +1319,12 @@
         scareAssets.doll = dollImg;
         scareAssets.angel = angelImg;
         spiritLumaSprite = buildSpiritLumaSprite(sImg);
+        spiritSprites.ghost = spiritLumaSprite;
+        spiritSprites.zombie_a = buildSpiritLumaSprite(zA);
+        spiritSprites.zombie_b = buildSpiritLumaSprite(zB);
+        spiritSprites.boss = buildSpiritLumaSprite(bossImg);
+        spiritSprites.doll = buildSpiritLumaSprite(dollImg);
+        spiritSprites.angel = buildSpiritLumaSprite(angelImg);
         showLoginScreen();
 
         // 실시간 중앙 관제 연동 (좌측 하단 보안 PC)
@@ -1449,16 +1335,18 @@
               const inLogin = !screenLogin.classList.contains('hidden');
               const inDiff = !screenDiff.classList.contains('hidden');
               const inClear = !screenClear.classList.contains('hidden');
+              const totalAll = getTotalSpotsCount();
+              const st = getCurrentStage();
               let phase = '🔒 GHOST 로그인 대기';
               let progress = 0;
               if (pcFailed) { phase = '실패 (10회 오답)'; progress = 0; }
               else if (inClear) { phase = `🏆 완료 · 키 보관함 [${finalBoxCode}] 공개`; progress = 100; }
-              else if (inDiff) { phase = `👁️ 심령 틀린그림 ${foundIds.size} / ${DIFFERENCES.length}`; progress = 25 + foundIds.size * 15; }
+              else if (inDiff) { phase = `👁️ 틀린그림 ${st.id}/${DIFF_STAGES.length}장 (총 ${foundIds.size}/${totalAll})`; progress = 20 + Math.round((foundIds.size / totalAll) * 80); }
               else if (pcLockoutLeft > 0) { phase = `⏳ 1분 잠금 (${pcLockoutLeft}초)`; progress = 10; }
               return {
                 label: '💻 보안 PC (21인치)',
                 phase,
-                detail: inDiff ? `발견 ${foundIds.size}/5 · 오답 클릭 ${missCount}회` : (inClear ? `키 보관함 번호 [${finalBoxCode}] 표시 중` : `로그인 오답 ${loginFails}회`),
+                detail: inDiff ? `그림 ${st.id}/2 발견 ${getCurrentStageFoundCount()}/${st.spots.length} · 총 ${foundIds.size}/${totalAll} · 오답 ${missCount}회` : (inClear ? `키 보관함 번호 [${finalBoxCode}] 표시 중` : `로그인 오답 ${loginFails}회`),
                 progress,
                 fails: inDiff ? missCount : loginFails,
                 bgmOn: Boolean(audio.bgmEl && !audio.bgmEl.paused),
@@ -1489,30 +1377,22 @@
                 audio.stopAmbient();
               }
             },
-            onHint: (h) => {
-              if (h.useDefault) {
-                if (!screenLogin.classList.contains('hidden')) {
-                  window.BoothSync.showRemoteToast(
-                    PCCFG.loginAutoHintTitle || '💡 PC 로그인 힌트',
-                    PCCFG.loginAutoHintText || '탈의실 4칸에서 모은 5글자(G, H, O, S, T)로 유령을 뜻하는 영단어를 입력하세요!'
-                  );
-                  return true;
-                }
-                if (!screenDiff.classList.contains('hidden')) {
-                  document.getElementById('diff-hint-btn')?.click();
-                  return true;
-                }
-              }
-              return false;
-            },
             onUnlock: () => {
               if (!screenLogin.classList.contains('hidden')) {
                 showDiffScreen();
               } else if (!screenDiff.classList.contains('hidden')) {
-                DIFFERENCES.forEach((d) => foundIds.add(d.id));
-                renderDiffCanvases();
-                updateDiffStatusUI();
-                showClearScreen();
+                const st = getCurrentStage();
+                st.spots.forEach((d) => foundIds.add(d.id));
+                if (currentStageIdx < DIFF_STAGES.length - 1) {
+                  currentStageIdx += 1;
+                  renderDiffCanvases();
+                  updateDiffStatusUI();
+                  schedulePcAutoHint(`diff_${currentStageIdx + 1}`);
+                } else {
+                  renderDiffCanvases();
+                  updateDiffStatusUI();
+                  showClearScreen();
+                }
               }
             },
             onReset: () => showLoginScreen(),
