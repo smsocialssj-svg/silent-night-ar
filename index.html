@@ -508,6 +508,137 @@
     </div>
   </div>
 
+  <!-- 15-B. 3단계 보스 페이즈 (STAGE 1 도망 연타 / STAGE 2 2mm 정밀 타이밍 터치) -->
+  <div id="stage-challenge-overlay" class="fixed inset-0 z-[55] bg-[#07030c]/96 backdrop-blur-md hidden flex-col items-center justify-between p-4 sm:p-5 select-none">
+    <!-- 상단 페이즈 헤더 -->
+    <div class="w-full max-w-xl flex items-center justify-between gap-2 pt-8 sm:pt-9">
+      <span id="sc-stage-badge" class="px-3 py-1 rounded-full bg-red-950 border border-red-400/70 text-red-200 text-xs font-black tracking-wider">
+        STAGE 1 / 3 · 유령에게서 도망쳐라!
+      </span>
+      <span id="sc-room-tier" class="px-2.5 py-1 rounded-full bg-slate-900 border border-amber-400/50 text-amber-300 text-xs font-mono font-bold">
+        목표 100회
+      </span>
+    </div>
+
+    <!-- 중앙 메인 영역: STAGE 1 도망 연타 뷰 -->
+    <div id="sc-stage1-view" class="w-full max-w-xl flex-1 flex flex-col items-center justify-center gap-3 my-2">
+      <div class="relative w-44 h-44 sm:w-52 sm:h-52 rounded-2xl overflow-hidden border-2 border-red-500/70 bg-black shadow-[0_0_45px_rgba(220,38,38,0.45)] flex items-center justify-center">
+        <img id="sc-chase-img" src="./assets/ghost_frost.jpg" alt="추격하는 원혼" class="w-full h-full object-cover transition-transform duration-150" />
+        <div id="sc-chase-vignette" class="absolute inset-0 pointer-events-none border-4 border-red-500/0 transition-all duration-150"></div>
+        <div id="sc-chase-warn" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-red-700/95 text-white text-[11px] font-black whitespace-nowrap animate-pulse">
+          ⚠️ 유령이 코앞까지 쫓아왔다!!
+        </div>
+      </div>
+
+      <div class="w-full space-y-1.5">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-black">
+          <span class="text-red-300">🏃 필사적으로 연타해 도망쳐라! (양손 연타 가능)</span>
+          <span id="sc-tap-counter" class="font-mono text-amber-300 text-base">0 / 100</span>
+        </div>
+        <div class="w-full h-4 rounded-full bg-slate-900 border border-slate-700 overflow-hidden p-0.5">
+          <div id="sc-tap-bar" class="h-full rounded-full bg-gradient-to-r from-red-600 via-amber-500 to-emerald-400 transition-all duration-75" style="width:0%"></div>
+        </div>
+      </div>
+
+      <button id="sc-tap-zone" type="button" style="touch-action:manipulation;"
+              class="w-full py-6 sm:py-7 rounded-3xl bg-gradient-to-b from-red-700 via-rose-700 to-red-900 active:scale-[0.98] border-2 border-amber-300/70 shadow-[0_0_35px_rgba(225,29,72,0.5)] text-white flex flex-col items-center justify-center gap-1 cursor-pointer">
+        <span class="title-font text-2xl sm:text-3xl tracking-wider">🏃💨 도망쳐! 화면 연타!!</span>
+        <span class="text-[11px] text-amber-200/90 font-bold">두 손가락으로 빠르게 두드릴수록 유령을 멀리 따돌립니다!</span>
+      </button>
+    </div>
+
+    <!-- 중앙 메인 영역: STAGE 2 2mm 정밀 타이밍 터치 뷰 -->
+    <div id="sc-stage2-view" class="hidden w-full max-w-xl flex-1 flex flex-col items-center justify-center gap-4 my-2">
+      <div class="text-center space-y-1">
+        <div class="title-font text-2xl sm:text-3xl text-amber-300 tracking-wide">🎯 정밀 봉인 타이밍을 맞춰라!</div>
+        <p id="sc-timing-desc" class="text-xs text-slate-300">빛나는 바늘이 황금 2mm 봉인선을 지나는 순간 정확히 터치하세요!</p>
+      </div>
+
+      <!-- 성공 횟수 구슬 표시 -->
+      <div id="sc-timing-orbs" class="flex items-center justify-center gap-2.5"></div>
+
+      <!-- 2mm 정밀 타이밍 게이지 바 -->
+      <div class="w-full px-1">
+        <div id="sc-timing-track" class="relative w-full h-16 rounded-2xl bg-slate-950 border-2 border-slate-600 overflow-hidden shadow-inner">
+          <!-- 동적 타격선(2mm = 8px)들이 여기에 배치됨 -->
+          <div id="sc-timing-zones" class="absolute inset-0 pointer-events-none"></div>
+          <!-- 왕복 이동 커서 바늘 -->
+          <div id="sc-timing-needle" class="absolute top-0 bottom-0 w-1.5 -ml-[3px] bg-white shadow-[0_0_16px_#ffffff,0_0_26px_#38bdf8] rounded-full pointer-events-none" style="left:50%"></div>
+        </div>
+      </div>
+
+      <div id="sc-timing-msg" class="text-xs sm:text-sm font-black text-amber-200 min-h-[22px] text-center">
+        집중하고 바늘이 황금선 위를 지날 때 터치하세요!
+      </div>
+
+      <button id="sc-timing-btn" type="button" style="touch-action:manipulation;"
+              class="w-full py-6 sm:py-7 rounded-3xl bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-600 active:scale-[0.98] border-2 border-white/70 shadow-[0_0_35px_rgba(251,191,36,0.45)] text-black font-black text-xl sm:text-2xl tracking-wider cursor-pointer">
+        ⚡ 지금 봉인 터치! (TIMING)
+      </button>
+    </div>
+
+    <!-- 단계 전환 연출 카드 -->
+    <div id="sc-transition-view" class="hidden w-full max-w-lg flex-1 flex flex-col items-center justify-center text-center gap-3">
+      <div id="sc-trans-icon" class="text-5xl animate-bounce">🔥</div>
+      <h3 id="sc-trans-title" class="title-font text-2xl sm:text-3xl text-amber-300">STAGE 1 돌파!</h3>
+      <p id="sc-trans-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+    </div>
+
+    <div class="w-full max-w-xl text-center text-[11px] text-slate-400 pb-1">
+      STAGE 1 (도망 연타) → STAGE 2 (2mm 정밀 타이밍) → STAGE 3 (최종 AR 무기 퇴치전)
+    </div>
+  </div>
+
+  <!-- 15-C. 퇴치 완료 원혼 소멸 빛 폭발 애니메이션 캔버스 -->
+  <div id="victory-fx-overlay" class="fixed inset-0 z-[60] bg-black/80 hidden items-center justify-center pointer-events-none">
+    <canvas id="victory-fx-canvas" class="w-full h-full"></canvas>
+    <div class="fixed inset-x-0 bottom-14 text-center px-4">
+      <div id="victory-fx-caption" class="title-font text-2xl sm:text-4xl text-amber-300 drop-shadow-[0_0_24px_rgba(251,191,36,0.95)] tracking-widest">
+        ✨ 원혼 정화 완료!!
+      </div>
+    </div>
+  </div>
+
+  <!-- 15-D. 방 정화 완료 — 알파벳 획득 & 다음 스테이지 이동 지시 화면 -->
+  <div id="room-clear-showcase" class="fixed inset-0 z-[58] bg-gradient-to-b from-[#13091a]/98 via-[#09040e]/98 to-black/98 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-lg w-full bg-slate-950/95 border-2 border-amber-400/75 rounded-3xl p-5 sm:p-6 text-center shadow-[0_0_65px_rgba(251,191,36,0.32)] space-y-3.5 my-auto">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-400/70 text-emerald-200 text-xs font-black">
+        🏆 STAGE 1·2·3 ALL CLEAR · 원혼 완전 퇴치!
+      </div>
+
+      <div class="flex items-center justify-center gap-3">
+        <img id="rc-clear-img" src="./assets/marker_05.jpg" alt="정화된 그림" class="w-16 h-16 rounded-xl object-cover border-2 border-amber-400/70 shadow-lg shrink-0" />
+        <div class="text-left min-w-0">
+          <h2 id="rc-clear-title" class="title-font text-xl sm:text-2xl text-white leading-tight">방① 정화 완료!</h2>
+          <p id="rc-clear-sub" class="text-xs text-amber-200/90 mt-0.5">모든 원혼이 빛 속으로 완전히 사라졌습니다.</p>
+        </div>
+      </div>
+
+      <!-- 대형 알파벳 획득 카드 -->
+      <div class="py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-950/90 via-red-950/90 to-amber-950/90 border-2 border-amber-400 shadow-2xl">
+        <div class="text-[11px] font-black text-amber-300 tracking-widest">🔑 획득한 PC 로그인 암호 알파벳</div>
+        <div id="rc-clear-letters" class="title-font text-5xl sm:text-6xl text-white tracking-[0.25em] mt-1 drop-shadow-[0_0_20px_rgba(251,191,36,0.7)]">
+          G
+        </div>
+      </div>
+
+      <!-- 명확한 다음 스테이지 이동 지시문 -->
+      <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-sky-400/50 text-left space-y-1.5 text-xs text-slate-100 leading-relaxed">
+        <div class="font-black text-sky-300 text-sm">👉 다음 스테이지 이동 안내</div>
+        <div id="rc-next-step1">1) 위의 알파벳 <strong>[ G ]</strong>를 꼭 기억하세요!</div>
+        <div>2) 이제 <strong>커튼 탈의실 밖으로 나가</strong> 다른 팀원 3명과 합류하세요.</div>
+        <div>3) 4명이 모은 알파벳 5글자를 조합해 <strong>[좌측 하단 21인치 보안 PC]</strong>에 로그인하세요!</div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <span class="text-[11px] text-emerald-300 font-bold">✅ 알파벳을 기억한 뒤 태블릿은 제자리에 두세요</span>
+        <button id="rc-clear-back-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-bold shrink-0">
+          📷 카메라 복귀
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 16. 방탈출 성공 / 실패 종료 화면 -->
   <div id="end-screen" class="fixed inset-0 z-40 bg-[#07020b]/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center hidden overflow-y-auto">
     <div id="end-badge" class="inline-block px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold mb-2">
@@ -856,12 +987,12 @@
           title: `${fOrig.title} — ${wSpec.name} 지급!`,
           image: fOrig.image,
           body: `탈의실 방${roomKey}에 입장했습니다! 먼저 전용 퇴마 무기 [${wSpec.name}]을 장착하세요. (${wSpec.desc}) 벽면 그림을 수색해 [${rw.monsterLabel}]을 정화하고 PC 암호 알파벳 [ ${lettersStr} ]을 회수하세요!`,
-          actionLabel: `${wSpec.name} 장착 & 미션 시작`,
-          revealTitle: `✨ 전용 무기 획득: [${wSpec.name}] 활성화!`,
-          revealText: `${wSpec.desc}! 이제 벽면 그림을 비춰 문쪽의 [${rw.monsterLabel}]을 퇴치하세요! (⚠️ 좌·우 좀비 함정과 문 주변 불길한 표식 주의!)`,
-          revealStyle: 'border-emerald-400/60 text-emerald-200',
-          closeLabel: '🎯 전용 무기를 들고 벽면 그림 수색 시작',
-          notebookSummary: `${fOrig.title}: 방${roomKey} 정면 [${wSpec.name}] 지급 완료!`
+          actionLabel: `${wSpec.name} 장착하기`,
+          revealTitle: `⚠️ 절대 뒤를 돌아보지 말아라...`,
+          revealText: `[${wSpec.name}]을(를) 손에 넣었다. 하지만 방 안의 공기가 얼어붙으며 등 뒤에서 서늘한 숨결이 느껴진다... 절대 뒤를 돌아보지 말아라...`,
+          revealStyle: 'border-red-500/80 bg-red-950/50 text-red-200',
+          closeLabel: '👁️ 경고를 확인하고 방 안 수색 계속하기',
+          notebookSummary: `${fOrig.title}: 방${roomKey} 정면 [${wSpec.name}] 장착 — “절대 뒤를 돌아보지 말아라...”`
         };
 
         // 좌측 벽 = 좀비 A / 우측 벽 = 좀비 B 보장
@@ -1792,6 +1923,8 @@
       window.__snAudio = audio;
       window.__snGetGameState = () => ({
         mode: state.mode,
+        stagePhase: state.stagePhase || '',
+        stageDetail: state.stageDetail || '',
         hasWeapon: state.hasWeapon,
         weaponName: (WEAPON_SPECS[state.weaponType] && WEAPON_SPECS[state.weaponType].shortName) || '',
         hp: state.hp,
@@ -1806,6 +1939,8 @@
        * ===================================================================== */
       const state = {
         mode: 'START',
+        stagePhase: '',
+        stageDetail: '',
         hasCamera: false,
         hasWeapon: false,
         weaponType: (ACTIVE_ROOM_WALLS && ACTIVE_ROOM_WALLS.weapon) ? ACTIVE_ROOM_WALLS.weapon : 'revolver',
@@ -2670,7 +2805,7 @@
           storyActionBtn.onclick = () => {
             storyModal.classList.add('hidden');
             unlockWeaponImmediate();
-            startBattle(marker);
+            startStagePipeline(marker);
           };
           storyCloseBtn.classList.remove('hidden');
           storyCloseBtn.textContent = '🔎 《퇴마사의 유품함》(#03) 찾으러 돌아가기';
@@ -2682,13 +2817,389 @@
           return;
         }
 
-        if (marker.type === 'battle' && state.purifiedZones.has(marker.code)) {
-          showBanner('✨ 이미 정화가 완료된 그림입니다! 이제 좌측 하단 PC로 이동하세요!', 'success', 2600);
-          enterExploreMode();
+        if (state.purifiedZones.has(marker.code)) {
+          showRoomClearShowcase(marker);
           return;
         }
 
-        startBattle(marker);
+        startStagePipeline(marker);
+      }
+
+      /* =====================================================================
+       * 9-A. 3단계 연속 보스 페이즈 엔진
+       *      STAGE 1: 유령 도망 연타 (방1:100 / 방2:150 / 방3:200 / 방4:250)
+       *      STAGE 2: 2mm 정밀 타이밍 터치 (방1~3: 2개 구간 / 방4: 1개 구간 최고속!)
+       *      STAGE 3: 최종 AR 무기 사격 / 은도끼 휘두르기전 → 퇴치 애니메이션 & 알파벳 지시 화면
+       * ===================================================================== */
+      const STAGE_DIFF_TABLE = {
+        '1': { taps: 100, zones: [0.30, 0.70], speed: 0.62, hitsNeeded: 3, chaseImg: './assets/ghost_frost.jpg',    tierLabel: '난이도 하' },
+        '2': { taps: 150, zones: [0.28, 0.72], speed: 0.82, hitsNeeded: 4, chaseImg: './assets/zombie_scare_a.jpg', tierLabel: '난이도 중' },
+        '3': { taps: 200, zones: [0.26, 0.74], speed: 1.05, hitsNeeded: 5, chaseImg: './assets/zombie_scare_b.jpg', tierLabel: '난이도 상' },
+        '4': { taps: 250, zones: [0.50],       speed: 1.35, hitsNeeded: 5, chaseImg: './assets/marker_07.jpg',      tierLabel: '난이도 최상' }
+      };
+
+      const scOverlay = document.getElementById('stage-challenge-overlay');
+      const scStageBadge = document.getElementById('sc-stage-badge');
+      const scRoomTier = document.getElementById('sc-room-tier');
+      const scStage1View = document.getElementById('sc-stage1-view');
+      const scStage2View = document.getElementById('sc-stage2-view');
+      const scTransView = document.getElementById('sc-transition-view');
+      const scChaseImg = document.getElementById('sc-chase-img');
+      const scChaseVig = document.getElementById('sc-chase-vignette');
+      const scChaseWarn = document.getElementById('sc-chase-warn');
+      const scTapCounter = document.getElementById('sc-tap-counter');
+      const scTapBar = document.getElementById('sc-tap-bar');
+      const scTapZone = document.getElementById('sc-tap-zone');
+      const scTimingOrbs = document.getElementById('sc-timing-orbs');
+      const scTimingZones = document.getElementById('sc-timing-zones');
+      const scTimingNeedle = document.getElementById('sc-timing-needle');
+      const scTimingDesc = document.getElementById('sc-timing-desc');
+      const scTimingMsg = document.getElementById('sc-timing-msg');
+      const scTimingBtn = document.getElementById('sc-timing-btn');
+      const scTimingTrack = document.getElementById('sc-timing-track');
+
+      let stage2RafId = null;
+      let stage1IdleTimer = null;
+
+      function playMiniTone(freq, dur, type = 'triangle', vol = 0.22) {
+        try {
+          if (!audio || !audio.ctx) return;
+          if (audio.ctx.state === 'suspended') audio.ctx.resume();
+          const now = audio.ctx.currentTime;
+          const o = audio.ctx.createOscillator();
+          const g = audio.ctx.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(freq, now);
+          o.frequency.exponentialRampToValueAtTime(Math.max(55, freq * 0.65), now + dur);
+          g.gain.setValueAtTime(vol, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          o.connect(g);
+          g.connect(audio.master || audio.ctx.destination);
+          o.start(now);
+          o.stop(now + dur);
+        } catch (_) {}
+      }
+
+      function stopStageChallengeTimers() {
+        if (stage2RafId) { cancelAnimationFrame(stage2RafId); stage2RafId = null; }
+        if (stage1IdleTimer) { clearInterval(stage1IdleTimer); stage1IdleTimer = null; }
+      }
+
+      function showStageTransition(icon, title, desc, delayMs, nextFn) {
+        scStage1View.classList.add('hidden');
+        scStage2View.classList.add('hidden');
+        scTransView.classList.remove('hidden');
+        document.getElementById('sc-trans-icon').textContent = icon;
+        document.getElementById('sc-trans-title').textContent = title;
+        document.getElementById('sc-trans-desc').textContent = desc;
+        setTimeout(() => {
+          scTransView.classList.add('hidden');
+          nextFn();
+        }, delayMs);
+      }
+
+      function startStagePipeline(marker) {
+        stopStageChallengeTimers();
+        const rKey = String(ACTIVE_ROOM_NUM || CURRENT_DEMO_ROOM || '1');
+        const cfg = STAGE_DIFF_TABLE[rKey] || STAGE_DIFF_TABLE['1'];
+
+        state.mode = 'STAGE1';
+        state.stagePhase = 'STAGE1';
+        state.stageDetail = `🏃 도망 연타 0/${cfg.taps}`;
+        state.activeBattleCode = marker.code;
+        scannerOverlay.classList.add('hidden');
+        hudBottom.classList.add('hidden');
+        crosshairContainer.classList.add('hidden');
+        demoButtons.classList.add('hidden');
+
+        scOverlay.classList.remove('hidden');
+        scOverlay.classList.add('flex');
+        scStage1View.classList.remove('hidden');
+        scStage2View.classList.add('hidden');
+        scTransView.classList.add('hidden');
+
+        scStageBadge.textContent = `STAGE 1 / 3 · 유령에게서 도망쳐라!`;
+        scRoomTier.textContent = `방${rKey} (${cfg.tierLabel}) · ${cfg.taps}회`;
+        scChaseImg.src = cfg.chaseImg;
+
+        let taps = 0;
+        let lastTapAt = performance.now();
+        let chaseScale = 1.12;
+
+        function updateStage1UI() {
+          const pct = Math.min(100, Math.round((taps / cfg.taps) * 100));
+          scTapCounter.textContent = `${taps} / ${cfg.taps}`;
+          scTapBar.style.width = `${pct}%`;
+          state.stageDetail = `🏃 도망 연타 ${taps}/${cfg.taps}`;
+          scChaseImg.style.transform = `scale(${chaseScale.toFixed(2)})`;
+        }
+        updateStage1UI();
+
+        audio.playBattleStart(Number(rKey) || 1, rKey === '4');
+        flashScreen('rgba(220,38,38,0.38)', 280);
+
+        stage1IdleTimer = setInterval(() => {
+          if (state.mode !== 'STAGE1') return;
+          const idleMs = performance.now() - lastTapAt;
+          if (idleMs > 650) {
+            chaseScale = Math.min(1.48, chaseScale + 0.06);
+            scChaseImg.style.transform = `scale(${chaseScale.toFixed(2)})`;
+            scChaseVig.style.borderColor = 'rgba(239, 68, 68, 0.85)';
+            scChaseWarn.classList.remove('hidden');
+            playMiniTone(95, 0.12, 'sine', 0.16);
+          }
+        }, 280);
+
+        scTapZone.onpointerdown = (e) => {
+          e.preventDefault();
+          if (state.mode !== 'STAGE1') return;
+          taps += 1;
+          lastTapAt = performance.now();
+          chaseScale = Math.max(0.88, chaseScale - 0.045);
+          scChaseVig.style.borderColor = 'rgba(239, 68, 68, 0)';
+          scChaseWarn.classList.add('hidden');
+          playMiniTone(240 + Math.min(280, taps * 1.1), 0.055, 'triangle', 0.14);
+          updateStage1UI();
+
+          if (taps >= cfg.taps) {
+            stopStageChallengeTimers();
+            scTapZone.onpointerdown = null;
+            playMiniTone(660, 0.25, 'sine', 0.28);
+            flashScreen('rgba(52,211,153,0.32)', 320);
+            showStageTransition(
+              '🎯',
+              'STAGE 1 돌파! 유령을 따돌렸다!',
+              `이제 STAGE 2: 빛나는 바늘이 2mm 봉인선(${cfg.zones.length}개)을 지나는 순간 ${cfg.hitsNeeded}회 정확히 터치하세요!`,
+              1450,
+              () => startStage2Timing(marker, cfg, rKey)
+            );
+          }
+        };
+      }
+
+      function startStage2Timing(marker, cfg, rKey) {
+        stopStageChallengeTimers();
+        state.mode = 'STAGE2';
+        state.stagePhase = 'STAGE2';
+        let hits = 0;
+        let needlePos = 0.05; // 0 ~ 1
+        let dir = 1;
+        let lastTs = performance.now();
+        let stunUntil = 0;
+
+        scStageBadge.textContent = `STAGE 2 / 3 · 2mm 정밀 봉인 타이밍!`;
+        scRoomTier.textContent = `구간 ${cfg.zones.length}개 · ${cfg.hitsNeeded}회 성공`;
+        scTimingDesc.textContent = cfg.zones.length === 1
+          ? `⚠️ 고난이도! 중앙 단 1개의 2mm 봉인선을 최고 속도 바늘이 지날 때 ${cfg.hitsNeeded}회 정확히 터치하세요!`
+          : `빛나는 바늘이 2개의 2mm 황금 봉인선을 지나는 순간 ${cfg.hitsNeeded}회 정확히 터치하세요!`;
+
+        // 2mm 시각 타격선(8px 폭) 배치
+        scTimingZones.innerHTML = cfg.zones.map((z) => `
+          <div style="position:absolute; top:0; bottom:0; left:${(z * 100).toFixed(1)}%; width:8px; margin-left:-4px; background:linear-gradient(180deg,#fde047,#f59e0b,#fde047); box-shadow:0 0 12px rgba(251,191,36,0.95); border-left:1px solid #fff; border-right:1px solid #fff;"></div>
+        `).join('');
+
+        function renderOrbs() {
+          state.stageDetail = `🎯 타이밍 ${hits}/${cfg.hitsNeeded}`;
+          scTimingOrbs.innerHTML = Array.from({ length: cfg.hitsNeeded }, (_, i) => `
+            <span class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-black transition-all ${
+              i < hits
+                ? 'bg-emerald-500 border-emerald-200 text-black scale-110 shadow-[0_0_16px_rgba(16,185,129,0.8)]'
+                : 'bg-slate-900 border-slate-600 text-slate-500'
+            }">${i < hits ? '✓' : (i + 1)}</span>
+          `).join('');
+        }
+        renderOrbs();
+
+        scStage2View.classList.remove('hidden');
+        scTimingMsg.textContent = '집중하고 바늘이 2mm 황금선 위를 지날 때 터치하세요!';
+        scTimingMsg.className = 'text-xs sm:text-sm font-black text-amber-200 min-h-[22px] text-center';
+
+        function loop(ts) {
+          if (state.mode !== 'STAGE2') return;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          if (ts >= stunUntil) {
+            needlePos += dir * cfg.speed * dt;
+            if (needlePos >= 0.98) { needlePos = 0.98; dir = -1; }
+            else if (needlePos <= 0.02) { needlePos = 0.02; dir = 1; }
+          }
+          scTimingNeedle.style.left = `${(needlePos * 100).toFixed(2)}%`;
+          stage2RafId = requestAnimationFrame(loop);
+        }
+        stage2RafId = requestAnimationFrame(loop);
+
+        function onTimingTap(e) {
+          e.preventDefault();
+          if (state.mode !== 'STAGE2') return;
+          const now = performance.now();
+          if (now < stunUntil) return;
+
+          // 시각 타격선은 2mm(8px), 실제 손맛 판정은 좌우 살짝 여유(±0.026)로 공정하게!
+          const hitHalf = cfg.zones.length === 1 ? 0.028 : 0.026;
+          const isHit = cfg.zones.some((z) => Math.abs(needlePos - z) <= hitHalf);
+
+          if (isHit) {
+            hits += 1;
+            playMiniTone(780 + hits * 90, 0.16, 'sine', 0.26);
+            flashScreen('rgba(251,191,36,0.34)', 180);
+            scTimingMsg.textContent = `✨ 명중!! 정밀 봉인 성공 (${hits} / ${cfg.hitsNeeded})`;
+            scTimingMsg.className = 'text-xs sm:text-sm font-black text-emerald-300 min-h-[22px] text-center';
+            // 리듬감 부여: 명중 시 방향 반전
+            dir = -dir;
+            renderOrbs();
+
+            if (hits >= cfg.hitsNeeded) {
+              stopStageChallengeTimers();
+              scTimingBtn.onpointerdown = null;
+              scTimingTrack.onpointerdown = null;
+              audio.playUnlock ? audio.playUnlock() : playMiniTone(980, 0.3, 'sine', 0.3);
+              showStageTransition(
+                '⚔️',
+                'STAGE 2 봉인 약화 완료!',
+                '이제 마지막 STAGE 3! 무기를 사용해 나타나는 원혼을 완전히 퇴치하세요!!',
+                1450,
+                () => {
+                  scOverlay.classList.add('hidden');
+                  scOverlay.classList.remove('flex');
+                  state.stagePhase = 'BATTLE';
+                  state.stageDetail = '⚔️ 최종 AR 사격전';
+                  startBattle(marker);
+                }
+              );
+            }
+          } else {
+            stunUntil = now + 450;
+            playMiniTone(125, 0.22, 'sawtooth', 0.22);
+            flashScreen('rgba(220,38,38,0.42)', 220);
+            scTimingMsg.textContent = '❌ 빗나갔다! 침착하게 다시 타이밍을 노리세요!';
+            scTimingMsg.className = 'text-xs sm:text-sm font-black text-red-400 min-h-[22px] text-center';
+          }
+        }
+
+        scTimingBtn.onpointerdown = onTimingTap;
+        scTimingTrack.onpointerdown = onTimingTap;
+      }
+
+      /* =====================================================================
+       * 9-B. 최종 퇴치 완료 원혼 소멸 빛 폭발 애니메이션 + 알파벳·다음 이동 지시 화면
+       * ===================================================================== */
+      function playVictoryPurificationFX(marker, onDone) {
+        const fxOverlay = document.getElementById('victory-fx-overlay');
+        const fxCanvas = document.getElementById('victory-fx-canvas');
+        const fxCaption = document.getElementById('victory-fx-caption');
+        fxCanvas.width = window.innerWidth || 1024;
+        fxCanvas.height = window.innerHeight || 768;
+        const g = fxCanvas.getContext('2d');
+        const cx = fxCanvas.width / 2;
+        const cy = fxCanvas.height / 2;
+
+        fxCaption.textContent = `✨ ${marker.clearTitle || '원혼 완전 정화!!'}`;
+        fxOverlay.classList.remove('hidden');
+        fxOverlay.classList.add('flex');
+
+        const particles = Array.from({ length: 88 }, () => {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 120 + Math.random() * 440;
+          return {
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2.5 + Math.random() * 5.5,
+            hue: Math.random() > 0.4 ? '#fde047' : '#38bdf8',
+            alpha: 1
+          };
+        });
+
+        const startAt = performance.now();
+        const dur = 1650;
+        function drawFx(now) {
+          const t = Math.min(1, (now - startAt) / dur);
+          g.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+          // 중앙 정화 빛 파동 & 퇴마 마법진 링
+          const ringR = 25 + t * Math.min(fxCanvas.width, fxCanvas.height) * 0.45;
+          g.save();
+          g.strokeStyle = `rgba(251, 191, 36, ${(1 - t) * 0.92})`;
+          g.lineWidth = Math.max(2, 12 * (1 - t));
+          g.beginPath();
+          g.arc(cx, cy, ringR, 0, Math.PI * 2);
+          g.stroke();
+
+          g.strokeStyle = `rgba(56, 189, 248, ${(1 - t) * 0.85})`;
+          g.lineWidth = Math.max(1.5, 7 * (1 - t));
+          g.setLineDash([14, 10]);
+          g.beginPath();
+          g.arc(cx, cy, ringR * 0.72, t * 4, t * 4 + Math.PI * 2);
+          g.stroke();
+          g.setLineDash([]);
+
+          // 중앙 백열 빛 폭발
+          const core = g.createRadialGradient(cx, cy, 4, cx, cy, ringR * 0.85);
+          core.addColorStop(0, `rgba(255, 255, 240, ${(1 - t) * 0.95})`);
+          core.addColorStop(0.45, `rgba(251, 191, 36, ${(1 - t) * 0.45})`);
+          core.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          g.fillStyle = core;
+          g.beginPath();
+          g.arc(cx, cy, ringR * 0.85, 0, Math.PI * 2);
+          g.fill();
+
+          // 사방으로 흩어지는 정화 빛 입자
+          const dt = 0.016;
+          particles.forEach((p) => {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= 0.97;
+            p.vy *= 0.97;
+            g.globalAlpha = Math.max(0, (1 - t) * 1.1);
+            g.fillStyle = p.hue;
+            g.beginPath();
+            g.arc(p.x, p.y, p.r * (1 - t * 0.5), 0, Math.PI * 2);
+            g.fill();
+          });
+          g.restore();
+
+          if (t < 1) {
+            requestAnimationFrame(drawFx);
+          } else {
+            fxOverlay.classList.add('hidden');
+            fxOverlay.classList.remove('flex');
+            if (typeof onDone === 'function') onDone();
+          }
+        }
+        requestAnimationFrame(drawFx);
+      }
+
+      function showRoomClearShowcase(marker) {
+        const sc = document.getElementById('room-clear-showcase');
+        const rKey = String(ACTIVE_ROOM_NUM || CURRENT_DEMO_ROOM || '1');
+        const rw = ROOM_WALL_MAP[rKey] || ROOM_WALL_MAP['1'];
+        const letters = marker.rewardLettersText || marker.rewardValue || rw.letters || 'G';
+
+        state.mode = 'CLEARED';
+        state.stagePhase = 'CLEARED';
+        state.stageDetail = `✅ 퇴치 완료 [${letters}]`;
+        document.body.classList.remove('mode-battle');
+        scannerOverlay.classList.add('hidden');
+        hudBottom.classList.add('hidden');
+        crosshairContainer.classList.add('hidden');
+
+        document.getElementById('rc-clear-img').src = marker.image || './assets/marker_05.jpg';
+        document.getElementById('rc-clear-title').textContent = `${rw.roomName} — 원혼 퇴치 완료!`;
+        document.getElementById('rc-clear-sub').textContent = `${rw.monsterLabel}이(가) 빛 속으로 완전히 사라졌습니다!`;
+        document.getElementById('rc-clear-letters').textContent = letters;
+        document.getElementById('rc-next-step1').innerHTML = `1) 위의 알파벳 <strong class="text-amber-300">[ ${letters} ]</strong>를 꼭 기억하세요!`;
+
+        sc.classList.remove('hidden');
+        sc.classList.add('flex');
+
+        document.getElementById('rc-clear-back-btn').onclick = () => {
+          sc.classList.add('hidden');
+          sc.classList.remove('flex');
+          state.activeBattleCode = null;
+          state.battleClearing = false;
+          enterExploreMode();
+        };
       }
 
       function startBattle(marker) {
@@ -2929,19 +3440,16 @@
           state.ammoReserve = Math.min(144, state.ammoReserve + 24);
           state.ammoMag = state.magSize;
           audio.playVictory();
-          flashScreen('rgba(251, 191, 36, 0.45)', 420);
+          flashScreen('rgba(251, 191, 36, 0.55)', 520);
           showBanner(rewardNote || marker.clearBannerText, 'success', 4200);
           updateHUD();
 
-          if (marker.type === 'boss') {
-            setVisualTheme('theme-holy-aura');
-            setTimeout(() => finishGame(true), 1200);
-          } else {
+          setVisualTheme('theme-holy-aura');
+          playVictoryPurificationFX(marker, () => {
             state.activeBattleCode = null;
             state.battleClearing = false;
-            setVisualTheme('theme-warm-gallery');
-            enterExploreMode();
-          }
+            showRoomClearShowcase(marker);
+          });
         }, 420);
       }
 
@@ -4089,16 +4597,18 @@
           getStatus: () => {
             const gs = (typeof window.__snGetGameState === 'function') ? window.__snGetGameState() : {};
             const unlocked = gatePhase === 'unlocked';
-            const cleared = (gs.purifiedCount || 0) > 0 || gs.mode === 'END';
+            const cleared = (gs.purifiedCount || 0) > 0 || gs.mode === 'END' || gs.mode === 'CLEARED';
             let phase = '① 입장코드(0202) 대기';
             let progress = 0;
             if (isFailed) { phase = '실패 (10회 오답)'; progress = 0; }
             else if (lockoutLeft > 0) { phase = `⏳ 1분 잠금 (${lockoutLeft}초)`; progress = 15; }
             else if (gatePhase === 'pin') { phase = '② 사칙연산 암호 입력'; progress = 20; }
             else if (cleared) { phase = `✅ 정화 완료 [${(gs.letters || []).join(',') || (room.rewardLetters || []).join(',')}]`; progress = 100; }
-            else if (gs.mode === 'BATTLE') { phase = `⚔️ 괴물 전투 중 (남은 ${gs.ghostsLeft || 0})`; progress = 80; }
-            else if (gs.hasWeapon) { phase = `🔫 ${gs.weaponName || '무기'} 장착 · 문쪽 수색`; progress = 60; }
-            else if (unlocked) { phase = '📷 AR 스캔 (정면 무기 수색)'; progress = 40; }
+            else if (gs.mode === 'BATTLE') { phase = `⚔️ 3단계 AR 전투 (남은 ${gs.ghostsLeft || 0})`; progress = 85; }
+            else if (gs.mode === 'STAGE2') { phase = gs.stageDetail || '🎯 2단계 타이밍 터치'; progress = 72; }
+            else if (gs.mode === 'STAGE1') { phase = gs.stageDetail || '🏃 1단계 유령 도망 연타'; progress = 58; }
+            else if (gs.hasWeapon) { phase = `🔫 ${gs.weaponName || '무기'} 장착 · 수색 중`; progress = 48; }
+            else if (unlocked) { phase = '📷 AR 스캔 (정면 무기 수색)'; progress = 35; }
 
             const detail = unlocked
               ? `촛불 ${gs.hp ?? 5}/${gs.maxHp ?? 5} · 무기 ${gs.hasWeapon ? (gs.weaponName || '장착') : '없음'} · 문자 [${(gs.letters || []).join(',') || '-'}]`
