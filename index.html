@@ -3205,6 +3205,14 @@
       function startBattle(marker) {
         state.mode = 'BATTLE';
         state.activeBattleCode = marker.code;
+        state.aimYaw = 0;
+        state.aimPitch = 0;
+        state.touchYawOffset = 0;
+        state.touchPitchOffset = 0;
+        state.gyroBaseAlpha = null;
+        state.gyroBaseBeta = null;
+        state.gyroBaseGamma = null;
+        state.spawnSectorIdx = Math.floor(Math.random() * 6);
         document.body.classList.add('mode-battle');
         scannerOverlay.classList.add('hidden');
         hudBottom.classList.remove('hidden');
@@ -3213,7 +3221,7 @@
 
         audio.playBattleStart(Number(ACTIVE_ROOM_NUM || CURRENT_DEMO_ROOM) || 1, marker.type === 'boss');
         flashScreen(marker.type === 'boss' ? 'rgba(220,38,38,0.42)' : 'rgba(56,189,248,0.36)', 360);
-        showBanner(marker.bannerText, marker.type === 'boss' ? 'danger' : 'frost', 3200);
+        showBanner(`${marker.bannerText} (📱 태블릿을 좌·우·상·하로 움직여 사방의 유령을 조준하세요!)`, marker.type === 'boss' ? 'danger' : 'frost', 3800);
 
         if (!state.hasCamera && canvas.requestPointerLock) {
           try { canvas.requestPointerLock(); } catch (_) {}
@@ -3247,18 +3255,34 @@
         state.spawnTimeouts = [];
       }
 
+      // 사방 6구역 다방향 출현 테이블 (태블릿을 좌·우·위·아래로 움직여 찾아 쏘도록!)
+      const SPAWN_SECTORS = [
+        { xMin: -580, xMax: -360, yMin: -60,  yMax: 80  }, // 왼쪽 끝
+        { xMin:  360, xMax:  580, yMin: -60,  yMax: 80  }, // 오른쪽 끝
+        { xMin: -420, xMax: -200, yMin: -235, yMax: -135 }, // 왼쪽 천장 위
+        { xMin:  200, xMax:  420, yMin: -235, yMax: -135 }, // 오른쪽 천장 위
+        { xMin: -390, xMax: -180, yMin:  125, yMax:  215 }, // 왼쪽 바닥 아래
+        { xMin:  180, xMax:  390, yMin:  125, yMax:  215 }  // 오른쪽 바닥 아래
+      ];
+
       function spawnGhost(type) {
         const specs = {
-          frost_wraith:     { name: '👻 서리 유령',       hp: 2, speed: 0.19, size: 1.18, score: 160, swayAmp: 95,  swaySpeed: 1.9, baseYOff: -15 },
-          shadow_banshee:   { name: '👻 속삭이는 망령',   hp: 2, speed: 0.25, size: 1.14, score: 190, swayAmp: 175, swaySpeed: 3.6, baseYOff: -25 },
-          ash_phantom:      { name: '👻 초상화 원혼',     hp: 3, speed: 0.16, size: 1.24, score: 240, swayAmp: 85,  swaySpeed: 1.5, baseYOff: -10 },
-          frost_zombie:     { name: '🧟 서리 좀비',       hp: 4, speed: 0.145, size: 1.38, score: 260, swayAmp: 46, swaySpeed: 1.3, baseYOff: 22  },
-          crawler_zombie:   { name: '🧟 뻗는 손 좀비',    hp: 3, speed: 0.185, size: 1.32, score: 250, swayAmp: 65, swaySpeed: 2.1, baseYOff: 34  },
-          crimson_vampire:  { name: '🧛 고성 뱀파이어',   hp: 4, speed: 0.175, size: 1.28, score: 310, swayAmp: 225, swaySpeed: 4.2, baseYOff: -35 },
-          crypt_ghoul:      { name: '👹 지하 구울',       hp: 3, speed: 0.21, size: 1.26, score: 270, swayAmp: 135, swaySpeed: 3.1, baseYOff: 48  },
-          midnight_specter: { name: '👹 자정의 대악령 (BOSS)', hp: 8, speed: 0.115, size: 1.72, score: 800, swayAmp: 115, swaySpeed: 1.3, baseYOff: -15 }
+          frost_wraith:     { name: '👻 서리 유령',       hp: 2, speed: 0.145, size: 1.18, score: 160, swayAmp: 120, swaySpeed: 2.1, vertAmp: 55,  canTeleport: true,  baseYOff: -20 },
+          shadow_banshee:   { name: '👻 속삭이는 망령',   hp: 2, speed: 0.175, size: 1.15, score: 190, swayAmp: 195, swaySpeed: 3.4, vertAmp: 85,  canTeleport: true,  baseYOff: -35 },
+          ash_phantom:      { name: '👻 초상화 원혼',     hp: 3, speed: 0.135, size: 1.24, score: 240, swayAmp: 110, swaySpeed: 1.7, vertAmp: 45,  canTeleport: true,  baseYOff: -10 },
+          frost_zombie:     { name: '🧟 서리 좀비',       hp: 4, speed: 0.125, size: 1.38, score: 260, swayAmp: 65,  swaySpeed: 1.4, vertAmp: 24,  canTeleport: false, baseYOff: 40  },
+          crawler_zombie:   { name: '🧟 뻗는 손 좀비',    hp: 3, speed: 0.150, size: 1.32, score: 250, swayAmp: 95,  swaySpeed: 2.3, vertAmp: 40,  canTeleport: false, baseYOff: 65  },
+          crimson_vampire:  { name: '🧛 고성 뱀파이어',   hp: 4, speed: 0.145, size: 1.28, score: 310, swayAmp: 240, swaySpeed: 3.8, vertAmp: 120, canTeleport: true,  baseYOff: -75 },
+          crypt_ghoul:      { name: '👹 지하 구울',       hp: 3, speed: 0.165, size: 1.26, score: 270, swayAmp: 155, swaySpeed: 3.0, vertAmp: 65,  canTeleport: false, baseYOff: 60  },
+          midnight_specter: { name: '👹 자정의 대악령 (BOSS)', hp: 8, speed: 0.095, size: 1.72, score: 800, swayAmp: 145, swaySpeed: 1.5, vertAmp: 70, canTeleport: true, baseYOff: -25 }
         };
         const s = specs[type] || specs.frost_wraith;
+        const secIdx = ((state.spawnSectorIdx || 0) + Math.floor(Math.random() * 2) + 1) % SPAWN_SECTORS.length;
+        state.spawnSectorIdx = secIdx;
+        const sec = SPAWN_SECTORS[secIdx];
+        const bx = sec.xMin + Math.random() * (sec.xMax - sec.xMin);
+        const by = sec.yMin + Math.random() * (sec.yMax - sec.yMin) + (s.baseYOff || 0) * 0.35;
+
         audio.playMonsterAppear(Number(ACTIVE_ROOM_NUM || CURRENT_DEMO_ROOM) || 1, type);
         state.ghosts.push({
           type,
@@ -3270,9 +3294,13 @@
           scoreVal: s.score,
           swayAmp: s.swayAmp,
           swaySpeed: s.swaySpeed,
-          baseX: (Math.random() - 0.5) * 440,
-          baseY: (Math.random() - 0.5) * 110 + (s.baseYOff || 0),
-          z: 0.14,
+          vertAmp: s.vertAmp || 45,
+          canTeleport: Boolean(s.canTeleport),
+          teleportTimer: s.canTeleport ? (2.6 + Math.random() * 1.8) : 999,
+          hitsTaken: 0,
+          baseX: bx,
+          baseY: Math.max(-270, Math.min(240, by)),
+          z: 0.16,
           phase: Math.random() * Math.PI * 2,
           glitchTimer: 0.5 + Math.random() * 1.4,
           glitchBurst: 0,
@@ -3342,15 +3370,18 @@
             life: 1
           });
         } else if (wSpec.id === 'axe') {
+          const throwDir = Math.random() > 0.5 ? 1 : -1;
           state.beams.push({
             kind: 'axe_slash',
-            x1: cx,
-            y1: canvas.height - 25,
+            x1: cx + throwDir * Math.min(180, canvas.width * 0.22),
+            y1: canvas.height + 24,
             x2: cx,
             y2: cy,
-            dir: Math.random() > 0.5 ? 1 : -1,
+            dir: throwDir,
+            impacted: false,
             life: 1
           });
+          spawnParticles(cx + throwDir * 90, canvas.height - 35, '#bae6fd', 10);
         } else {
           state.beams.push({
             kind: 'revolver',
@@ -3377,12 +3408,22 @@
             state.shotsHit++;
             const dmg = isHead ? wSpec.headDmg : wSpec.dmg;
             g.hp -= dmg;
+            g.hitsTaken = (g.hitsTaken || 0) + 1;
             g.hitFlash = 1;
             g.glitchBurst = 0.24;
             audio.playHit(isHead, wSpec.id);
             flashHitMarker();
-            const hitCol = wSpec.id === 'shotgun' ? '#fb923c' : (wSpec.id === 'axe' ? '#e2e8f0' : (isHead ? '#fbbf24' : '#38bdf8'));
-            spawnParticles(g.screenX, isHead ? headY : g.screenY, hitCol, isHead ? 20 : 12);
+            const hitCol = wSpec.id === 'shotgun' ? '#fb923c' : (wSpec.id === 'axe' ? '#bae6fd' : (isHead ? '#fbbf24' : '#38bdf8'));
+            spawnParticles(g.screenX, isHead ? headY : g.screenY, hitCol, wSpec.id === 'axe' ? 24 : (isHead ? 20 : 12));
+            // 자정의 대악령(BOSS): 2회 피격마다 어둠 속으로 사라졌다 반대편 방향에서 기습!
+            if (g.type === 'midnight_specter' && g.hp > 0 && g.hitsTaken % 2 === 0) {
+              spawnParticles(g.screenX, g.screenY, '#ef4444', 18);
+              g.baseX = (g.baseX >= 0 ? -1 : 1) * (320 + Math.random() * 240);
+              g.baseY = (Math.random() - 0.5) * 260;
+              g.z = Math.max(0.24, g.z - 0.14);
+              g.glitchBurst = 0.35;
+              spawnFloatingText(cx, cy - 55, '⚡ 대악령이 반대편으로 순간이동했다!!', '#f87171');
+            }
 
             if (isHead) addFloatingText(g.screenX, headY - 22, `CRITICAL! -${dmg}`, '#fbbf24');
             else if (dmg >= 2) addFloatingText(g.screenX, g.screenY - 18, `-${dmg}`, hitCol);
@@ -3767,10 +3808,24 @@
             }
             if (g.glitchBurst > 0) g.glitchBurst -= dt;
 
-            const sway = Math.sin(now * 0.001 * g.swaySpeed + g.phase) * g.swayAmp;
-            const perspective = 0.28 + g.z * 1.15;
-            g.screenX = cx + (g.baseX + sway - state.aimYaw) * perspective;
-            g.screenY = cy + (g.baseY - state.aimPitch) * perspective;
+            // 유령·망령·뱀파이어 순간이동(텔레포트) 패턴: 가만히 서서 정면만 쏘지 못하게 사방으로 이동!
+            if (g.canTeleport && g.z < 0.88) {
+              g.teleportTimer -= dt;
+              if (g.teleportTimer <= 0) {
+                g.teleportTimer = 2.8 + Math.random() * 2.0;
+                spawnParticles(g.screenX, g.screenY, '#38bdf8', 10);
+                const jumpDir = Math.random() > 0.5 ? 1 : -1;
+                g.baseX = Math.max(-620, Math.min(620, g.baseX + jumpDir * (220 + Math.random() * 190)));
+                g.baseY = Math.max(-250, Math.min(220, g.baseY + (Math.random() - 0.5) * 170));
+                g.glitchBurst = 0.30;
+              }
+            }
+
+            const swayX = Math.sin(now * 0.001 * g.swaySpeed + g.phase) * g.swayAmp;
+            const swayY = Math.cos(now * 0.001 * (g.swaySpeed * 0.78) + g.phase * 1.3) * (g.vertAmp || 45);
+            const perspective = 0.34 + g.z * 1.12;
+            g.screenX = cx + (g.baseX + swayX - state.aimYaw) * perspective;
+            g.screenY = cy + (g.baseY + swayY - state.aimPitch) * perspective;
             g.radius = (34 + g.z * 118) * g.size;
 
             if (!g.warnedApproach && g.z >= 0.78) {
@@ -3783,7 +3838,8 @@
               if (g.type === 'midnight_specter') {
                 g.z = 0.28;
                 g.warnedApproach = false;
-                g.baseX = (Math.random() - 0.5) * 400;
+                g.baseX = (g.baseX >= 0 ? -1 : 1) * (340 + Math.random() * 220);
+                g.baseY = (Math.random() - 0.5) * 240;
               } else {
                 state.ghosts.splice(i, 1);
                 checkBattleCleared();
@@ -3801,12 +3857,15 @@
           }
 
           [...state.ghosts].sort((a, b) => a.z - b.z).forEach((g) => drawPhotorealGhost(g, now));
+
+          // 화면 밖(사방) 유령 방향 레이더 경고 화살표 렌더링!
+          drawOffscreenGhostIndicators(canvas.width, canvas.height, now);
         }
 
-        // 4종 무기별 고유 발사 이펙트 렌더링 (권총 빔 / 산탄 6갈래 / 은화살 / 회전 은도끼 참격!)
+        // 4종 무기별 고유 발사 이펙트 렌더링 (권총 빔 / 산탄 6갈래 / 은화살 / 3D 회전 투척 은도끼!)
         for (let i = state.beams.length - 1; i >= 0; i--) {
           const b = state.beams[i];
-          const decay = b.kind === 'axe_slash' ? 3.8 : (b.kind === 'bolt' ? 4.8 : 6.8);
+          const decay = b.kind === 'axe_slash' ? 2.15 : (b.kind === 'bolt' ? 4.4 : 6.8);
           b.life -= dt * decay;
           if (b.life <= 0) { state.beams.splice(i, 1); continue; }
 
@@ -3833,23 +3892,93 @@
             ctx.moveTo(ax, ay - 36); ctx.lineTo(ax - 9, ay - 16); ctx.lineTo(ax + 9, ay - 16); ctx.closePath();
             ctx.fill();
           } else if (b.kind === 'axe_slash') {
-            const p = 1 - b.life;
+            // 손 위치(x1,y1)에서 조준점(x2,y2)으로 포물선을 그리며 고속 회전 투척 + 은빛 참격 폭발!
+            const p = 1 - b.life; // 0 -> 1
+            const flyT = Math.min(1, p / 0.72);
+            const ease = 1 - Math.pow(1 - flyT, 2.1);
             const dir = b.dir || 1;
-            ctx.translate(b.x2, b.y2);
-            ctx.strokeStyle = `rgba(226, 232, 240, ${b.life})`;
-            ctx.shadowColor = '#7dd3fc';
-            ctx.shadowBlur = 24;
-            ctx.lineWidth = 14 * b.life;
+            const curveX = Math.sin(flyT * Math.PI) * 58 * dir;
+            const ax = b.x1 + (b.x2 - b.x1) * ease + curveX;
+            const ay = b.y1 + (b.y2 - b.y1) * ease - Math.sin(flyT * Math.PI) * 34;
+            const sc = 1.72 - ease * 0.92; // 원근감 있게 멀어지며 회전!
+
+            // 1) 비행 궤적 잔상선 (손 → 현재 도끼 위치)
+            const trailGrad = ctx.createLinearGradient(b.x1, b.y1, ax, ay);
+            trailGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            trailGrad.addColorStop(0.55, `rgba(125, 211, 252, ${b.life * 0.45})`);
+            trailGrad.addColorStop(1, `rgba(241, 245, 249, ${b.life * 0.92})`);
+            ctx.strokeStyle = trailGrad;
+            ctx.lineWidth = 10 * b.life;
+            ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.arc(0, 20, 115 + p * 45, (dir > 0 ? -2.4 : -0.7), (dir > 0 ? -0.6 : -2.5), dir < 0);
+            ctx.moveTo(b.x1, b.y1);
+            ctx.quadraticCurveTo((b.x1 + b.x2) / 2 + 75 * dir, (b.y1 + b.y2) / 2 - 40, ax, ay);
             ctx.stroke();
-            ctx.rotate(p * Math.PI * 3.5 * dir);
-            ctx.fillStyle = `rgba(241, 245, 249, ${b.life})`;
-            ctx.fillRect(-4, -36, 8, 72);
+
+            // 2) 회전하는 쌍날 축성 은도끼 + 빛나는 회전 고리 잔상
+            ctx.save();
+            ctx.translate(ax, ay);
+            ctx.scale(sc, sc);
+            // 고속 회전 바람 고리 2겹
+            ctx.strokeStyle = `rgba(186, 230, 253, ${b.life * 0.85})`;
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 22;
+            ctx.lineWidth = 4.5;
             ctx.beginPath();
-            ctx.moveTo(4, -30); ctx.quadraticCurveTo(42, -16, 4, 4); ctx.closePath(); ctx.fill();
+            ctx.arc(0, 0, 44, p * 18 * dir, p * 18 * dir + Math.PI * 1.35);
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(254, 240, 138, ${b.life * 0.55})`;
+            ctx.lineWidth = 2.5;
             ctx.beginPath();
-            ctx.moveTo(-4, -30); ctx.quadraticCurveTo(-42, -16, -4, 4); ctx.closePath(); ctx.fill();
+            ctx.arc(0, 0, 52, p * 18 * dir + 2.2, p * 18 * dir + 2.2 + Math.PI * 0.95);
+            ctx.stroke();
+
+            // 은도끼 본체 4.5바퀴 고속 회전
+            ctx.rotate(p * Math.PI * 9.0 * dir);
+            // 도끼 자루 (고딕 흑단목 + 은장식)
+            ctx.fillStyle = `rgba(120, 53, 15, ${Math.min(1, b.life * 1.3)})`;
+            ctx.fillRect(-4.5, -42, 9, 84);
+            ctx.fillStyle = `rgba(226, 232, 240, ${Math.min(1, b.life * 1.3)})`;
+            ctx.fillRect(-6, -44, 12, 7);
+            ctx.fillRect(-6, 36, 12, 7);
+            // 빛나는 양날 은도끼 날
+            const bladeGrad = ctx.createLinearGradient(-46, -20, 46, 10);
+            bladeGrad.addColorStop(0, `rgba(186, 230, 253, ${Math.min(1, b.life * 1.35)})`);
+            bladeGrad.addColorStop(0.5, `rgba(255, 255, 255, ${Math.min(1, b.life * 1.4)})`);
+            bladeGrad.addColorStop(1, `rgba(186, 230, 253, ${Math.min(1, b.life * 1.35)})`);
+            ctx.fillStyle = bladeGrad;
+            ctx.shadowColor = '#7dd3fc';
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.moveTo(4, -34); ctx.quadraticCurveTo(48, -18, 40, 10); ctx.quadraticCurveTo(22, 2, 4, 8); ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-4, -34); ctx.quadraticCurveTo(-48, -18, -40, 10); ctx.quadraticCurveTo(-22, 2, -4, 8); ctx.closePath(); ctx.fill();
+            ctx.restore();
+
+            // 3) 조준점 도달 순간 거대한 은빛 대각선 참격 호 + 십자 충격파 폭발!
+            if (flyT >= 0.72) {
+              const impP = Math.min(1, (p - 0.52) / 0.48);
+              if (!b.impacted) {
+                b.impacted = true;
+                spawnParticles(b.x2, b.y2, '#e0f2fe', 16);
+              }
+              ctx.save();
+              ctx.translate(b.x2, b.y2);
+              ctx.strokeStyle = `rgba(240, 249, 255, ${(1 - impP) * 0.95})`;
+              ctx.shadowColor = '#38bdf8';
+              ctx.shadowBlur = 28;
+              ctx.lineWidth = Math.max(2, 16 * (1 - impP));
+              ctx.beginPath();
+              ctx.arc(0, 15, 78 + impP * 75, (dir > 0 ? -2.45 : -0.68), (dir > 0 ? -0.68 : -2.45), dir < 0);
+              ctx.stroke();
+              // 충격 링
+              ctx.strokeStyle = `rgba(254, 240, 138, ${(1 - impP) * 0.75})`;
+              ctx.lineWidth = Math.max(1.5, 5 * (1 - impP));
+              ctx.beginPath();
+              ctx.arc(0, 0, 28 + impP * 95, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
           } else {
             ctx.strokeStyle = `rgba(125, 211, 252, ${b.life})`;
             ctx.shadowColor = '#38bdf8';
@@ -4129,24 +4258,116 @@
       });
       document.getElementById('reload-btn').addEventListener('click', startReload);
 
+      let lastTouchEndAt = 0;
       canvas.addEventListener('mousedown', (e) => {
         if (state.mode !== 'BATTLE' || e.button !== 0) return;
+        if (performance.now() - lastTouchEndAt < 500) return;
         if (!state.hasCamera && !document.pointerLockElement && canvas.requestPointerLock) {
           try { canvas.requestPointerLock(); } catch (_) {}
         }
         fireWeapon();
       });
 
+      // 화면 밖 사방에 출현한 유령 방향 레이더 화살표 (학생이 태블릿을 움직여 추적하도록!)
+      function drawOffscreenGhostIndicators(w, h, now) {
+        if (!state.ghosts || state.ghosts.length === 0) return;
+        const pad = 42;
+        const pulse = 0.65 + 0.35 * Math.sin(now * 0.012);
+        state.ghosts.forEach((g) => {
+          const margin = Math.max(24, g.radius * 0.35);
+          const outL = g.screenX < -margin;
+          const outR = g.screenX > w + margin;
+          const outT = g.screenY < -margin;
+          const outB = g.screenY > h + margin;
+          if (!outL && !outR && !outT && !outB) return;
+
+          const cx = w / 2;
+          const cy = h / 2;
+          const ang = Math.atan2(g.screenY - cy, g.screenX - cx);
+          const ix = Math.max(pad, Math.min(w - pad, cx + Math.cos(ang) * (w * 0.45)));
+          const iy = Math.max(pad + 34, Math.min(h - pad - 42, cy + Math.sin(ang) * (h * 0.42)));
+          const urgent = g.z > 0.62;
+
+          ctx.save();
+          ctx.translate(ix, iy);
+          ctx.globalAlpha = urgent ? 1 : pulse;
+
+          // 방향 삼각형 화살표
+          ctx.save();
+          ctx.rotate(ang);
+          ctx.fillStyle = urgent ? '#ef4444' : '#f59e0b';
+          ctx.shadowColor = urgent ? '#dc2626' : '#f59e0b';
+          ctx.shadowBlur = urgent ? 20 : 12;
+          ctx.beginPath();
+          ctx.moveTo(22, 0);
+          ctx.lineTo(-12, -14);
+          ctx.lineTo(-6, 0);
+          ctx.lineTo(-12, 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // 라벨 텍스트
+          const dirTxt = outL ? '◀ 왼쪽!' : (outR ? '오른쪽 ▶' : (outT ? '▲ 위쪽!' : '▼ 아래쪽!'));
+          ctx.font = '900 12px "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#000000';
+          ctx.shadowBlur = 8;
+          ctx.fillText(`👻 ${dirTxt}`, 0, 28);
+          ctx.restore();
+        });
+      }
+
       window.addEventListener('mousemove', (e) => {
         if (state.mode !== 'BATTLE') return;
         if (document.pointerLockElement === canvas) {
-          state.aimYaw = Math.max(-520, Math.min(520, state.aimYaw + e.movementX * 1.15));
-          state.aimPitch = Math.max(-280, Math.min(280, state.aimPitch + e.movementY * 1.15));
+          state.aimYaw = Math.max(-760, Math.min(760, state.aimYaw + e.movementX * 1.25));
+          state.aimPitch = Math.max(-340, Math.min(340, state.aimPitch + e.movementY * 1.2));
         } else if (!state.hasCamera) {
-          state.aimYaw = ((e.clientX / window.innerWidth) - 0.5) * 620;
-          state.aimPitch = ((e.clientY / window.innerHeight) - 0.5) * 340;
+          state.aimYaw = ((e.clientX / window.innerWidth) - 0.5) * 1240;
+          state.aimPitch = ((e.clientY / window.innerHeight) - 0.5) * 580;
         }
       });
+
+      // 터치 드래그 시점 회전 폴백 (자이로와 동시 지원 · 12px 이상 끌면 시점 이동, 짧게 탭하면 사격!)
+      let touchLookId = null;
+      let touchLastX = 0;
+      let touchLastY = 0;
+      let touchMovedDist = 0;
+      canvas.addEventListener('touchstart', (e) => {
+        if (state.mode !== 'BATTLE' || e.touches.length === 0) return;
+        const t = e.touches[0];
+        touchLookId = t.identifier;
+        touchLastX = t.clientX;
+        touchLastY = t.clientY;
+        touchMovedDist = 0;
+      }, { passive: true });
+      canvas.addEventListener('touchmove', (e) => {
+        if (state.mode !== 'BATTLE' || touchLookId === null) return;
+        for (let i = 0; i < e.touches.length; i++) {
+          const t = e.touches[i];
+          if (t.identifier === touchLookId) {
+            const dx = t.clientX - touchLastX;
+            const dy = t.clientY - touchLastY;
+            touchMovedDist += Math.hypot(dx, dy);
+            touchLastX = t.clientX;
+            touchLastY = t.clientY;
+            state.touchYawOffset = Math.max(-760, Math.min(760, (state.touchYawOffset || 0) - dx * 1.85));
+            state.touchPitchOffset = Math.max(-340, Math.min(340, (state.touchPitchOffset || 0) - dy * 1.45));
+            state.aimYaw = Math.max(-760, Math.min(760, state.aimYaw - dx * 1.85));
+            state.aimPitch = Math.max(-340, Math.min(340, state.aimPitch - dy * 1.45));
+            break;
+          }
+        }
+      }, { passive: true });
+      canvas.addEventListener('touchend', () => {
+        lastTouchEndAt = performance.now();
+        if (state.mode === 'BATTLE' && touchLookId !== null && touchMovedDist < 12) {
+          fireWeapon();
+        }
+        touchLookId = null;
+      }, { passive: true });
 
       document.addEventListener('pointerlockchange', () => {
         if (state.mode === 'BATTLE' && !document.pointerLockElement && !state.hasCamera) {
@@ -4157,17 +4378,21 @@
 
       window.addEventListener('deviceorientation', (e) => {
         if (state.mode !== 'BATTLE' || e.alpha === null || e.beta === null) return;
+        const isLandscape = window.innerWidth > window.innerHeight;
+        const pitchVal = (isLandscape && e.gamma !== null) ? e.gamma : e.beta;
         if (state.gyroBaseAlpha === null) {
           state.gyroBaseAlpha = e.alpha;
-          state.gyroBaseBeta = e.beta;
+          state.gyroBaseBeta = pitchVal;
           return;
         }
         let dA = e.alpha - state.gyroBaseAlpha;
         if (dA > 180) dA -= 360;
         if (dA < -180) dA += 360;
-        const dB = e.beta - state.gyroBaseBeta;
-        state.aimYaw = Math.max(-500, Math.min(500, -dA * 8));
-        state.aimPitch = Math.max(-260, Math.min(260, -dB * 6));
+        let dP = pitchVal - state.gyroBaseBeta;
+        if (dP > 90) dP -= 180;
+        if (dP < -90) dP += 180;
+        state.aimYaw = Math.max(-760, Math.min(760, -dA * 12.5 + (state.touchYawOffset || 0)));
+        state.aimPitch = Math.max(-340, Math.min(340, (isLandscape ? dP : -dP) * 9.5 + (state.touchPitchOffset || 0)));
       });
 
       window.addEventListener('keydown', (e) => {
