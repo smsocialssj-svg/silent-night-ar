@@ -262,12 +262,12 @@
         </div>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="text-slate-300 font-bold">심령 형체 명도 강도 (현장 모니터 조절)</label>
+            <label class="text-slate-300 font-bold">숨은 유령 투명도 · 명도 강도 (현장 모니터 조절)</label>
             <span id="cfg-intensity-val" class="font-mono font-bold text-amber-300">1.0</span>
           </div>
-          <input id="cfg-intensity" type="range" min="0.6" max="1.6" step="0.1" value="1.0" class="w-full accent-amber-500" />
+          <input id="cfg-intensity" type="range" min="0.4" max="1.6" step="0.05" value="1.0" class="w-full accent-amber-500" />
           <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
-            <span>0.6 (극악 심령)</span><span>1.0 (권장 고난이도)</span><span>1.6 (선명)</span>
+            <span>0.4 (아주 은은하게)</span><span>1.0 (권장)</span><span>1.6 (선명하게)</span>
           </div>
         </div>
       </div>
@@ -315,7 +315,7 @@
             { id: 2, name: '부모님 사이 서리 좀비',  sprite: 'zombie_a', x: 0.340, y: 0.212, r: 0.068, wFrac: 0.112, hFrac: 0.130, alpha: 0.44, rot: -0.05, flipX: false },
             { id: 3, name: '트리 뒤 석조 천사',     sprite: 'angel',    x: 0.688, y: 0.255, r: 0.068, wFrac: 0.115, hFrac: 0.135, alpha: 0.46, rot: 0.14,  flipX: true  },
             { id: 4, name: '어깨 위 뻗는 손 좀비',   sprite: 'zombie_b', x: 0.822, y: 0.562, r: 0.068, wFrac: 0.120, hFrac: 0.135, alpha: 0.46, rot: -0.22, flipX: false },
-            { id: 5, name: '벽난로 속 목 꺾인 인형', sprite: 'doll',     x: 0.935, y: 0.578, r: 0.072, wFrac: 0.118, hFrac: 0.135, alpha: 0.46, rot: -0.08, flipX: false }
+            { id: 5, name: '벽난로 속 도자기 인형', sprite: 'porcelain_doll', x: 0.928, y: 0.580, r: 0.072, wFrac: 0.125, hFrac: 0.145, alpha: 0.58, rot: -0.05, flipX: false }
           ]
         },
         {
@@ -326,7 +326,7 @@
           spots: [
             { id: 6,  name: '창문 너머 서리 유령',     sprite: 'ghost',    x: 0.135, y: 0.285, r: 0.074, wFrac: 0.130, hFrac: 0.150, alpha: 0.44, rot: 0.05,  flipX: false },
             { id: 7,  name: '커튼 틈새 서리 좀비',     sprite: 'zombie_a', x: 0.568, y: 0.258, r: 0.072, wFrac: 0.125, hFrac: 0.145, alpha: 0.48, rot: -0.04, flipX: false },
-            { id: 8,  name: '액자 속 목 꺾인 인형',    sprite: 'doll',     x: 0.895, y: 0.145, r: 0.072, wFrac: 0.125, hFrac: 0.145, alpha: 0.48, rot: 0.08,  flipX: true  },
+            { id: 8,  name: '액자 속 도자기 인형',      sprite: 'porcelain_doll', x: 0.895, y: 0.145, r: 0.072, wFrac: 0.130, hFrac: 0.148, alpha: 0.62, rot: 0.04,  flipX: true  },
             { id: 9,  name: '벽난로 연기 속 대악령',   sprite: 'boss',     x: 0.905, y: 0.435, r: 0.072, wFrac: 0.130, hFrac: 0.148, alpha: 0.46, rot: -0.06, flipX: false },
             { id: 10, name: '식탁 아래 뻗는 손 좀비',  sprite: 'zombie_b', x: 0.195, y: 0.785, r: 0.074, wFrac: 0.135, hFrac: 0.150, alpha: 0.48, rot: 0.16,  flipX: false }
           ]
@@ -619,34 +619,37 @@
         });
       }
 
-      function buildSpiritLumaSprite(img) {
+      function buildSpiritLumaSprite(img, crop = [0.14, 0.04, 0.72, 0.78], boostContrast = false) {
         if (!img) return null;
         const size = 256;
         const off = document.createElement('canvas');
         off.width = size;
         off.height = size;
         const octx = off.getContext('2d');
-        // 얼굴 중심부 크롭
-        octx.drawImage(img, img.width * 0.14, img.height * 0.04, img.width * 0.72, img.height * 0.78, 0, 0, size, size);
+        // 지정 영역(기본 얼굴 중심부) 크롭
+        const [cx0, cy0, cw0, ch0] = crop;
+        octx.drawImage(img, img.width * cx0, img.height * cy0, img.width * cw0, img.height * ch0, 0, 0, size, size);
         try {
           const imgData = octx.getImageData(0, 0, size, size);
           const d = imgData.data;
           const cx = size * 0.5;
-          const cy = size * 0.48;
+          const cy = size * (boostContrast ? 0.5 : 0.48);
           for (let y = 0; y < size; y++) {
             for (let x = 0; x < size; x++) {
               const i = (y * size + x) * 4;
               // 순수 명도(Luminance) 계산 — 채도 완전 제거 후 고딕 유화 톤 미세 일치
               const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              const nx = (x - cx) / (size * 0.44);
-              const ny = (y - cy) / (size * 0.48);
+              const nx = (x - cx) / (size * (boostContrast ? 0.45 : 0.44));
+              const ny = (y - cy) / (size * (boostContrast ? 0.47 : 0.48));
               const radial = Math.max(0, 1 - (nx * nx + ny * ny));
-              const feather = Math.pow(radial, 1.35);
+              const feather = Math.pow(radial, boostContrast ? 1.25 : 1.35);
               // 검은 배경만 투명화하고 이목구비 명도 대비를 또렷하게 보존
-              const lumaAlpha = Math.max(0, Math.min(1, (lum - 14) / 140));
-              const boosted = Math.min(255, lum * 1.15);
-              d[i]     = Math.min(255, boosted * 0.96);
-              d[i + 1] = Math.min(255, boosted * 0.93);
+              const lumaAlpha = boostContrast
+                ? Math.max(0, Math.min(1, (lum - 16) / 115))
+                : Math.max(0, Math.min(1, (lum - 14) / 140));
+              const boosted = Math.min(255, lum * (boostContrast ? 1.25 : 1.15));
+              d[i]     = Math.min(255, boosted * (boostContrast ? 0.98 : 0.96));
+              d[i + 1] = Math.min(255, boosted * (boostContrast ? 0.94 : 0.93));
               d[i + 2] = Math.min(255, boosted * 0.88);
               d[i + 3] = Math.round(255 * lumaAlpha * feather);
             }
@@ -1256,13 +1259,13 @@
       const cfgIntensity = document.getElementById('cfg-intensity');
       const cfgIntensityVal = document.getElementById('cfg-intensity-val');
       cfgIntensity.addEventListener('input', () => {
-        cfgIntensityVal.textContent = Number(cfgIntensity.value).toFixed(1);
+        cfgIntensityVal.textContent = Number(cfgIntensity.value).toFixed(2);
       });
       document.getElementById('staff-cfg-btn').addEventListener('click', () => {
         document.getElementById('cfg-login-pw').value = loginPassword;
         document.getElementById('cfg-box-code').value = finalBoxCode;
         cfgIntensity.value = String(spiritIntensity);
-        cfgIntensityVal.textContent = spiritIntensity.toFixed(1);
+        cfgIntensityVal.textContent = spiritIntensity.toFixed(2);
         cfgModal.classList.remove('hidden');
         cfgModal.classList.add('flex');
       });
@@ -1281,7 +1284,7 @@
         document.getElementById('cfg-login-pw').value = loginPassword;
         document.getElementById('cfg-box-code').value = finalBoxCode;
         cfgIntensity.value = String(spiritIntensity);
-        cfgIntensityVal.textContent = spiritIntensity.toFixed(1);
+        cfgIntensityVal.textContent = spiritIntensity.toFixed(2);
         document.getElementById('final-box-code').textContent = finalBoxCode;
         if (!screenDiff.classList.contains('hidden')) renderDiffCanvases();
       });
@@ -1306,8 +1309,9 @@
         loadImage('assets/zombie_scare_b.jpg'),
         loadImage('assets/marker_07.jpg'),
         loadImage('assets/marker_09.jpg'),
-        loadImage('assets/marker_10.jpg')
-      ]).then(([pImg1, pImg2, sImg, zA, zB, bossImg, dollImg, angelImg]) => {
+        loadImage('assets/marker_10.jpg'),
+        loadImage('assets/marker_02.jpg')
+      ]).then(([pImg1, pImg2, sImg, zA, zB, bossImg, dollImg, angelImg, porcelainDollImg]) => {
         portraitImg = pImg1;
         stageImages.stage1 = pImg1;
         stageImages.stage2 = pImg2 || pImg1;
@@ -1324,6 +1328,7 @@
         spiritSprites.zombie_b = buildSpiritLumaSprite(zB);
         spiritSprites.boss = buildSpiritLumaSprite(bossImg);
         spiritSprites.doll = buildSpiritLumaSprite(dollImg);
+        spiritSprites.porcelain_doll = buildSpiritLumaSprite(porcelainDollImg || dollImg, [0.41, 0.01, 0.23, 0.22], true);
         spiritSprites.angel = buildSpiritLumaSprite(angelImg);
         showLoginScreen();
 
