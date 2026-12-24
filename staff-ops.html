@@ -262,7 +262,7 @@
           room3: { pin: '48262' },
           room4: { pin: '674285' }
         },
-        pcTerminal: { password: 'GHOST', finalSafeCode: '0770' },
+        pcTerminal: { password: 'GHOST', finalSafeCode: '770' },
         operations: { startTime: '13:00', turnoverMinutes: 10, maxTeams: 6 }
       };
 
@@ -273,7 +273,7 @@
         '소파 앞 테이블 [모형책] 속 입장폰 잠금 화면 & 옆 [책 모형 금고] 간식·도장·잠금 확인',
         '책장 속 태블릿 4대 제자리 배치 & 3×3 할로윈 캔들 18개 불빛(9개 ON · 9개 OFF · 2/4/6번 오른쪽 초 ON) 정상 점등 확인',
         '2×2 탈의실 커튼 정리 & 벽면 그림/표식 상태 확인',
-        '좌측 하단 PC 터미널 초기 로그인(GHOST) & PC 옆 키 보관함(0770 · 열쇠 투입·잠금) 확인',
+        '좌측 하단 PC 터미널 초기 로그인(GHOST) & PC 옆 키 보관함(770 · 열쇠 투입·잠금) 확인',
         '스피커 배경음 볼륨 & 관리자 태블릿 6대 기기 리셋 상태 확인',
         '이전 팀 분실물 확인 & 스태프 출구 체험 완료 도장 준비'
       ];
@@ -857,7 +857,7 @@
       const r = CFG.rooms || {};
       document.getElementById('cs-pins').textContent = [r.room1, r.room2, r.room3, r.room4].map((x, i) => `방${i + 1}:${x ? x.pin : '-'}`).join(' / ');
       document.getElementById('cs-pc').textContent = (CFG.pcTerminal && CFG.pcTerminal.password) || 'GHOST';
-      document.getElementById('cs-safe').textContent = (CFG.pcTerminal && CFG.pcTerminal.finalSafeCode) || '0770';
+      document.getElementById('cs-safe').textContent = (CFG.pcTerminal && CFG.pcTerminal.finalSafeCode) || '770';
       document.getElementById('cs-staff').textContent = (CFG.system && CFG.system.staffPin) || '0000';
 
       document.getElementById('btn-toggle-cheat').addEventListener('click', () => {

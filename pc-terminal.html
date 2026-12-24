@@ -210,7 +210,7 @@
     </div>
   </main>
 
-  <!-- 3단계: 최종 해독 성공 (PC 옆 키 보관함 0770 열쇠 → 시작 테이블 책 모형 금고 안내) -->
+  <!-- 3단계: 최종 해독 성공 (PC 옆 키 보관함 770 열쇠 → 시작 테이블 책 모형 금고 안내) -->
   <main id="screen-clear" class="relative z-10 flex-1 flex items-center justify-center p-6 hidden">
     <div class="max-w-lg w-full bg-gradient-to-b from-[#1a1019]/95 to-[#09050e]/95 border-2 border-amber-400/70 rounded-3xl p-8 text-center shadow-[0_0_70px_rgba(251,191,36,0.3)] space-y-5">
       <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black">
@@ -218,15 +218,15 @@
       </div>
       <h2 id="final-title" class="title-font text-4xl text-white">저주의 그림 봉인 완료!</h2>
       <p id="final-subtitle" class="serif-font text-sm text-amber-100/90 leading-relaxed">
-        PC 바로 옆 작은 <strong>키 보관함</strong>에 아래 4자리 암호를 입력해 열쇠를 꺼낸 뒤,<br>
+        PC 바로 옆 작은 <strong>키 보관함</strong>에 아래 3자리 암호를 입력해 열쇠를 꺼낸 뒤,<br>
         처음 시작했던 <strong>소파 앞 테이블의 [책 모형 금고]</strong>를 여세요!
       </p>
 
       <div class="py-5 px-6 rounded-2xl bg-gradient-to-r from-amber-950/95 via-red-950/95 to-amber-950/95 border-2 border-amber-400 shadow-2xl">
-        <div class="text-xs font-bold text-amber-300 tracking-widest">🔑 PC 바로 옆 키 보관함 암호 (4자리)</div>
-        <div id="final-box-code" class="title-font text-6xl text-white tracking-[0.28em] mt-2">0770</div>
+        <div class="text-xs font-bold text-amber-300 tracking-widest">🔑 PC 바로 옆 키 보관함 암호 (3자리)</div>
+        <div id="final-box-code" class="title-font text-6xl text-white tracking-[0.28em] mt-2">770</div>
         <div id="stamp-success-guide" class="text-xs text-amber-100 mt-3 leading-relaxed">
-          🔑 PC 옆 키 보관함[0770] 열쇠 획득 → 📖 시작 테이블 책 모형 금고 개봉 → 🏆 탈출 성공 스탬프 + 🪙 금화 초콜릿 &amp; 🍬 젤리!
+          🔑 PC 옆 키 보관함[770] 열쇠 획득 → 📖 시작 테이블 책 모형 금고 개봉 → 🏆 탈출 성공 스탬프 + 🪙 금화 초콜릿 &amp; 🍬 젤리!
         </div>
       </div>
 
@@ -244,7 +244,7 @@
           <input id="cfg-login-pw" type="text" class="w-full bg-black border border-slate-600 rounded-xl px-3 py-2 text-white font-mono font-bold uppercase" />
         </div>
         <div>
-          <label class="block text-slate-300 font-bold mb-1">PC 옆 키 보관함 암호 (4자리)</label>
+          <label class="block text-slate-300 font-bold mb-1">PC 옆 키 보관함 암호 (3자리)</label>
           <input id="cfg-box-code" type="text" class="w-full bg-black border border-slate-600 rounded-xl px-3 py-2 text-white font-mono font-bold" />
         </div>
         <div>
@@ -284,7 +284,7 @@
       const PCCFG = GCFG.pcTerminal || {};
 
       let loginPassword = (localStorage.getItem('sn_pc_pw_v2') || PCCFG.password || 'GHOST').toUpperCase();
-      let finalBoxCode = localStorage.getItem('sn_box_code_v3') || PCCFG.finalSafeCode || '0770';
+      let finalBoxCode = localStorage.getItem('sn_box_code_v4') || PCCFG.finalSafeCode || '770';
       let spiritIntensity = Number(localStorage.getItem('sn_spirit_int_v1') || PCCFG.spiritIntensity || 1.0);
       if (!Number.isFinite(spiritIntensity)) spiritIntensity = 1.0;
 
@@ -1303,9 +1303,10 @@
         localStorage.removeItem('sn_pc_pw_v2');
         localStorage.removeItem('sn_box_code_v2');
         localStorage.removeItem('sn_box_code_v3');
+        localStorage.removeItem('sn_box_code_v4');
         localStorage.removeItem('sn_spirit_int_v1');
         loginPassword = (PCCFG.password || 'GHOST').toUpperCase();
-        finalBoxCode = PCCFG.finalSafeCode || '0770';
+        finalBoxCode = PCCFG.finalSafeCode || '770';
         spiritIntensity = Number(PCCFG.spiritIntensity || 1.0);
         document.getElementById('cfg-login-pw').value = loginPassword;
         document.getElementById('cfg-box-code').value = finalBoxCode;
@@ -1319,7 +1320,7 @@
         const nb = document.getElementById('cfg-box-code').value.trim();
         const ni = Number(cfgIntensity.value);
         if (np) { loginPassword = np; localStorage.setItem('sn_pc_pw_v2', np); }
-        if (nb) { finalBoxCode = nb; localStorage.setItem('sn_box_code_v3', nb); }
+        if (nb) { finalBoxCode = nb; localStorage.setItem('sn_box_code_v4', nb); }
         if (Number.isFinite(ni)) { spiritIntensity = ni; localStorage.setItem('sn_spirit_int_v1', String(ni)); }
         document.getElementById('final-box-code').textContent = finalBoxCode;
         if (!screenDiff.classList.contains('hidden')) renderDiffCanvases();

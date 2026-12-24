@@ -135,7 +135,7 @@
         { id: 'tabs',   label: '📚 책장 태블릿 4대 (탭 S6 Lite)', way: '① 입장코드 [0202] → ② 사칙연산 3~6자리 (1분30초 힌트)' },
         { id: 'booths', label: '🚪 커튼 탈의실 4칸 3단계 AR', way: '무기(“뒤돌지마”) → ①도망(100~250회) → ②2mm타이밍 → ③사격전 → G·H·O·S·T' },
         { id: 'pc',     label: '💻 좌측 하단 21" PC 터미널', way: '로그인 [GHOST] → 대형 양분할 틀린그림 2장(숨은 유령 10곳)' },
-        { id: 'safe',   label: '🔑 PC 옆 키 보관함 → 📖 시작 테이블 책 금고', way: '키 보관함 [0770] 열쇠 → 소파 앞 책 금고 (스탬프·금화초콜릿·젤리!)' }
+        { id: 'safe',   label: '🔑 PC 옆 키 보관함 → 📖 시작 테이블 책 금고', way: '키 보관함 [770] 열쇠 → 소파 앞 책 금고 (스탬프·금화초콜릿·젤리!)' }
       ];
 
       // markers.html의 최신 명판 제목 8종과 100% 동기화
@@ -256,7 +256,7 @@
                       <div>① 3×3 촛불 18개(“하나면 누워 가고, 둘이면 서서 가라”)로 패턴 해제</div>
                       <div>② 책장 속 태블릿 4대(1인 1대) 입장코드 + 숫자 암호 풀기</div>
                       <div>③ 탈의실 4칸 AR 무기 장착 → 문쪽 괴물 퇴치(알파벳 5글자)</div>
-                      <div>④ 좌측 하단 PC 로그인 → 틀린그림 5곳 → 키 보관함 [0770] → 책 금고!</div>
+                      <div>④ 좌측 하단 PC 로그인 → 틀린그림 2장(10곳) → 키 보관함 [770] → 책 금고!</div>
                     </div>
                     <div class="p-2 rounded-xl border border-[var(--error)] bg-[var(--card)] text-[11px] text-[var(--error)] font-bold">
                       ⚠️ 뛰지 않기 · 기기 소중히 · 5회 오답=1분 잠금 / 10회=실패 (1분 30초 자동 힌트)
@@ -653,19 +653,19 @@
           hudDev: '좌측 하단 PC',
           hudAlpha: () => 'GHOST',
           unlocked: ['entry', 'tabs', 'booths', 'pc'],
-          title: '21인치 전체화면 양분할 심령사진 2장(숨은 유령 10곳) 봉인 → PC 옆 키 보관함 [0770]!',
+          title: '21인치 전체화면 양분할 심령사진 2장(숨은 유령 10곳) 봉인 → PC 옆 키 보관함 [770]!',
           desc: '1장 《웃는 가족 초상화》(5곳) + 2장 《빈 의자의 심야 만찬》(5곳) = 총 10곳에 점프스케어 유령 6종이 곳곳에 숨어 있습니다! 수동 힌트 버튼 없이 1분 30초 경과 시 자동으로 힌트 팝업이 뜹니다.',
-          offline: '4명이 21인치 대형 화면을 함께 보며 2장의 어두운 구석에 숨은 유령 10곳을 찾아 봉인하면 PC 옆 키 보관함 4자리 암호 [0770]이 공개됩니다.',
+          offline: '4명이 21인치 대형 화면을 함께 보며 2장의 어두운 구석에 숨은 유령 10곳을 찾아 봉인하면 PC 옆 키 보관함 3자리 암호 [770]이 공개됩니다.',
           render(el, next) {
             const spots = [
               { name: '[1/2장] 벽면 그림 속 서리 유령', hint: '1번째 그림 왼쪽 위 벽면 그림 안쪽!' },
               { name: '[1/2장] 부모님 사이 서리 좀비', hint: '1번째 그림 부모님 머리 사이 어두운 틈!' },
               { name: '[1/2장] 트리 뒤 석조 천사', hint: '1번째 그림 트리 오른쪽 뒤 어두운 틈!' },
               { name: '[1/2장] 어깨 위 뻗는 손 좀비', hint: '1번째 그림 남자아이 오른쪽 어깨 위!' },
-              { name: '[1/2장] 벽난로 속 목 꺾인 인형', hint: '1번째 그림 오른쪽 끝 벽난로 아궁이!' },
+              { name: '[1/2장] 벽난로 속 도자기 인형', hint: '1번째 그림 오른쪽 끝 벽난로 아궁이!' },
               { name: '[2/2장] 창문 너머 서리 유령', hint: '2번째 그림 왼쪽 서리 창문 유리 너머!' },
               { name: '[2/2장] 커튼 틈새 서리 좀비', hint: '2번째 그림 가운데 두 촛대 사이 커튼 틈!' },
-              { name: '[2/2장] 액자 속 목 꺾인 인형', hint: '2번째 그림 오른쪽 위 어두운 액자 안쪽!' },
+              { name: '[2/2장] 액자 속 도자기 인형', hint: '2번째 그림 오른쪽 위 어두운 액자 안쪽!' },
               { name: '[2/2장] 벽난로 연기 속 대악령', hint: '2번째 그림 오른쪽 벽난로 연기 너머!' },
               { name: '[2/2장] 식탁 아래 뻗는 손 좀비', hint: '2번째 그림 왼쪽 아래 식탁 밑 그림자!' }
             ];
@@ -703,10 +703,10 @@
 
                   ${found.size === 10 ? `
                     <div class="p-3 rounded-xl border-2 border-[var(--success)] bg-[var(--card)] text-center space-y-1">
-                      <div class="text-xs font-bold text-[var(--success)]">✨ 2장 10곳 봉인 완료! PC 바로 옆 키 보관함 4자리 암호 공개!</div>
-                      <div class="text-2xl font-mono font-bold tracking-[0.3em] text-[var(--warning)]">0 7 7 0</div>
+                      <div class="text-xs font-bold text-[var(--success)]">✨ 2장 10곳 봉인 완료! PC 바로 옆 키 보관함 3자리 암호 공개!</div>
+                      <div class="text-2xl font-mono font-bold tracking-[0.3em] text-[var(--warning)]">7 7 0</div>
                     </div>
-                    <button id="go-next" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🔑 PC 옆 키 보관함 [0770] → 시작 테이블 책 금고 열기 →</button>
+                    <button id="go-next" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🔑 PC 옆 키 보관함 [770] → 시작 테이블 책 금고 열기 →</button>
                   ` : `
                     <button id="auto-diff" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--card)]">⚡ 2장 10곳 모두 봉인한 상태로 넘어가기</button>
                   `}
@@ -738,14 +738,14 @@
           tab: '6. 키 보관함 & 책 금고',
           rangeFrac: [0.90, 1.0],
           zone: 'PC 옆 키 보관함 → 소파 앞 시작 테이블 책 모형 금고',
-          devTitle: '🔑 키 보관함 [0770] 열쇠 → 📖 시작 테이블 책 모형 금고 개봉!',
+          devTitle: '🔑 키 보관함 [770] 열쇠 → 📖 시작 테이블 책 모형 금고 개봉!',
           devBadge: 'KEY BOX & BOOK SAFE',
           hudDev: '키 보관함 & 책 금고',
-          hudAlpha: () => '0770',
+          hudAlpha: () => '770',
           unlocked: ['entry', 'tabs', 'booths', 'pc', 'safe'],
-          title: '키 보관함 [0770] 열쇠 획득 → 시작 테이블 책 금고 개봉 & 도장!',
-          desc: 'PC 바로 옆 작은 키 보관함에 [0770]을 입력해 열쇠를 꺼낸 뒤, 처음 시작했던 소파 앞 테이블의 [책 모형 금고]를 엽니다! 🏆 탈출 성공 스탬프와 🪙 금화 초콜릿 · 🍬 젤리를 챙겨 퇴장합니다!',
-          offline: '체험 종료 후 모든 기기는 자동 초기화되며, 선생님은 PC 옆 키 보관함(열쇠 투입·0770 잠금) + 시작 테이블 책 금고(간식·도장 보충·잠금) + 태블릿·모형책 원위치만 하면 다음 팀 바로 입장 가능합니다!',
+          title: '키 보관함 [770] 열쇠 획득 → 시작 테이블 책 금고 개봉 & 도장!',
+          desc: 'PC 바로 옆 작은 키 보관함에 [770]을 입력해 열쇠를 꺼낸 뒤, 처음 시작했던 소파 앞 테이블의 [책 모형 금고]를 엽니다! 🏆 탈출 성공 스탬프와 🪙 금화 초콜릿 · 🍬 젤리를 챙겨 퇴장합니다!',
+          offline: '체험 종료 후 모든 기기는 자동 초기화되며, 선생님은 PC 옆 키 보관함(열쇠 투입·770 잠금) + 시작 테이블 책 금고(간식·도장 보충·잠금) + 태블릿·모형책 원위치만 하면 다음 팀 바로 입장 가능합니다!',
           render(el) {
             let opened = false;
             const draw = () => {
@@ -754,9 +754,9 @@
                   ${!opened ? `
                     <div class="text-5xl">🔑📖</div>
                     <h3 class="text-base font-bold">PC 옆 키 보관함 → 시작 테이블 책 모형 금고</h3>
-                    <p class="text-xs text-[var(--muted-foreground)]">PC 옆 작은 키 보관함에 <strong class="font-mono text-[var(--warning)]">[ 0 7 7 0 ]</strong> 입력 → 열쇠를 꺼내 <strong>소파 앞 시작 테이블의 책 모형 금고</strong>를 여세요!</p>
+                    <p class="text-xs text-[var(--muted-foreground)]">PC 옆 작은 키 보관함에 <strong class="font-mono text-[var(--warning)]">[ 7 7 0 ]</strong> 입력 → 열쇠를 꺼내 <strong>소파 앞 시작 테이블의 책 모형 금고</strong>를 여세요!</p>
                     <button id="open-safe" type="button" class="w-full py-3 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">
-                      🔓 키 보관함 [0770] 열쇠로 책 모형 금고 개봉하기!
+                      🔓 키 보관함 [770] 열쇠로 책 모형 금고 개봉하기!
                     </button>
                   ` : `
                     <div class="p-4 rounded-2xl border-2 border-[var(--success)] bg-[var(--card)] space-y-2">
@@ -776,7 +776,7 @@
                       </div>
                     </div>
                     <div class="text-xs text-[var(--muted-foreground)]">
-                      ⏱ 스태프 1인 리셋: 모든 웹 기기 ${courseMinutes}분 자동 초기화 + PC 옆 키 보관함(0770) & 시작 테이블 책 금고 재잠금!
+                      ⏱ 스태프 1인 리셋: 모든 웹 기기 ${courseMinutes}분 자동 초기화 + PC 옆 키 보관함(770) & 시작 테이블 책 금고 재잠금!
                     </div>
                   `}
                 </div>
