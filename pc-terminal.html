@@ -86,16 +86,13 @@
   <!-- 상단 고정 바 (슬림화: 21인치 PC 한 화면 최적화) -->
   <header class="relative z-20 px-4 py-2 bg-black/85 border-b border-red-900/50 flex flex-wrap items-center justify-between gap-2 shrink-0">
     <div class="flex items-center gap-2.5 flex-wrap">
-      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-red-950 border border-red-500/60 text-red-300">PC TERMINAL</span>
+      <span id="pc-terminal-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-red-950 border border-red-500/60 text-red-300 select-none">PC TERMINAL</span>
       <span id="header-title" class="title-font text-lg sm:text-xl text-amber-200 tracking-wide">사일런트 나이트: 버려진 성에서의 하룻밤</span>
       <span id="pc-auto-reset-pill" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-950/90 border border-amber-400/50 text-amber-200">
         ⏱ 자동 리셋 10:00
       </span>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <a href="./device-hub.html" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 text-xs font-bold">
-        🏠 목록
-      </a>
       <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/95 border border-red-500/40">
         <button id="ambient-toggle-btn" type="button" class="px-2.5 py-0.5 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-black transition">
           🔊 스피커 배경음 켜기
@@ -106,14 +103,8 @@
         </select>
         <input id="pc-bgm-volume" type="range" min="0" max="100" value="70" title="배경음 볼륨" class="w-16 accent-amber-400">
       </div>
-      <button id="staff-cfg-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold">
-        ⚙️ 스태프 설정
-      </button>
       <button id="fullscreen-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-xs font-bold">
         ⛶ 전체화면
-      </button>
-      <button id="relock-btn" type="button" class="px-3 py-1.5 rounded-lg bg-red-950 hover:bg-red-900 border border-red-500/50 text-red-200 text-xs font-bold hidden">
-        🔒 다음 팀 잠금 초기화
       </button>
       <audio id="pc-bgm-audio" src="./assets/bgm_silent_night_musicbox.wav" loop preload="auto"></audio>
     </div>
@@ -240,10 +231,6 @@
       </div>
 
       <div id="clear-stats" class="text-xs text-slate-300 font-mono"></div>
-
-      <button id="clear-relock-btn" type="button" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-600 text-slate-200 font-black text-sm transition">
-        🔄 다음 팀을 위해 PC 터미널 다시 잠그기 (RESET)
-      </button>
     </div>
   </main>
 
@@ -275,6 +262,14 @@
         <button id="cfg-reset-default-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 text-xs font-bold">기본값 복원</button>
         <button id="cfg-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">취소</button>
         <button id="cfg-save-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black">저장 적용</button>
+      </div>
+      <div class="pt-2 border-t border-slate-800 flex gap-2">
+        <button id="cfg-relock-now-btn" type="button" class="flex-1 py-2 rounded-xl bg-red-950 hover:bg-red-900 border border-red-500/60 text-red-200 text-xs font-black">
+          🔒 다음 팀 잠금 초기화
+        </button>
+        <a href="./device-hub.html" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 text-xs font-bold">
+          🏠 허브
+        </a>
       </div>
     </div>
   </div>
@@ -1138,7 +1133,7 @@
         screenLogin.classList.remove('hidden');
         screenDiff.classList.add('hidden');
         screenClear.classList.add('hidden');
-        relockBtn.classList.add('hidden');
+        if (relockBtn) relockBtn.classList.add('hidden');
         pcHintArmedMode = null;
       }
 
@@ -1154,7 +1149,7 @@
         screenLogin.classList.add('hidden');
         screenDiff.classList.remove('hidden');
         screenClear.classList.add('hidden');
-        relockBtn.classList.remove('hidden');
+        if (relockBtn) relockBtn.classList.remove('hidden');
         renderDiffCanvases();
         updateDiffStatusUI();
         startPcAutoReset();
@@ -1168,7 +1163,7 @@
         screenLogin.classList.add('hidden');
         screenDiff.classList.add('hidden');
         screenClear.classList.remove('hidden');
-        relockBtn.classList.remove('hidden');
+        if (relockBtn) relockBtn.classList.remove('hidden');
         document.getElementById('final-box-code').textContent = finalBoxCode;
         document.getElementById('clear-stats').textContent = `저주받은 그림 2장 · 숨은 유령 ${getTotalSpotsCount()}/${getTotalSpotsCount()} 봉인 완료 · 오답 원혼 반응 ${missCount}회`;
       }
@@ -1196,7 +1191,7 @@
             document.getElementById('login-submit-btn').disabled = true;
             pcLockoutBox.classList.add('hidden');
             pcFailedBox.classList.remove('hidden');
-            relockBtn.classList.remove('hidden');
+            if (relockBtn) relockBtn.classList.remove('hidden');
             startPcAutoReset();
           } else if (loginFails % per === 0) {
             pcLockoutLeft = lockSec;
@@ -1222,8 +1217,9 @@
         }
       });
 
-      relockBtn.addEventListener('click', showLoginScreen);
-      document.getElementById('clear-relock-btn').addEventListener('click', showLoginScreen);
+      if (relockBtn) relockBtn.addEventListener('click', showLoginScreen);
+      const clearRelockBtn = document.getElementById('clear-relock-btn');
+      if (clearRelockBtn) clearRelockBtn.addEventListener('click', showLoginScreen);
 
       document.getElementById('fullscreen-btn').addEventListener('click', () => {
         if (!document.fullscreenElement) {
@@ -1261,14 +1257,44 @@
       cfgIntensity.addEventListener('input', () => {
         cfgIntensityVal.textContent = Number(cfgIntensity.value).toFixed(2);
       });
-      document.getElementById('staff-cfg-btn').addEventListener('click', () => {
+      function openStaffCfgModal() {
         document.getElementById('cfg-login-pw').value = loginPassword;
         document.getElementById('cfg-box-code').value = finalBoxCode;
         cfgIntensity.value = String(spiritIntensity);
         cfgIntensityVal.textContent = spiritIntensity.toFixed(2);
         cfgModal.classList.remove('hidden');
         cfgModal.classList.add('flex');
+      }
+      // 숨김 스태프 설정/초기화 진입: 좌측 상단 [PC TERMINAL] 배지 5회 연속 클릭 또는 Ctrl+Shift+S
+      const pcTermBadge = document.getElementById('pc-terminal-badge');
+      let pcSecretClicks = 0;
+      let pcSecretTimer = null;
+      if (pcTermBadge) {
+        pcTermBadge.addEventListener('click', () => {
+          pcSecretClicks += 1;
+          if (pcSecretTimer) clearTimeout(pcSecretTimer);
+          if (pcSecretClicks >= 5) {
+            pcSecretClicks = 0;
+            openStaffCfgModal();
+          } else {
+            pcSecretTimer = setTimeout(() => { pcSecretClicks = 0; }, 2500);
+          }
+        });
+      }
+      window.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          openStaffCfgModal();
+        }
       });
+      const cfgRelockNow = document.getElementById('cfg-relock-now-btn');
+      if (cfgRelockNow) {
+        cfgRelockNow.addEventListener('click', () => {
+          cfgModal.classList.add('hidden');
+          cfgModal.classList.remove('flex');
+          showLoginScreen();
+        });
+      }
       document.getElementById('cfg-cancel-btn').addEventListener('click', () => {
         cfgModal.classList.add('hidden');
         cfgModal.classList.remove('flex');

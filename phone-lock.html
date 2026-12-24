@@ -111,14 +111,8 @@
       </span>
     </div>
     <div class="flex items-center gap-1">
-      <a href="./device-hub.html" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 text-[11px] font-bold">
-        🏠 목록
-      </a>
       <button id="btn-fullscreen" type="button" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-[11px] font-bold">
         ⛶ 전체
-      </button>
-      <button id="btn-staff-reset" type="button" class="px-2 py-1 rounded-lg bg-red-950 hover:bg-red-900 border border-red-500/50 text-red-200 text-[11px] font-bold">
-        🔄 리셋
       </button>
     </div>
   </header>
@@ -717,7 +711,21 @@
         });
       }
 
-      document.getElementById('btn-staff-reset').addEventListener('click', () => resetDevice(true));
+      // 숨김 스태프 리셋: 좌측 상단 기기 배지(#device-badge) 2.5초 내 5회 연속 터치 시 PIN 확인 후 리셋
+      let secretTapCount = 0;
+      let secretTapTimer = null;
+      if (elBadge) {
+        elBadge.addEventListener('click', () => {
+          secretTapCount += 1;
+          if (secretTapTimer) clearTimeout(secretTapTimer);
+          if (secretTapCount >= 5) {
+            secretTapCount = 0;
+            resetDevice(true);
+          } else {
+            secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2500);
+          }
+        });
+      }
       document.getElementById('hint-close').addEventListener('click', hideHintBanner);
       document.getElementById('hint-ok').addEventListener('click', hideHintBanner);
       document.getElementById('btn-fullscreen').addEventListener('click', () => {

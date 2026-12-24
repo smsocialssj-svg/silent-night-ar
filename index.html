@@ -482,9 +482,6 @@
         <button id="start-btn" class="w-full btn-crimson-glow bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white font-black text-base sm:text-lg px-8 py-3.5 rounded-2xl border border-amber-300/50 shadow-xl transition transform active:scale-95">
           🕯️ 버려진 성 입장하기 (START)
         </button>
-        <p class="text-[11px] text-slate-400 text-center">
-          <a href="./device-hub.html" class="text-emerald-300 font-bold underline hover:text-emerald-200">🏠 초기 목록(허브)</a> · <a href="markers.html" target="_blank" class="text-amber-300 underline hover:text-amber-200">인쇄 마커 24종</a> · <a href="pc-terminal.html" target="_blank" class="text-sky-300 underline hover:text-sky-200">PC 터미널</a>
-        </p>
       </div>
     </div>
   </div>
@@ -4478,7 +4475,12 @@
         setVisualTheme('theme-warm-gallery');
         hudTop.classList.remove('hidden');
         objectiveBar.classList.remove('hidden');
-        demoPanelWrap.classList.remove('hidden');
+        // 실전 학생용 방 태블릿(?room=1~4)에서는 시연용 그림 스캔 패널 숨김 (자유 시연 모드에서만 표시)
+        if (!ACTIVE_ROOM_WALLS) {
+          demoPanelWrap.classList.remove('hidden');
+        } else {
+          demoPanelWrap.classList.add('hidden');
+        }
         hudBottom.classList.add('hidden');
         crosshairContainer.classList.add('hidden');
 
@@ -4911,29 +4913,16 @@
         </div>
 
         <div id="rk-status" class="text-[11px] font-bold text-red-400 min-h-[16px]"></div>
-
-        <div class="pt-1 flex items-center justify-center gap-3">
-          <a href="./device-hub.html" class="text-[11px] text-emerald-400 hover:text-emerald-300 underline font-bold">
-            🏠 초기 목록(허브)
-          </a>
-          <span class="text-slate-700">|</span>
-          <button id="rk-staff-unlock" type="button" class="text-[11px] text-slate-500 hover:text-slate-300 underline">
-            ⚙️ 스태프 초기화
-          </button>
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- 방 활성화 후 상단 컴팩트 바 (10분 자동 리셋 + 힌트 + 방 지령 + 초기 목록) -->
+  <!-- 방 활성화 후 상단 컴팩트 바 (학생용: 허브/초기화/스포일러 버튼 완전 제거!) -->
   <div id="room-floating-bar" class="hidden fixed top-2 left-1/2 -translate-x-1/2 z-[75] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/85 border border-amber-400/50 shadow-xl backdrop-blur-md text-[11px] font-bold">
-    <a href="./device-hub.html" class="px-2 py-0.5 rounded-full bg-emerald-950 border border-emerald-500/50 text-emerald-200">🏠 목록</a>
     <span id="rf-badge" class="text-amber-300 font-black">방①</span>
     <span class="text-slate-600">|</span>
     <span id="rf-reset-timer" class="font-mono text-emerald-300">⏱ 20:00</span>
     <button id="rf-bgm-btn" type="button" class="px-2 py-0.5 rounded-full bg-purple-950 border border-purple-400/50 text-purple-200">🔊 BGM</button>
-    <button id="rf-info-btn" type="button" class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-slate-200">📋 방 지령</button>
-    <button id="rf-reset-btn" type="button" class="px-2 py-0.5 rounded-full bg-red-950 border border-red-500/50 text-red-200">🔄</button>
   </div>
 
   <!-- 1분 30초 자동 힌트 / 방 지령 중앙 팝업 모달 (수동 힌트 버튼 제거 · 자동 팝업) -->
@@ -5188,13 +5177,6 @@
             : 'px-2 py-0.5 rounded-full bg-slate-900 border border-slate-600 text-slate-400';
         });
       }
-      document.getElementById('rf-info-btn').addEventListener('click', () => {
-        const list = (room.cardsSummary || []).map((c) => `• ${c}`).join('\n');
-        showToast(
-          `📋 ${room.themeTitle} (문 포함 4면 벽 ${room.cardCount}장)`,
-          `보상 알파벳: [${(room.rewardLetters || []).join(', ')}]\n${room.nextRoomLabel}: ${room.nextRoomPin}\n\n${list}`
-        );
-      });
       document.getElementById('rt-close').addEventListener('click', hideToast);
       document.getElementById('rt-ok').addEventListener('click', hideToast);
 
@@ -5204,8 +5186,24 @@
           window.location.reload();
         }
       }
-      document.getElementById('rf-reset-btn').addEventListener('click', staffReset);
-      document.getElementById('rk-staff-unlock').addEventListener('click', staffReset);
+      // 숨김 스태프 리셋: 방 배지(#rk-group 또는 #rf-badge)를 2.5초 내 5회 연속 터치 시 PIN 확인 후 초기화
+      function bindSecretReset(el) {
+        if (!el) return;
+        let cnt = 0;
+        let tid = null;
+        el.addEventListener('click', () => {
+          cnt += 1;
+          if (tid) clearTimeout(tid);
+          if (cnt >= 5) {
+            cnt = 0;
+            staffReset();
+          } else {
+            tid = setTimeout(() => { cnt = 0; }, 2500);
+          }
+        });
+      }
+      bindSecretReset(document.getElementById('rk-group'));
+      bindSecretReset(document.getElementById('rf-badge'));
 
       applyGateUI();
       updateAttempt();
