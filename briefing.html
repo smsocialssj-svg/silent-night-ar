@@ -7,11 +7,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./game-config.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
     body {
       background: radial-gradient(circle at 20% 0%, #24070e 0%, #07050c 55%, #040308 100%);
       color: #f8fafc;
       font-family: 'Noto Sans KR', sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .title-font { font-family: 'Black Han Sans', sans-serif; }
     .tab-btn-active {
@@ -24,10 +26,106 @@
       color: #cbd5e1;
       border-color: rgba(71, 85, 105, 0.7);
     }
+
+    /* B4 (257×364mm) / A4 (210×297mm) 코팅용 1장 안내문 포스터 시트 */
+    .b4-poster-sheet {
+      width: 241mm;
+      min-height: 348mm;
+      margin: 0 auto;
+      position: relative;
+      border-radius: 5mm;
+      padding: 8.5mm 9mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+      overflow: hidden;
+      font-family: var(--poster-font, 'MaruBuri', '마루 부리', 'Gowun Batang', serif);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    }
+    .b4-poster-sheet.size-a4 {
+      width: 194mm;
+      min-height: 281mm;
+      padding: 6mm 6.5mm;
+    }
+    .b4-poster-sheet.theme-dark {
+      background: radial-gradient(circle at 50% 10%, #2a101d 0%, #110814 55%, #08040c 100%);
+      color: #fef3c7;
+      border: 2.5px solid #f59e0b;
+    }
+    .b4-poster-sheet.theme-light {
+      background: radial-gradient(circle at 50% 10%, #fffcf3 0%, #f5ebd4 65%, #e8d8b7 100%);
+      color: #1f140d;
+      border: 2.5px solid #7f1d1d;
+    }
+    .b4-inner-frame {
+      position: absolute;
+      inset: 3.5mm;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 3mm;
+      pointer-events: none;
+    }
+    .b4-poster-sheet.theme-light .b4-inner-frame {
+      border-color: rgba(127, 29, 29, 0.4);
+    }
+    .b4-box {
+      border-radius: 3.5mm;
+      padding: 4mm 4.5mm;
+      position: relative;
+      z-index: 2;
+    }
+    .theme-dark .b4-box {
+      background: rgba(15, 8, 22, 0.84);
+      border: 1.5px solid rgba(245, 158, 11, 0.38);
+    }
+    .theme-light .b4-box {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(127, 29, 29, 0.32);
+    }
+    .theme-dark .b4-box-danger {
+      background: rgba(69, 10, 10, 0.46);
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+    }
+    .theme-light .b4-box-danger {
+      background: rgba(254, 242, 242, 0.92);
+      border: 1.5px solid rgba(185, 28, 28, 0.5);
+    }
+    .b4-poster-sheet.size-a4 .b4-scale-body {
+      font-size: 0.84em;
+    }
+
     @media print {
-      body { background: #fff !important; color: #111 !important; }
+      body {
+        background: #fff !important;
+        color: #111 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
       .no-print { display: none !important; }
-      .tab-panel { display: block !important; page-break-after: always; }
+      body.print-poster-only header,
+      body.print-poster-only #tab-notice,
+      body.print-poster-only #tab-flow,
+      body.print-poster-only #tab-script {
+        display: none !important;
+      }
+      body.print-poster-only #tab-poster {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body.print-poster-only .b4-poster-sheet {
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: avoid !important;
+      }
+      body:not(.print-poster-only) .tab-panel:not(#tab-poster) {
+        display: block !important;
+        page-break-after: always;
+      }
+      body:not(.print-poster-only) #tab-poster {
+        display: none !important;
+      }
       .card-surface {
         background: #fff !important;
         color: #111 !important;
@@ -35,6 +133,7 @@
       }
     }
   </style>
+  <style id="dynamic-page-style">@page { size: 257mm 364mm; margin: 8mm; }</style>
 </head>
 <body class="min-h-screen p-2.5 sm:p-4">
   <div class="max-w-6xl mx-auto space-y-3">
@@ -60,7 +159,7 @@
         <span id="bgm-vol-val" class="hidden">65%</span>
         <a id="bgm-download" href="./assets/bgm_silent_night_musicbox.wav" download class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 transition">💾</a>
         <button type="button" id="btn-fullscreen" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition">⛶ 전체</button>
-        <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition">🖨️</button>
+        <button type="button" id="btn-quick-b4" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500 hover:bg-amber-400 text-black transition">🖨️ B4 포스터</button>
       </div>
       <audio id="briefing-bgm" src="./assets/bgm_silent_night_musicbox.wav" loop preload="auto"></audio>
     </nav>
@@ -78,6 +177,7 @@
         <button type="button" data-tab="notice" class="tab-btn tab-btn-active py-2 px-3 rounded-xl border text-xs font-black transition">📢 1. 전체 안내문</button>
         <button type="button" data-tab="flow" class="tab-btn tab-btn-idle py-2 px-3 rounded-xl border text-xs font-black transition">🗺️ 2. 동선·배치도</button>
         <button type="button" data-tab="script" class="tab-btn tab-btn-idle py-2 px-3 rounded-xl border text-xs font-black transition">🎙️ 3. 1분 대본</button>
+        <button type="button" data-tab="poster" class="tab-btn tab-btn-idle py-2 px-3 rounded-xl border text-xs font-black transition">🖨️ 4. B4 포스터 (1장)</button>
       </div>
     </header>
 
@@ -116,19 +216,19 @@
           <ul class="space-y-1.5 text-xs text-slate-200 leading-relaxed">
             <li class="flex gap-2.5">
               <span class="text-amber-400 font-black">1.</span>
-              <span>부스에 입장하면 <strong>소파 앞 테이블 위에 놓인 「모형책」</strong>을 펼치는 순간 방탈출이 시작됩니다.</span>
+              <span>부스에 입장하면 <strong>소파 앞 테이블의 「모형책」</strong>을 펼치세요! 3×3 <strong>할로윈 촛불 18개</strong>의 불빛 규칙으로 입장폰 패턴을 풀면 태블릿 1차 입장코드가 열립니다.</span>
             </li>
             <li class="flex gap-2.5">
               <span class="text-amber-400 font-black">2.</span>
-              <span>9칸 책장에 숨겨진 <strong>태블릿 4대는 1인 1대씩</strong> 나누어 맡아 4개의 커튼 방으로 흩어져 임무를 수행하세요.</span>
+              <span>9칸 책장에 숨겨진 <strong>태블릿 4대는 1인 1대씩</strong> 나누어 맡아 입장코드와 숫자 규칙 암호를 풀고 4개의 커튼 방으로 들어가세요.</span>
             </li>
             <li class="flex gap-2.5">
               <span class="text-amber-400 font-black">3.</span>
-              <span>각 방의 AR 그림에는 <strong>무기 보급 그림, 좀비 함정 그림, 괴물 전투 그림</strong>이 섞여 있으며, 문 주변의 <strong>불길한 표식</strong>을 비추면 깜짝 놀랄 수 있으니 주의하세요!</span>
+              <span>각 방에서는 <strong>정면 벽(무기 봉인 미션)</strong>을 먼저 푼 뒤, <strong>좌측 또는 우측 벽의 5초 생존 시련</strong> 중 1곳 이상을 돌파해야 <strong>입구 문쪽 AR 보스전</strong>이 열립니다! (문 주변 소형 표식은 깜짝 주의!)</span>
             </li>
             <li class="flex gap-2.5">
               <span class="text-amber-400 font-black">4.</span>
-              <span>4개 방에서 얻은 <strong>영문 알파벳 5글자</strong>를 모아 컴퓨터(PC)에 입력하고, 심령사진 이상 현상 5곳을 찾아 <strong>최종 금고</strong>를 열면 탈출 성공!</span>
+              <span>4개 방에서 모은 <strong>영문 알파벳 5글자</strong>로 좌측 하단 PC에 로그인해 <strong>심령 틀린그림 2장(총 10곳)</strong>을 해독하세요! PC 옆 <strong>키 보관함 열쇠</strong>로 <strong>소파 앞 책 모형 금고</strong>를 열면 탈출 성공!</span>
             </li>
           </ul>
         </div>
@@ -142,7 +242,7 @@
             </li>
             <li class="flex gap-2.5">
               <span class="text-red-400 font-black">•</span>
-              <span><strong>소품·기기 소중히 다루기:</strong> 태블릿, 스마트폰, 커튼, 액자, 금고에 무리한 힘을 가하거나 떼어내지 마세요.</span>
+              <span><strong>촛불·소품·기기 손대지 않기:</strong> 3×3 촛불은 절대 만지거나 끄지 말고 눈으로만 확인하세요. 태블릿·커튼·액자·금고에 무리한 힘을 가하지 마세요.</span>
             </li>
             <li class="flex gap-2.5">
               <span class="text-red-400 font-black">•</span>
@@ -168,9 +268,9 @@
             <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-black text-xs font-black">STEP 1</span>
             <span class="text-2xl">📖📱</span>
           </div>
-          <h3 class="text-base font-black text-white">소파 앞 모형책 열기</h3>
+          <h3 class="text-base font-black text-white">소파 앞 모형책 &amp; 촛불 18개</h3>
           <p class="text-xs text-slate-300 leading-relaxed">
-            입장 후 <strong>소파 앞 테이블의 모형책</strong>을 펼치세요. 책 속 스마트폰의 잠금을 <strong>9칸 책장 단서</strong>로 풀면 태블릿 1차 입장코드를 얻습니다.
+            입장 후 <strong>소파 앞 테이블의 모형책</strong>을 펼치세요. 3×3 <strong>할로윈 촛불 18개</strong>의 불빛과 규칙을 해독해 입장폰 패턴을 풀면 태블릿 1차 입장코드를 얻습니다.
           </p>
         </div>
 
@@ -181,7 +281,7 @@
           </div>
           <h3 class="text-base font-black text-white">책장 태블릿 4대 해독</h3>
           <p class="text-xs text-slate-300 leading-relaxed">
-            <strong>9칸 책장에 꽂힌 태블릿 4대</strong>를 1인 1대씩 챙기세요. 입장코드 입력 후 각 태블릿의 <strong>숫자 규칙 암호(하·중·상·최상)</strong>를 풀어 AR 카메라를 엽니다.
+            <strong>9칸 책장에 숨겨진 태블릿 4대</strong>를 1인 1대씩 챙기세요. 입장코드 입력 후 각 태블릿의 <strong>숫자 규칙 암호(하·중·상·최상)</strong>를 풀어 AR 카메라를 엽니다.
           </p>
         </div>
 
@@ -192,7 +292,7 @@
           </div>
           <h3 class="text-base font-black text-white">2×2 탈의실 4칸 AR 퇴마</h3>
           <p class="text-xs text-slate-300 leading-relaxed">
-            각자 배정된 <strong>커튼 방</strong>에 들어가 정면 그림에서 <strong>전용 무기</strong>를 받고, 좌우 좀비 함정을 피해 <strong>문쪽 그림의 괴물</strong>을 퇴치해 알파벳을 얻으세요!
+            <strong>정면 벽(무기 봉인 미션)</strong> → <strong>좌·우 벽(5초 생존 시련 1곳 돌파!)</strong> → <strong>입구 문쪽(기기 움직임 AR 전투)</strong> 순서로 괴물을 퇴치해 알파벳을 모으세요!
           </p>
         </div>
 
@@ -201,9 +301,9 @@
             <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-black text-xs font-black">STEP 4</span>
             <span class="text-2xl">💻🔐</span>
           </div>
-          <h3 class="text-base font-black text-white">PC 해독 → 최종 금고</h3>
+          <h3 class="text-base font-black text-white">PC 해독 → 책 모형 금고</h3>
           <p class="text-xs text-slate-300 leading-relaxed">
-            팀원이 모은 <strong>5글자 영단어</strong>로 좌측 하단 컴퓨터에 로그인! 심령사진 이상 현상 5곳을 찾아 <strong>출구 앞 최종 금고</strong>를 열면 탈출 성공!
+            팀원이 모은 <strong>5글자 영단어</strong>로 좌측 하단 PC 로그인! <strong>심령 틀린그림 2장(10곳)</strong>을 해독해 PC 옆 <strong>키 보관함 열쇠</strong>로 <strong>소파 앞 책 모형 금고</strong>를 열면 탈출 성공!
           </p>
         </div>
       </div>
@@ -243,15 +343,15 @@
                 </div>
               </div>
               <div class="text-[11px] text-slate-300 bg-black/50 p-2 rounded-xl text-center">
-                ※ 각 방 구조: <strong>정면 벽(무기 보급)</strong> · <strong>좌/우 벽(함정 주의)</strong> · <strong>입구 문쪽(전투)</strong> + <strong>문 주변 놀람표식 주의!</strong>
+                ※ 각 방 진행: <strong>정면(무기 미션)</strong> → <strong>좌·우(5초 생존 시련 1곳 필수!)</strong> → <strong>입구 문쪽(AR 전투)</strong> + 문 주변 소형 표식 깜짝 주의!
               </div>
             </div>
 
             <!-- 좌하단 PC -->
             <div class="p-4 rounded-2xl bg-emerald-950/25 border-2 border-emerald-500/50 flex items-center justify-between gap-3">
               <div>
-                <div class="font-black text-emerald-300">④ 좌측 하단 · 보안 컴퓨터(PC)</div>
-                <div class="text-slate-300 mt-0.5">4개 방에서 모은 5글자 입력 → 심령 틀린그림찾기 5곳 해독!</div>
+                <div class="font-black text-emerald-300">④ 좌측 하단 · 보안 컴퓨터(PC) &amp; 키 보관함</div>
+                <div class="text-slate-300 mt-0.5">4개 방에서 모은 5글자 입력 → 심령 틀린그림 2장(10곳) 해독 → PC 옆 키 보관함 열쇠 획득!</div>
               </div>
               <div class="text-3xl shrink-0">💻</div>
             </div>
@@ -262,10 +362,10 @@
             <!-- B구간 9칸 책장 -->
             <div class="p-4 rounded-2xl bg-sky-950/25 border-2 border-sky-500/50 flex items-center justify-between gap-3">
               <div>
-                <div class="font-black text-sky-300">② B구간 · 9칸 책장</div>
-                <div class="text-slate-300 mt-0.5">패턴 단서(책 배열) 확인 + <strong>태블릿 4대(하·중·상·최상)</strong> 보관 위치</div>
+                <div class="font-black text-sky-300">② B구간 · 9칸 책장 &amp; 3×3 촛불 18개</div>
+                <div class="text-slate-300 mt-0.5">3×3 촛불 패턴 단서 확인 + <strong>태블릿 4대(하·중·상·최상)</strong> 보관 위치</div>
               </div>
-              <div class="text-3xl shrink-0">📚</div>
+              <div class="text-3xl shrink-0">🕯️</div>
             </div>
 
             <!-- 소파 앞 테이블 모형책 -->
@@ -317,10 +417,10 @@
             <div class="text-xs font-black text-sky-300 mb-1">2) 핵심 동선 4단계 요약 (25초)</div>
             <p class="text-slate-200">
               “들어가시면 딱 4단계만 기억하세요!<br>
-              ① 먼저 <strong>소파 앞 테이블 위의 모형책</strong>을 펼치면 스마트폰이 나옵니다. 3×3으로 놓인 <strong>촛불의 불빛</strong>을 보고 “불이 하나면 누워 가고, 둘이면 서서 가라” 규칙으로 패턴을 풀어 <strong>입장코드</strong>를 얻으세요.<br>
-              ② 그다음 <strong>책장에 꽂힌 태블릿 4대</strong>를 한 사람당 하나씩 챙겨서 입장코드와 숫자 규칙 암호를 풉니다.<br>
-              ③ 태블릿이 열리면 <strong>저쪽 커튼 탈의실 4칸</strong>으로 각자 들어가세요! 정면 그림에서 무기를 받고, 좌우 함정을 피해 문쪽 괴물을 물리쳐 알파벳을 모으면 됩니다.<br>
-              ④ 모은 5글자로 <strong>왼쪽 컴퓨터</strong>에 로그인해 심령사진 5곳을 찾으면 PC 옆 키 보관함 4자리 번호가 나옵니다! 그 열쇠로 책 모형 금고를 열면 탈출 성공!”
+              ① 먼저 <strong>소파 앞 테이블 위의 모형책</strong>을 펼치면 스마트폰이 나옵니다. 3×3 <strong>촛불 18개</strong>의 불빛을 보고 “불이 하나면 누워 가고, 둘이면 서서 가라 · 절대 뒤로 돌아가지 말아라” 규칙으로 패턴을 풀어 <strong>입장코드</strong>를 얻으세요.<br>
+              ② 그다음 <strong>책장에 숨겨진 태블릿 4대</strong>를 한 사람당 하나씩 챙겨서 입장코드와 숫자 규칙 암호를 풉니다.<br>
+              ③ 태블릿이 열리면 <strong>저쪽 커튼 탈의실 4칸</strong>으로 각자 들어가세요! 정면 그림에서 무기 봉인을 풀고, 좌·우 벽 5초 생존 시련 중 하나를 돌파한 뒤 문쪽 원혼을 퇴치해 알파벳을 모으면 됩니다.<br>
+              ④ 모은 5글자로 <strong>왼쪽 컴퓨터</strong>에 로그인해 심령 틀린그림 2장(10곳)을 찾으면 PC 옆 키 보관함 4자리 번호가 나옵니다! 그 열쇠로 소파 앞 책 모형 금고를 열면 탈출 성공!”
             </p>
           </div>
 
@@ -341,6 +441,44 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ================================================================
+         TAB 4: 학생 게시·코팅용 B4 (257×364mm) / A4 1장 포스터 인쇄 모드 (스포일러 0%)
+    ================================================================= -->
+    <section id="tab-poster" class="tab-panel hidden space-y-3">
+      <!-- 인쇄 옵션 컨트롤 바 (인쇄 시 자동 숨김) -->
+      <div class="no-print p-3.5 rounded-2xl bg-slate-950/95 border border-amber-500/50 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+        <div>
+          <div class="font-black text-amber-300">🖨️ 입구 게시·코팅용 전체 안내문 포스터 (1장 완결 · 스포일러 0%)</div>
+          <div class="text-[11px] text-slate-400">PDF로 저장 시 한국 표준 <strong>B4 (257×364mm)</strong> 1장에 딱 맞게 출력됩니다. (선생님 대본은 자동 제외!)</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="poster-size" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-amber-500/50 text-amber-200 font-bold">
+            <option value="b4" selected>📐 B4 세로 (257×364mm · 추천)</option>
+            <option value="a4">📄 A4 세로 (210×297mm)</option>
+          </select>
+          <select id="poster-theme" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-amber-500/50 text-amber-200 font-bold">
+            <option value="dark" selected>🌙 고딕 다크 석판</option>
+            <option value="light">📜 밝은 양피지 (잉크 절약)</option>
+          </select>
+          <select id="poster-font" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sky-200 font-bold">
+            <option value="'MaruBuri','마루 부리','Gowun Batang',serif" selected>글꼴: 마루 부리</option>
+            <option value="'Cafe24Oneprettynight','카페24 고운밤','Gowun Batang',serif">글꼴: 카페24 고운밤</option>
+            <option value="'NanumBrush','나눔손글씨 붓','Gowun Batang',serif">글꼴: 나눔손글씨 붓</option>
+            <option value="'NanumPen','나눔손글씨 철필','Gowun Batang',serif">글꼴: 나눔손글씨 철필</option>
+            <option value="'Cafe24Dangdanghae','카페24 당당해','Noto Sans KR',sans-serif">글꼴: 카페24 당당해</option>
+            <option value="'SeoulHangang','서울한강체','Gowun Batang',serif">글꼴: 서울한강체</option>
+            <option value="'KoPubBatang','KoPub바탕','Gowun Batang',serif">글꼴: KoPub바탕</option>
+          </select>
+          <button id="btn-print-poster" type="button" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-black shadow">
+            🖨️ PDF 저장 / 인쇄
+          </button>
+        </div>
+      </div>
+
+      <!-- 실제 B4 / A4 인쇄 시트 미리보기 영역 -->
+      <div id="b4-poster-mount" class="overflow-x-auto pb-4"></div>
     </section>
 
   </div>
@@ -387,9 +525,201 @@
       });
 
       const hash = (window.location.hash || '').replace('#', '');
-      if (['notice', 'flow', 'script'].includes(hash)) {
+      if (['notice', 'flow', 'script', 'poster'].includes(hash)) {
         activateTab(hash);
       }
+
+      // =====================================================================
+      // B4 (257×364mm) / A4 (210×297mm) 코팅용 1장 안내문 포스터 동적 렌더링
+      // =====================================================================
+      const posterMount = document.getElementById('b4-poster-mount');
+      const selPosterSize = document.getElementById('poster-size');
+      const selPosterTheme = document.getElementById('poster-theme');
+      const selPosterFont = document.getElementById('poster-font');
+      const dynPageStyle = document.getElementById('dynamic-page-style');
+
+      function renderB4Poster() {
+        const isA4 = selPosterSize.value === 'a4';
+        const isLight = selPosterTheme.value === 'light';
+        const themeCls = isLight ? 'theme-light' : 'theme-dark';
+        const sizeCls = isA4 ? 'size-a4' : '';
+        const accent = isLight ? '#991b1b' : '#fbbf24';
+        const dangerTxt = isLight ? '#b91c1c' : '#fca5a5';
+        const subTxt = isLight ? '#475569' : '#cbd5e1';
+        const mutedTxt = isLight ? '#64748b' : '#94a3b8';
+        const cardBg = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(9,5,16,0.78)';
+        const cardBd = isLight ? 'rgba(127,29,29,0.28)' : 'rgba(245,158,11,0.35)';
+
+        dynPageStyle.textContent = isA4
+          ? '@page { size: 210mm 297mm; margin: 8mm; }'
+          : '@page { size: 257mm 364mm; margin: 8mm; }';
+
+        const eyeFill = isLight ? '#faf2df' : '#120714';
+        const eyeStroke = isLight ? '#7f1d1d' : '#f59e0b';
+        const eyeVine = isLight ? '#991b1b' : '#b91c1c';
+        const eyeGrad = isLight ? 'b4EyeLight' : 'b4EyeDark';
+
+        const eyeSvg = `
+          <svg width="${isA4 ? 220 : 280}" height="${isA4 ? 64 : 80}" viewBox="0 0 340 104" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block; margin:0 auto;">
+            <g stroke="${eyeStroke}" stroke-width="1.3" opacity="0.6">
+              <line x1="170" y1="6" x2="170" y2="20"/><line x1="145" y1="10" x2="152" y2="23"/>
+              <line x1="195" y1="10" x2="188" y2="23"/><line x1="170" y1="84" x2="170" y2="98"/>
+              <line x1="145" y1="94" x2="152" y2="81"/><line x1="195" y1="94" x2="188" y2="81"/>
+            </g>
+            <path d="M22 52 Q65 35 108 52 Q65 69 22 52" stroke="${eyeVine}" stroke-width="1.5" opacity="0.72"/>
+            <path d="M318 52 Q275 35 232 52 Q275 69 318 52" stroke="${eyeVine}" stroke-width="1.5" opacity="0.72"/>
+            <path d="M104 52 Q170 10 236 52 Q170 94 104 52 Z" fill="${eyeFill}" stroke="${eyeStroke}" stroke-width="2.2"/>
+            <path d="M114 52 Q170 20 226 52 Q170 84 114 52 Z" stroke="${dangerTxt}" stroke-width="0.95" opacity="0.65"/>
+            <circle cx="170" cy="52" r="20" fill="url(#${eyeGrad})" stroke="${eyeStroke}" stroke-width="1.4"/>
+            <ellipse cx="170" cy="52" rx="4.2" ry="15" fill="#09040a"/>
+            <circle cx="164" cy="45" r="3" fill="#fef3c7" opacity="0.88"/>
+            <defs>
+              <radialGradient id="${eyeGrad}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ef4444"/><stop offset="70%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#2a060a"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        `;
+
+        posterMount.innerHTML = `
+          <article class="b4-poster-sheet ${themeCls} ${sizeCls}" style="--poster-font:${selPosterFont.value};">
+            <div class="b4-inner-frame"></div>
+
+            <!-- 1. 상단 타이틀 & 봉인의 눈 -->
+            <header style="text-align:center; position:relative; z-index:2; padding-top:1mm;">
+              <div style="font-size:${isA4 ? '8.5pt' : '10.5pt'}; letter-spacing:0.28em; font-weight:800; color:${accent}; opacity:0.85;">
+                SILENT NIGHT · GOTHIC HORROR AR ESCAPE
+              </div>
+              ${eyeSvg}
+              <h1 style="font-size:${isA4 ? '21pt' : '27pt'}; font-weight:900; line-height:1.15; margin:1.5mm 0 1mm;">
+                ✦ 사일런트 나이트: 버려진 성에서의 하룻밤 ✦
+              </h1>
+              <p style="font-size:${isA4 ? '9.5pt' : '11.5pt'}; font-weight:700; color:${subTxt}; margin:0;">
+                깊은 밤 자정, 버려진 성에 갇혔습니다. <strong style="color:${accent};">${mins}분 안에</strong> 암호를 풀고 최종 책 금고를 열어 탈출하세요!
+              </p>
+            </header>
+
+            <!-- 2. 핵심 규칙 4카드 -->
+            <div class="b4-scale-body" style="display:grid; grid-template-columns:repeat(4,1fr); gap:${isA4 ? '2.2mm' : '3mm'}; position:relative; z-index:2; margin-top:${isA4 ? '3mm' : '4.5mm'};">
+              <div style="background:${cardBg}; border:1.5px solid ${cardBd}; border-radius:3mm; padding:${isA4 ? '2.5mm 2mm' : '3.5mm 2.5mm'}; text-align:center;">
+                <div style="font-size:${isA4 ? '7.5pt' : '9pt'}; color:${mutedTxt}; font-weight:700;">제한 시간</div>
+                <div style="font-size:${isA4 ? '14pt' : '18pt'}; font-weight:900; color:${accent}; margin:0.8mm 0;">${mins}분</div>
+                <div style="font-size:${isA4 ? '7pt' : '8.2pt'}; color:${subTxt};">시간 내 금고 개봉 시 성공</div>
+              </div>
+              <div style="background:${cardBg}; border:1.5px solid ${cardBd}; border-radius:3mm; padding:${isA4 ? '2.5mm 2mm' : '3.5mm 2.5mm'}; text-align:center;">
+                <div style="font-size:${isA4 ? '7.5pt' : '9pt'}; color:${mutedTxt}; font-weight:700;">자동 힌트</div>
+                <div style="font-size:${isA4 ? '14pt' : '18pt'}; font-weight:900; color:${isLight ? '#0369a1' : '#38bdf8'}; margin:0.8mm 0;">${hintStr}</div>
+                <div style="font-size:${isA4 ? '7pt' : '8.2pt'}; color:${subTxt};">막혀도 자동으로 팝업 안내</div>
+              </div>
+              <div style="background:${cardBg}; border:1.5px solid ${cardBd}; border-radius:3mm; padding:${isA4 ? '2.5mm 2mm' : '3.5mm 2.5mm'}; text-align:center;">
+                <div style="font-size:${isA4 ? '7.5pt' : '9pt'}; color:${mutedTxt}; font-weight:700;">오답 보안 잠금</div>
+                <div style="font-size:${isA4 ? '13pt' : '16.5pt'}; font-weight:900; color:${dangerTxt}; margin:0.8mm 0;">5회→1분잠금</div>
+                <div style="font-size:${isA4 ? '7pt' : '8.2pt'}; color:${subTxt};">찍기 금지 · 10회 시 실패</div>
+              </div>
+              <div style="background:${cardBg}; border:1.5px solid ${cardBd}; border-radius:3mm; padding:${isA4 ? '2.5mm 2mm' : '3.5mm 2.5mm'}; text-align:center;">
+                <div style="font-size:${isA4 ? '7.5pt' : '9pt'}; color:${mutedTxt}; font-weight:700;">탈출 &amp; 참가 보상</div>
+                <div style="font-size:${isA4 ? '12.5pt' : '16pt'}; font-weight:900; color:${isLight ? '#047857' : '#34d399'}; margin:0.8mm 0;">성공 도장+간식</div>
+                <div style="font-size:${isA4 ? '7pt' : '8.2pt'}; color:${subTxt};">시간 초과 시 체험 완료 도장</div>
+              </div>
+            </div>
+
+            <!-- 3. 4단계 체험 미션 순서 (스포일러 0%) -->
+            <section class="b4-box b4-scale-body" style="margin-top:${isA4 ? '3mm' : '4.5mm'};">
+              <div style="font-size:${isA4 ? '11pt' : '13.5pt'}; font-weight:900; color:${accent}; margin-bottom:${isA4 ? '2.2mm' : '3.2mm'}; border-bottom:1px solid ${cardBd}; padding-bottom:1.5mm;">
+                ❖ 체험 진행 순서 (입장 후 4단계)
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:${isA4 ? '2.5mm' : '3.5mm'}; font-size:${isA4 ? '8.5pt' : '10.5pt'}; line-height:1.55;">
+                <div style="background:${cardBg}; border:1px solid ${cardBd}; border-radius:2.5mm; padding:${isA4 ? '2.5mm 3mm' : '3.2mm 3.8mm'};">
+                  <div style="font-weight:900; color:${accent}; margin-bottom:0.8mm;">STEP 1 · 소파 앞 모형책 &amp; 촛불 18개</div>
+                  <div>소파 앞 테이블의 <strong>모형책</strong>을 펼치면 입장폰이 나옵니다. 3×3 <strong>촛불 18개</strong>의 불빛 규칙을 해독해 패턴을 풀면 태블릿 1차 입장코드가 공개됩니다.</div>
+                </div>
+                <div style="background:${cardBg}; border:1px solid ${cardBd}; border-radius:2.5mm; padding:${isA4 ? '2.5mm 3mm' : '3.2mm 3.8mm'};">
+                  <div style="font-weight:900; color:${isLight ? '#0369a1' : '#38bdf8'}; margin-bottom:0.8mm;">STEP 2 · 책장 속 태블릿 4대 해독</div>
+                  <div>책장에 숨겨진 <strong>태블릿 4대</strong>를 1인 1대씩 챙기세요. 입장코드와 각 태블릿의 <strong>숫자 규칙 암호(하·중·상·최상)</strong>를 풀면 AR 퇴마 카메라가 열립니다.</div>
+                </div>
+                <div style="background:${cardBg}; border:1px solid ${cardBd}; border-radius:2.5mm; padding:${isA4 ? '2.5mm 3mm' : '3.2mm 3.8mm'};">
+                  <div style="font-weight:900; color:${dangerTxt}; margin-bottom:0.8mm;">STEP 3 · 커튼 탈의실 4칸 AR 퇴마</div>
+                  <div><strong>정면 벽(무기 봉인 미션)</strong> → <strong>좌·우 벽(5초 생존 시련 1곳 돌파!)</strong> → <strong>입구 문쪽(기기 움직임 AR 전투)</strong> 순서로 원혼을 퇴치해 알파벳을 모으세요!</div>
+                </div>
+                <div style="background:${cardBg}; border:1px solid ${cardBd}; border-radius:2.5mm; padding:${isA4 ? '2.5mm 3mm' : '3.2mm 3.8mm'};">
+                  <div style="font-weight:900; color:${isLight ? '#047857' : '#34d399'}; margin-bottom:0.8mm;">STEP 4 · 보안 PC 해독 → 책 모형 금고</div>
+                  <div>모은 <strong>영문 5글자</strong>로 좌측 하단 PC 로그인! <strong>심령 틀린그림 2장(10곳)</strong>을 풀면 PC 옆 <strong>키 보관함 열쇠</strong>로 <strong>소파 앞 책 모형 금고</strong>를 열어 탈출!</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. 한눈에 보는 부스 공간 배치도 (정답 비공개) -->
+            <section class="b4-box b4-scale-body" style="margin-top:${isA4 ? '3mm' : '4.5mm'};">
+              <div style="font-size:${isA4 ? '11pt' : '13.5pt'}; font-weight:900; color:${accent}; margin-bottom:${isA4 ? '2mm' : '3mm'}; border-bottom:1px solid ${cardBd}; padding-bottom:1.5mm;">
+                ❖ 부스 공간 배치 한눈에 보기 (① 모형책 → ② 책장 → ③ 탈의실 4칸 → ④ PC → ⑤ 책 금고)
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:${isA4 ? '2.5mm' : '3.5mm'}; font-size:${isA4 ? '8.2pt' : '10pt'}; line-height:1.45;">
+                <div style="display:flex; flex-direction:column; gap:${isA4 ? '2mm' : '2.8mm'};">
+                  <div style="background:${cardBg}; border:1.5px solid rgba(239,68,68,0.48); border-radius:2.5mm; padding:${isA4 ? '2.2mm 2.8mm' : '3mm 3.5mm'};">
+                    <div style="font-weight:900; color:${dangerTxt}; margin-bottom:1.2mm;">③ 좌측 상단 · 2×2 커튼 탈의실 4칸 (1인 1실)</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5mm; text-align:center; font-weight:800; font-size:${isA4 ? '7.8pt' : '9.2pt'};">
+                      <div style="border:1px solid ${cardBd}; border-radius:2mm; padding:1.3mm;">방① 서재 · 권총</div>
+                      <div style="border:1px solid ${cardBd}; border-radius:2mm; padding:1.3mm;">방② 초상화 · 산탄총</div>
+                      <div style="border:1px solid ${cardBd}; border-radius:2mm; padding:1.3mm;">방③ 오르골 · 은석궁</div>
+                      <div style="border:1px solid ${cardBd}; border-radius:2mm; padding:1.3mm;">방④ 종탑 · 은도끼</div>
+                    </div>
+                  </div>
+                  <div style="background:${cardBg}; border:1.5px solid rgba(16,185,129,0.48); border-radius:2.5mm; padding:${isA4 ? '2.2mm 2.8mm' : '3mm 3.5mm'};">
+                    <div style="font-weight:900; color:${isLight ? '#047857' : '#34d399'};">④ 좌측 하단 · 보안 PC &amp; 옆 소형 키 보관함</div>
+                    <div style="color:${subTxt}; margin-top:0.6mm;">5글자 로그인 → 틀린그림 2장(10곳) → 키 보관함 열쇠 획득!</div>
+                  </div>
+                </div>
+                <div style="display:flex; flex-direction:column; justify-content:space-between; gap:${isA4 ? '2mm' : '2.8mm'};">
+                  <div style="background:${cardBg}; border:1.5px solid rgba(56,189,248,0.48); border-radius:2.5mm; padding:${isA4 ? '2.2mm 2.8mm' : '3mm 3.5mm'};">
+                    <div style="font-weight:900; color:${isLight ? '#0369a1' : '#38bdf8'};">② 오른쪽 벽 · 9칸 책장 &amp; 3×3 촛불 18개</div>
+                    <div style="color:${subTxt}; margin-top:0.6mm;">3×3 촛불 단서 확인 + 태블릿 4대(하·중·상·최상) 숨김 구역</div>
+                  </div>
+                  <div style="background:${cardBg}; border:1.5px solid rgba(245,158,11,0.55); border-radius:2.5mm; padding:${isA4 ? '2.2mm 2.8mm' : '3mm 3.5mm'};">
+                    <div style="font-weight:900; color:${accent};">① &amp; ⑤ 소파 앞 시작 테이블 [모형책 + 책 모형 금고]</div>
+                    <div style="color:${subTxt}; margin-top:0.6mm;">모형책 입장폰으로 시작 → 마지막 열쇠로 옆 책 모형 금고 개봉!</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. 필수 안전 및 매너 수칙 -->
+            <section class="b4-box b4-box-danger b4-scale-body" style="margin-top:${isA4 ? '3mm' : '4.5mm'};">
+              <div style="font-size:${isA4 ? '11pt' : '13.5pt'}; font-weight:900; color:${dangerTxt}; margin-bottom:${isA4 ? '1.8mm' : '2.6mm'};">
+                ❖ 안전 및 매너 필수 수칙 (입장 전 필독!)
+              </div>
+              <ul style="margin:0; padding-left:4.5mm; font-size:${isA4 ? '8.5pt' : '10.5pt'}; line-height:1.62; font-weight:700;">
+                <li><strong>절대 뛰거나 밀지 마세요:</strong> 어두운 공간이므로 깜짝 놀라도 천천히 안전하게 이동합니다.</li>
+                <li><strong>촛불·소품·기기를 소중히:</strong> 3×3 촛불은 손대거나 끄지 말고 눈으로만 보세요. 태블릿·커튼·액자에 무리한 힘을 주지 마세요.</li>
+                <li><strong>깜짝 공포 연출 주의:</strong> 갑작스러운 소리·화면이 있습니다. 너무 무서우면 언제든 손을 들어 중도 퇴장할 수 있습니다.</li>
+                <li><strong>스포일러 절대 금지:</strong> 다음 대기 팀의 재미를 위해 암호·비밀·깜짝 요소는 퇴장 후에도 꼭 비밀로 지켜주세요!</li>
+              </ul>
+            </section>
+
+            <!-- 6. 하단 푸터 -->
+            <footer style="text-align:center; position:relative; z-index:2; padding-top:${isA4 ? '2mm' : '3mm'}; font-size:${isA4 ? '8pt' : '9.5pt'}; color:${mutedTxt}; font-weight:700; letter-spacing:0.12em;">
+              사일런트 나이트: 버려진 성에서의 하룻밤 · ENTRANCE BRIEFING POSTER (${isA4 ? 'A4' : 'B4 257×364mm'})
+            </footer>
+          </article>
+        `;
+      }
+
+      selPosterSize.addEventListener('change', renderB4Poster);
+      selPosterTheme.addEventListener('change', renderB4Poster);
+      selPosterFont.addEventListener('change', renderB4Poster);
+
+      function printB4Poster() {
+        activateTab('poster');
+        renderB4Poster();
+        document.body.classList.add('print-poster-only');
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => document.body.classList.remove('print-poster-only'), 600);
+        }, 120);
+      }
+
+      document.getElementById('btn-print-poster').addEventListener('click', printB4Poster);
+      document.getElementById('btn-quick-b4').addEventListener('click', printB4Poster);
+      renderB4Poster();
 
       // 전체화면 토글
       document.getElementById('btn-fullscreen').addEventListener('click', () => {
