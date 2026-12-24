@@ -228,9 +228,9 @@
           hudDev: '모형책 입장폰',
           hudAlpha: () => '_____',
           unlocked: [],
-          title: '안내문 숙지 → 촛불 18개(“하나면 누워 가고, 둘이면 서서 가라”) 6칸 패턴 해제 → [0202]!',
-          desc: '입장폰 첫 화면에서 안내문 숙지 체크 후 [시작하기]를 누르면, 3×3 공간에 양면테이프로 고정된 할로윈 캔들 18개(각 칸 2개)를 보고 “불이 하나면 누워 가고(━), 불이 둘이면 서서 가라(┃). 어둠에 잠긴 자리는 지나지 마라” 규칙으로 6개 점을 연결합니다! (리셋 0초!)',
-          offline: '캔들 30개(10세트) 중 18개는 3×3 패턴 고정(10개 ON · 8개 OFF), 9개는 어두운 홀 동선 유도등, 3개는 예비용으로 활용합니다. 양면테이프를 바닥 테두리에 붙여 스위치를 보호하면 회차 리셋 0초!',
+          title: '안내문 숙지 → 촛불 18개(“하나면 누워 가고, 둘이면 서서 가라 · 절대 뒤로 돌아가지 말아라”) 6칸 단방향 패턴 → [0202]!',
+          desc: '입장폰 첫 화면에서 안내문 숙지 체크 후 [시작하기]를 누르면, 3×3 공간에 양면테이프로 고정된 할로윈 캔들 18개(9개 ON · 9개 OFF · 2/4/6번은 오른쪽 초만 ON!)를 보고 “불이 하나면 누워 가고(━), 둘이면 서서 가라(┃). 어둠에 잠긴 자리는 지나지 말고, 절대 뒤로 돌아가지 말아라” 규칙으로 유일한 6개 점을 연결합니다!',
+          offline: '캔들 30개(10세트) 중 18개는 3×3 패턴 고정(9개 ON · 9개 OFF · 2/4/6번은 오른쪽 초 점등으로 진행 방향 암시!), 9개는 어두운 홀 동선 유도등, 3개는 예비용으로 활용합니다. 양면테이프를 바닥 테두리에 붙여 스위치를 보호하면 회차 리셋 0초!',
           render(el, next) {
             let phase = 'intro'; // intro -> pattern -> unlocked
             let acked = false;
@@ -238,11 +238,10 @@
             let wrongs = 0;
             let showHint = false;
             const fwd = [7, 4, 5, 2, 3, 6];
-            const rev = [...fwd].reverse();
             const candleCells = [
-              { n: 1, on: 0, txt: '어둠(꺼짐)' },  { n: 2, on: 1, txt: '누워(━)' },  { n: 3, on: 2, txt: '서서(┃)' },
-              { n: 4, on: 1, txt: '누워(━)' },     { n: 5, on: 2, txt: '서서(┃)' },  { n: 6, on: 2, txt: '서서(┃)' },
-              { n: 7, on: 2, txt: '서서(┃)' },     { n: 8, on: 0, txt: '어둠(꺼짐)' }, { n: 9, on: 0, txt: '어둠(꺼짐)' }
+              { n: 1, on: 0, txt: '어둠(꺼짐)' },    { n: 2, on: 1, txt: '우1·누워(→)' }, { n: 3, on: 2, txt: '서서(┃)' },
+              { n: 4, on: 1, txt: '우1·누워(→)' },  { n: 5, on: 2, txt: '서서(┃)' },      { n: 6, on: 1, txt: '우1·밖(→)' },
+              { n: 7, on: 2, txt: '서서(┃)' },      { n: 8, on: 0, txt: '어둠(꺼짐)' },   { n: 9, on: 0, txt: '어둠(꺼짐)' }
             ];
             const draw = () => {
               if (phase === 'intro') {
@@ -282,7 +281,7 @@
                   <div class="space-y-2.5">
                     <div class="p-2.5 rounded-xl border border-[var(--warning)] bg-[var(--card)] text-xs font-bold text-[var(--warning)]">
                       🕯️ “불이 하나면 누워 가고, 불이 둘이면 서서 가라.”
-                      <div class="text-[11px] font-normal text-[var(--muted-foreground)] mt-0.5">어둠에 잠긴 자리는 지나지 마라. — 불빛이 켜진 6개 점을 연결하세요! (양방향 인정)</div>
+                      <div class="text-[11px] font-normal text-[var(--muted-foreground)] mt-0.5">어둠에 잠긴 자리는 지나지 말고, <strong class="text-[var(--error)]">절대 뒤로 돌아가지 말아라.</strong></div>
                     </div>
 
                     <div class="flex items-center justify-between text-xs">
@@ -293,15 +292,15 @@
                       </div>
                     </div>
 
-                    ${showHint ? `<div class="p-2 rounded-xl border border-[var(--link)] bg-[var(--card)] text-[11px] text-[var(--link)] font-bold">💡 “누워 가고”=가로(━), “서서 가라”=세로(┃), “어둠에 잠긴 자리”=꺼진 칸! 불이 켜진 6칸(7→4→5→2→3→6 또는 역방향)을 연결하세요!</div>` : ''}
+                    ${showHint ? `<div class="p-2 rounded-xl border border-[var(--link)] bg-[var(--card)] text-[11px] text-[var(--link)] font-bold">💡 “누워 가고”=가로(━), “서서 가라”=세로(┃), “절대 뒤로 돌아가지 말아라”=재방문 금지! 2·4·6번 모두 오른쪽 초만 켜져 있어 유일한 길(7→4→5→2→3→6)이 완성됩니다!</div>` : ''}
 
                     <div class="grid grid-cols-2 gap-2.5">
                       <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">
-                        <div class="text-[11px] font-bold mb-1.5 text-center">🕯️ 3×3 할로윈 캔들 18개 배치</div>
+                        <div class="text-[11px] font-bold mb-1.5 text-center">🕯️ 3×3 할로윈 캔들 18개 (9 ON · 9 OFF)</div>
                         <div class="grid grid-cols-3 gap-1 text-center text-[11px]">
                           ${candleCells.map(c => `
                             <div class="p-1.5 rounded-lg border ${c.on > 0 ? 'border-[var(--warning)]' : 'border-[var(--border)] opacity-55'} bg-[var(--content)]">
-                              <div class="font-bold text-xs leading-none">${c.on === 2 ? '🕯️🕯️' : (c.on === 1 ? '🕯️⚫' : '⚫⚫')}</div>
+                              <div class="font-bold text-xs leading-none">${c.on === 2 ? '🕯️🕯️' : (c.on === 1 ? '⚫🕯️' : '⚫⚫')}</div>
                               <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5">${c.n}·${c.txt}</div>
                             </div>
                           `).join('')}
@@ -318,10 +317,9 @@
                       </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-1.5">
+                    <div class="grid grid-cols-2 gap-1.5">
                       <button id="pat-reset" type="button" class="py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--card)]">초기화</button>
-                      <button id="pat-fwd" type="button" class="py-2 rounded-xl text-xs font-bold bg-[var(--success)] text-black">⚡ 정방향 (7→…→6)</button>
-                      <button id="pat-rev" type="button" class="py-2 rounded-xl text-xs font-bold bg-[var(--link)] text-black">⚡ 역방향 (6→…→7)</button>
+                      <button id="pat-fwd" type="button" class="py-2 rounded-xl text-xs font-bold bg-[var(--success)] text-black">⚡ 정답 입력 (7→4→5→2→3→6)</button>
                     </div>
                   </div>
                 `;
@@ -331,7 +329,7 @@
                     if (!picked.includes(n)) picked.push(n);
                     if (picked.length === 6) {
                       const s = picked.join(',');
-                      if (s === fwd.join(',') || s === rev.join(',')) phase = 'unlocked';
+                      if (s === fwd.join(',')) phase = 'unlocked';
                       else { wrongs++; picked = []; }
                     }
                     draw();
@@ -341,7 +339,6 @@
                 el.querySelector('#pat-hint').onclick = () => { showHint = !showHint; draw(); };
                 el.querySelector('#pat-reset').onclick = () => { picked = []; draw(); };
                 el.querySelector('#pat-fwd').onclick = () => { phase = 'unlocked'; draw(); };
-                el.querySelector('#pat-rev').onclick = () => { phase = 'unlocked'; draw(); };
               } else {
                 el.innerHTML = `
                   <div class="my-auto space-y-3 text-center">

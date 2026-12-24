@@ -188,7 +188,7 @@
       <div id="pattern-guide-box" class="hidden mb-2.5 p-2.5 rounded-xl bg-amber-950/45 border border-amber-400/50 text-xs font-black text-amber-200 leading-snug">
         🕯️ “불이 하나면 누워 가고, 불이 둘이면 서서 가라.”
         <div class="text-[11px] font-medium text-slate-200 mt-0.5">
-          어둠에 잠긴 자리는 지나지 마라. — 촛불이 켜진 길을 따라 패턴을 연결하세요! (양방향 인정)
+          어둠에 잠긴 자리는 지나지 말고, <strong class="text-red-300">절대 뒤로 돌아가지 말아라.</strong>
         </div>
       </div>
       <p id="lock-desc" class="text-[11px] sm:text-xs text-slate-300 leading-snug mb-2.5"></p>
@@ -516,7 +516,7 @@
         const totalLen = (dev && Array.isArray(dev.pattern) && dev.pattern.length) || 6;
         elPatternSeqText.textContent = selectedNodes.length
           ? `선택된 점 (${selectedNodes.length}/${totalLen}): ${selectedNodes.join(' → ')}`
-          : `촛불이 켜진 길을 따라 ${totalLen}개 점을 연결하세요 (양방향 인정)`;
+          : `촛불이 켜진 길을 따라 ${totalLen}개 점을 한 방향으로 연결하세요`;
       }
 
       function addNodeIfNew(id) {
@@ -556,7 +556,7 @@
           unlockSuccess();
         } else {
           renderPattern(true);
-          registerFailure('❌ 패턴이 일치하지 않습니다! “불이 하나면 누워 가고(━), 둘이면 서서 가라(┃). 어둠에 잠긴 자리는 지나지 마라.”');
+          registerFailure('❌ 패턴이 일치하지 않습니다! “불이 하나면 누워 가고(━), 둘이면 서서 가라(┃). 어둠에 잠긴 자리는 지나지 말고, 절대 뒤로 돌아가지 말아라.”');
           setTimeout(() => {
             selectedNodes = [];
             renderPattern(false);
@@ -734,7 +734,7 @@
           getStatus: () => ({
             label: '📱 모형책 입장폰 (S20 FE)',
             phase: isFailed ? '실패 (10회 오답)' : (isUnlocked ? '✅ 패턴 해제 완료 (0202 발급)' : (!introCompleted ? '📜 입장 안내문 숙지 대기' : (lockoutLeft > 0 ? `⏳ 1분 잠금 (${lockoutLeft}초)` : '🔒 촛불 18개 패턴 풀기 진행 중'))),
-            detail: isUnlocked ? '입장코드 [0202] + 다음 동선 안내 표시 중' : (!introCompleted ? '안내문 숙지 체크 후 [시작하기] 대기' : `오답 ${totalFails}회 · 촛불 6칸 양방향 패턴`),
+            detail: isUnlocked ? '입장코드 [0202] + 다음 동선 안내 표시 중' : (!introCompleted ? '안내문 숙지 체크 후 [시작하기] 대기' : `오답 ${totalFails}회 · 촛불 6칸 단방향 패턴`),
             progress: isUnlocked ? 100 : (introCompleted ? 35 : 0),
             fails: totalFails,
             bgmOn: false,

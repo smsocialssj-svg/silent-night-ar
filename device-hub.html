@@ -120,9 +120,9 @@
             <span class="font-black text-base text-white">📖📱 모형책 속 입장폰 (소파 앞 테이블 배치 · 시작 기기)</span>
             <span class="text-xs font-bold text-amber-300">열기 →</span>
           </div>
-          <p class="text-xs text-slate-300 mb-3">소파 앞 모형책 시작 → 안내문 숙지 체크 → 3×3 촛불 18개(1개=누워/2개=서서/꺼짐=빈칸) 패턴 해제 → 입장코드 공개</p>
+          <p class="text-xs text-slate-300 mb-3">소파 앞 모형책 시작 → 안내문 숙지 체크 → 3×3 촛불 18개(9 ON·9 OFF · 2/4/6 우측 1ON · 절대 뒤로 돌아가지 말아라) 패턴 해제 → 입장코드 공개</p>
           <div class="flex flex-wrap gap-2 text-xs font-mono">
-            <span id="p1-pattern" class="px-2.5 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-200">패턴(6칸·양방향): 7→4→5→2→3→6</span>
+            <span id="p1-pattern" class="px-2.5 py-1 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-200">패턴(6칸·단방향): 7→4→5→2→3→6</span>
             <span id="p1-reveal" class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-200">입장코드: 0202</span>
           </div>
         </button>
@@ -207,7 +207,7 @@
       document.getElementById('val-hint').textContent = hrem ? `${hm}분 ${hrem}초` : `${hm}분`;
       document.getElementById('val-staff').textContent = CFG.system.staffPin;
 
-      document.getElementById('p1-pattern').textContent = `패턴(${CFG.phone1.pattern.length}칸·양방향): ${CFG.phone1.pattern.join('→')}`;
+      document.getElementById('p1-pattern').textContent = `패턴(${CFG.phone1.pattern.length}칸·단방향): ${CFG.phone1.pattern.join('→')}`;
       document.getElementById('p1-reveal').textContent = `입장코드: ${CFG.system.entryCode || CFG.phone1.revealCode}`;
 
       document.getElementById('pc-pw').textContent = `로그인: ${CFG.pcTerminal.password}`;
