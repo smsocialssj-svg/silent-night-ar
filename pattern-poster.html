@@ -313,6 +313,39 @@
         const hintBg = isLight ? 'rgba(127,29,29,0.06)' : 'rgba(0,0,0,0.28)';
         const hintBd = isLight ? 'rgba(127,29,29,0.4)' : 'rgba(245,158,11,0.5)';
 
+        const eyeOuterFill = isLight ? '#faf2df' : '#120714';
+        const eyeStroke = isLight ? '#7f1d1d' : '#f59e0b';
+        const eyeRayStroke = isLight ? '#991b1b' : '#f59e0b';
+        const eyeInnerStroke = isLight ? '#b91c1c' : '#fca5a5';
+        const eyeVineStroke = isLight ? '#991b1b' : '#b91c1c';
+        const eyeIrisGradId = isLight ? 'eyeIrisLight' : 'eyeIrisDark';
+        const eyeEmblemSvg = `
+          <svg width="360" height="108" viewBox="0 0 340 104" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block; margin:0 auto 5mm; max-width:92%;">
+            <g stroke="${eyeRayStroke}" stroke-width="1.25" opacity="${isLight ? '0.6' : '0.55'}">
+              <line x1="170" y1="5" x2="170" y2="19"/>
+              <line x1="145" y1="10" x2="152" y2="23"/>
+              <line x1="195" y1="10" x2="188" y2="23"/>
+              <line x1="170" y1="85" x2="170" y2="99"/>
+              <line x1="145" y1="94" x2="152" y2="81"/>
+              <line x1="195" y1="94" x2="188" y2="81"/>
+            </g>
+            <path d="M22 52 Q65 35 108 52 Q65 69 22 52" stroke="${eyeVineStroke}" stroke-width="1.45" opacity="0.72"/>
+            <path d="M318 52 Q275 35 232 52 Q275 69 318 52" stroke="${eyeVineStroke}" stroke-width="1.45" opacity="0.72"/>
+            <path d="M104 52 Q170 10 236 52 Q170 94 104 52 Z" fill="${eyeOuterFill}" stroke="${eyeStroke}" stroke-width="2.2"/>
+            <path d="M114 52 Q170 20 226 52 Q170 84 114 52 Z" stroke="${eyeInnerStroke}" stroke-width="0.95" opacity="0.65"/>
+            <circle cx="170" cy="52" r="20" fill="url(#${eyeIrisGradId})" stroke="${eyeStroke}" stroke-width="1.4"/>
+            <ellipse cx="170" cy="52" rx="4.2" ry="15" fill="#09040a"/>
+            <circle cx="164" cy="45" r="3" fill="#fef3c7" opacity="0.88"/>
+            <defs>
+              <radialGradient id="${eyeIrisGradId}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="70%" stop-color="#7f1d1d"/>
+                <stop offset="100%" stop-color="#2a060a"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        `;
+
         // 1페이지: 현장 게시용 고딕 규칙 안내판 (책장 또는 캔들 옆 부착)
         const page1 = `
           <article class="poster-sheet ${themeCls}" style="--poster-font:${selFont.value}; --poster-title-font:${selFont.value};">
@@ -323,7 +356,7 @@
                 SILENT NIGHT · THE PATH OF CANDLES
               </div>
               <h1 class="poster-title" style="font-size:32pt; font-weight:900; margin:4mm 0 2mm; line-height:1.15;">
-                🕯️ 촛불의 길 · 봉인의 서
+                ✦ 촛불의 길 · 봉인의 서 ✦
               </h1>
               <div style="width:45mm; height:2px; background:${accentColor}; margin:4mm auto; opacity:0.65;"></div>
             </header>
@@ -333,7 +366,7 @@
                 <span class="cell-corner c-tl"></span><span class="cell-corner c-tr"></span>
                 <span class="cell-corner c-bl"></span><span class="cell-corner c-br"></span>
 
-                <div style="font-size:34pt; margin-bottom:6mm; letter-spacing:0.25em;">🕯️ &nbsp; 🕯️🕯️</div>
+                ${eyeEmblemSvg}
 
                 <p class="poster-title" style="font-size:22pt; font-weight:900; line-height:1.8; margin:0; color:${accentColor};">
                   “불이 하나면 누워 가고,<br/>
@@ -352,7 +385,7 @@
 
             <footer style="text-align:center; padding-bottom:6mm; position:relative; z-index:2;">
               <div style="display:inline-block; padding:3.5mm 7mm; border-radius:3mm; border:2px solid #dc2626; background:rgba(220,38,38,0.12); font-size:12pt; font-weight:900; color:${isLight ? '#991b1b' : '#fca5a5'};">
-                ⚠️ 촛불은 절대 손대거나 끄지 말고, 눈으로만 확인하세요!
+                ❖ 촛불은 절대 손대거나 끄지 말고, 눈으로만 확인하세요 ❖
               </div>
               <div style="margin-top:4mm; font-size:8.5pt; opacity:0.55; letter-spacing:0.16em;">
                 사일런트 나이트: 버려진 성에서의 하룻밤 · EXHIBITION CLUE #01
@@ -396,7 +429,7 @@
                 3×3 CANDLE ALTAR MAT (2 / 2)
               </div>
               <h2 class="poster-title" style="font-size:21pt; font-weight:900; margin:1.5mm 0 1mm;">
-                🕯️ 촛불의 제단 (3×3 격자 받침판)
+                ✦ 촛불의 제단 (3×3 격자 받침판) ✦
               </h2>
               <p style="font-size:9.5pt; margin:0; opacity:0.88; font-weight:700;">
                 “불이 하나면 누워 가고, 둘이면 서서 가라. 어둠에 잠긴 자리는 지나지 말고, 절대 뒤로 돌아가지 말아라.”
