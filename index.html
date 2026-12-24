@@ -5224,13 +5224,15 @@
           getStatus: () => {
             const gs = (typeof window.__snGetGameState === 'function') ? window.__snGetGameState() : {};
             const unlocked = gatePhase === 'unlocked';
-            const cleared = (gs.purifiedCount || 0) > 0 || gs.mode === 'END' || gs.mode === 'CLEARED';
+            const cleared = (gs.purifiedCount || 0) > 0 || gs.mode === 'CLEARED';
+            const arGameOver = gs.mode === 'END' && !cleared;
             let phase = '① 입장코드(0202) 대기';
             let progress = 0;
             if (isFailed) { phase = '실패 (10회 오답)'; progress = 0; }
             else if (lockoutLeft > 0) { phase = `⏳ 1분 잠금 (${lockoutLeft}초)`; progress = 15; }
             else if (gatePhase === 'pin') { phase = '② 사칙연산 암호 입력'; progress = 20; }
             else if (cleared) { phase = `✅ 정화 완료 [${(gs.letters || []).join(',') || (room.rewardLetters || []).join(',')}]`; progress = 100; }
+            else if (arGameOver) { phase = '💀 촛불 소멸 (재도전 대기)'; progress = 40; }
             else if (gs.mode === 'BATTLE') { phase = `⚔️ 문쪽 AR 전투 (남은 ${gs.ghostsLeft || 0})`; progress = 85; }
             else if (gs.mode === 'SIDE_TRIAL') { phase = gs.stageDetail || '⚠️ 좌/우 5초 생존 시련'; progress = 68; }
             else if (gs.mode === 'WEAPON_PUZZLE') { phase = gs.stageDetail || '🔓 정면 무기 봉인 미션'; progress = 42; }
