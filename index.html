@@ -928,11 +928,11 @@
           roomName: '방① 얼어붙은 서재',
           weapon: 'revolver', monsterLabel: '👻 서리 유령',
           enemies: [
-            { type: 'frost_wraith', delay: 250 },
-            { type: 'shadow_banshee', delay: 1100 },
-            { type: 'frost_wraith', delay: 2100 },
-            { type: 'shadow_banshee', delay: 3000 },
-            { type: 'frost_wraith', delay: 3900 }
+            { type: 'frost_wraith', delay: 1200 },
+            { type: 'shadow_banshee', delay: 6000 },
+            { type: 'frost_wraith', delay: 10800 },
+            { type: 'shadow_banshee', delay: 15600 },
+            { type: 'frost_wraith', delay: 20400 }
           ]
         },
         '2': {
@@ -940,11 +940,11 @@
           roomName: '방② 웃는 초상화의 방',
           weapon: 'shotgun', monsterLabel: '🧟 서리 좀비',
           enemies: [
-            { type: 'frost_zombie', delay: 250 },
-            { type: 'crawler_zombie', delay: 1200 },
-            { type: 'frost_zombie', delay: 2300 },
-            { type: 'crawler_zombie', delay: 3400 },
-            { type: 'frost_zombie', delay: 4400 }
+            { type: 'frost_zombie', delay: 1200 },
+            { type: 'crawler_zombie', delay: 6000 },
+            { type: 'frost_zombie', delay: 11000 },
+            { type: 'crawler_zombie', delay: 16000 },
+            { type: 'frost_zombie', delay: 21000 }
           ]
         },
         '3': {
@@ -952,11 +952,11 @@
           roomName: '방③ 멈춘 오르골의 방',
           weapon: 'crossbow', monsterLabel: '🧛 고성 뱀파이어',
           enemies: [
-            { type: 'crimson_vampire', delay: 250 },
-            { type: 'crimson_vampire', delay: 1250 },
-            { type: 'shadow_banshee', delay: 2100 },
-            { type: 'crimson_vampire', delay: 3100 },
-            { type: 'crimson_vampire', delay: 4200 }
+            { type: 'crimson_vampire', delay: 1200 },
+            { type: 'crimson_vampire', delay: 6000 },
+            { type: 'shadow_banshee', delay: 10800 },
+            { type: 'crimson_vampire', delay: 15800 },
+            { type: 'crimson_vampire', delay: 20800 }
           ]
         },
         '4': {
@@ -964,11 +964,11 @@
           roomName: '방④ 자정의 종탑',
           weapon: 'axe', monsterLabel: '👹 지하 구울 & 자정 대악령',
           enemies: [
-            { type: 'crypt_ghoul', delay: 250 },
-            { type: 'crypt_ghoul', delay: 1100 },
-            { type: 'frost_zombie', delay: 2050 },
-            { type: 'crypt_ghoul', delay: 2950 },
-            { type: 'midnight_specter', delay: 3700 }
+            { type: 'crypt_ghoul', delay: 1200 },
+            { type: 'crypt_ghoul', delay: 6000 },
+            { type: 'frost_zombie', delay: 10800 },
+            { type: 'crypt_ghoul', delay: 15600 },
+            { type: 'midnight_specter', delay: 20800 }
           ]
         }
       };
@@ -3632,17 +3632,33 @@
 
         const wave = [...marker.enemies];
         if (marker.type === 'boss' && !state.purifiedZones.has('SN:05')) {
-          wave.push({ type: 'frost_wraith', delay: 3100 });
+          wave.push({ type: 'frost_wraith', delay: 25500 });
         }
 
-        state.pendingSpawns = wave.length;
-        wave.forEach((item) => {
-          const id = setTimeout(() => {
-            state.pendingSpawns = Math.max(0, state.pendingSpawns - 1);
-            if (state.mode === 'BATTLE') spawnGhost(item.type);
-          }, item.delay);
-          state.spawnTimeouts.push(id);
-        });
+        // 실제 교전 리듬: 1.2초 후 첫 유령 → 4.8초 간격(동시 최대 2마리 제한) · 화면 비면 1.15초 뒤 즉시 다음 유령 출격!
+        state.spawnQueue = wave.map((item) => item.type);
+        state.pendingSpawns = state.spawnQueue.length;
+        scheduleNextWaveGhost(1200);
+      }
+
+      function scheduleNextWaveGhost(delayMs) {
+        clearSpawnTimeouts();
+        if (state.mode !== 'BATTLE' || !state.spawnQueue || state.spawnQueue.length === 0) return;
+        const id = setTimeout(() => {
+          if (state.mode !== 'BATTLE' || !state.spawnQueue || state.spawnQueue.length === 0) return;
+          // 화면에 이미 2마리 이상 교전 중이면 무리하게 쏟아지지 않도록 1.3초 뒤 재확인
+          if (state.ghosts.length >= 2) {
+            scheduleNextWaveGhost(1300);
+            return;
+          }
+          const nextType = state.spawnQueue.shift();
+          state.pendingSpawns = state.spawnQueue.length;
+          spawnGhost(nextType);
+          if (state.spawnQueue.length > 0) {
+            scheduleNextWaveGhost(4800);
+          }
+        }, delayMs);
+        state.spawnTimeouts.push(id);
       }
 
       function clearSpawnTimeouts() {
@@ -3684,18 +3700,18 @@
           name: s.name,
           hp: s.hp,
           maxHp: s.hp,
-          speed: s.speed,
+          speed: s.speed * 0.84,
           size: s.size,
           scoreVal: s.score,
           swayAmp: s.swayAmp,
           swaySpeed: s.swaySpeed,
           vertAmp: s.vertAmp || 45,
           canTeleport: Boolean(s.canTeleport),
-          teleportTimer: s.canTeleport ? (2.6 + Math.random() * 1.8) : 999,
+          teleportTimer: s.canTeleport ? (3.2 + Math.random() * 2.0) : 999,
           hitsTaken: 0,
           baseX: bx,
           baseY: Math.max(-270, Math.min(240, by)),
-          z: 0.16,
+          z: 0.12,
           phase: Math.random() * Math.PI * 2,
           glitchTimer: 0.5 + Math.random() * 1.4,
           glitchBurst: 0,
@@ -3817,7 +3833,7 @@
               g.baseY = (Math.random() - 0.5) * 260;
               g.z = Math.max(0.24, g.z - 0.14);
               g.glitchBurst = 0.35;
-              spawnFloatingText(cx, cy - 55, '⚡ 대악령이 반대편으로 순간이동했다!!', '#f87171');
+              addFloatingText(cx, cy - 55, '⚡ 대악령이 반대편으로 순간이동했다!!', '#f87171');
             }
 
             if (isHead) addFloatingText(g.screenX, headY - 22, `CRITICAL! -${dmg}`, '#fbbf24');
@@ -3832,6 +3848,9 @@
               spawnParticles(g.screenX, g.screenY, g.type === 'midnight_specter' || g.type === 'crimson_vampire' ? '#ef4444' : '#7dd3fc', 32);
               addFloatingText(g.screenX, g.screenY - 12, `+${pts} 정화!`, '#7dd3fc');
               state.ghosts = state.ghosts.filter((item) => item !== g);
+              if (state.spawnQueue && state.spawnQueue.length > 0 && state.ghosts.length === 0) {
+                scheduleNextWaveGhost(1150);
+              }
               checkBattleCleared();
             }
           }
@@ -4237,6 +4256,9 @@
                 g.baseY = (Math.random() - 0.5) * 240;
               } else {
                 state.ghosts.splice(i, 1);
+                if (state.spawnQueue && state.spawnQueue.length > 0 && state.ghosts.length === 0) {
+                  scheduleNextWaveGhost(1250);
+                }
                 checkBattleCleared();
               }
             }
@@ -4465,6 +4487,7 @@
         state.ammoReserve = 96;
         state.isReloading = false;
         state.ghosts = [];
+        state.spawnQueue = [];
         state.pendingSpawns = 0;
         state.battleClearing = false;
         state.aimYaw = 0;
