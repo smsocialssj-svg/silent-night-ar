@@ -98,15 +98,19 @@
           🔊 스피커 배경음 켜기
         </button>
         <select id="pc-bgm-track" class="bg-black/80 text-amber-200 text-[11px] font-bold px-2 py-0.5 rounded border border-slate-700 outline-none">
-          <option value="./assets/bgm_silent_night_musicbox.wav">🎵 단조 오르골 (고요한 밤)</option>
-          <option value="./assets/bgm_dark_gallery_ambient.wav">🌫️ 자정의 전시실 (무멜로디)</option>
+          <option value="auto15">🎬 15분 3부작 (자동 1→2→3부)</option>
+          <option value="phase1">🌫️ 1부: 단조로운 도입 (5분)</option>
+          <option value="phase2">🎻 2부: 클라이맥스 고조 (5분)</option>
+          <option value="phase3">⏱️ 3부: 촉박한 카운트다운 (5분)</option>
+          <option value="ambient">🕯️ 무멜로디 전시실 (상시)</option>
         </select>
+        <span id="pc-bgm-phase-pill" class="hidden px-2 py-0.5 rounded bg-black/75 border border-amber-500/40 text-amber-300 text-[10px] font-mono font-bold">1부 00:00</span>
         <input id="pc-bgm-volume" type="range" min="0" max="100" value="70" title="배경음 볼륨" class="w-16 accent-amber-400">
       </div>
       <button id="fullscreen-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-xs font-bold">
         ⛶ 전체화면
       </button>
-      <audio id="pc-bgm-audio" src="./assets/bgm_silent_night_musicbox.wav" loop preload="auto"></audio>
+      <audio id="pc-bgm-audio" src="./assets/bgm_phase1_intro.mp3" preload="auto"></audio>
     </div>
   </header>
 
@@ -446,17 +450,46 @@
       const scareCtx = scareCanvas.getContext('2d');
 
       /* =====================================================================
-       * 스피커 연속 재생용 고품질 호러 BGM (WAV 심리스 루프) + Web Audio 효과음
+       * 스피커 연속 재생용 《기이한 전시관》 15분 3부작 호러 BGM + Web Audio 효과음
+       *   - 1부(0~5분) 단조로운 도입 -> 2부(5~10분) 클라이맥스 고조 -> 3부(10~15분) 촉박한 카운트다운
        * ===================================================================== */
+      const BGM_TRACK_FILES = {
+        phase1: './assets/bgm_phase1_intro.mp3',
+        phase2: './assets/bgm_phase2_rising.mp3',
+        phase3: './assets/bgm_phase3_urgent.mp3',
+        ambient: './assets/bgm_dark_gallery_ambient.wav'
+      };
+      const BGM_AUTO_SEQ = ['phase1', 'phase2', 'phase3'];
+      const BGM_PART_LABELS = { phase1: '1부 도입', phase2: '2부 고조', phase3: '3부 촉박', ambient: '전시실' };
+
+      function normalizeBgmMode(v) {
+        const s = String(v || '').trim();
+        if (s === 'phase1' || s === 'phase2' || s === 'phase3' || s === 'ambient' || s === 'auto15') return s;
+        if (s.includes('dark_gallery_ambient')) return 'ambient';
+        if (s.includes('phase1')) return 'phase1';
+        if (s.includes('phase2')) return 'phase2';
+        if (s.includes('phase3')) return 'phase3';
+        return 'auto15';
+      }
+
       class TerminalAudio {
         constructor() {
           this.ctx = null;
           this.ambientEnabled = true;
           this.ambientRunning = false;
           this.bgmEl = document.getElementById('pc-bgm-audio');
+          this.phasePill = document.getElementById('pc-bgm-phase-pill');
           this.baseVolume = 0.7;
           this.duckTimer = null;
-          if (this.bgmEl) this.bgmEl.volume = this.baseVolume;
+          this.mode = 'auto15';
+          this.autoIndex = 0;
+          this.currentKey = 'phase1';
+          if (this.bgmEl) {
+            this.bgmEl.volume = this.baseVolume;
+            this.bgmEl.loop = false;
+            this.bgmEl.addEventListener('ended', () => this.handleEnded());
+            this.bgmEl.addEventListener('timeupdate', () => this.updatePhasePill());
+          }
         }
         init() {
           if (!this.ctx) {
@@ -469,15 +502,64 @@
           this.baseVolume = Math.max(0, Math.min(1, Number(vol01) || 0));
           if (this.bgmEl) this.bgmEl.volume = this.baseVolume;
         }
-        setTrack(src) {
+        loadKey(key, autoPlay) {
           if (!this.bgmEl) return;
-          const wasPlaying = !this.bgmEl.paused;
-          this.bgmEl.src = src;
-          this.bgmEl.loop = true;
+          const file = BGM_TRACK_FILES[key] || BGM_TRACK_FILES.phase1;
+          this.currentKey = key;
+          const shouldLoop = (this.mode !== 'auto15') || (this.autoIndex >= BGM_AUTO_SEQ.length - 1);
+          this.bgmEl.loop = shouldLoop;
+          this.bgmEl.src = file;
+          this.bgmEl.currentTime = 0;
           this.bgmEl.volume = this.baseVolume;
-          if (wasPlaying || this.ambientRunning) {
-            this.bgmEl.play().then(() => { this.ambientRunning = true; this.syncUI(); }).catch(() => {});
+          this.updatePhasePill();
+          if (autoPlay) {
+            this.bgmEl.play().then(() => { this.ambientRunning = true; this.syncUI(); }).catch(() => { this.syncUI(); });
           }
+        }
+        handleEnded() {
+          if (!this.bgmEl) return;
+          if (this.mode === 'auto15' && this.autoIndex < BGM_AUTO_SEQ.length - 1) {
+            this.autoIndex += 1;
+            this.loadKey(BGM_AUTO_SEQ[this.autoIndex], true);
+          } else {
+            this.bgmEl.currentTime = 0;
+            this.bgmEl.play().catch(() => {});
+          }
+        }
+        setTrack(modeOrSrc, forceRestart = false) {
+          if (!this.bgmEl) return;
+          const nextMode = normalizeBgmMode(modeOrSrc);
+          const wasPlaying = !this.bgmEl.paused || this.ambientRunning;
+          const changed = (nextMode !== this.mode) || forceRestart;
+          this.mode = nextMode;
+          if (nextMode === 'auto15') {
+            if (changed) this.autoIndex = 0;
+            this.loadKey(BGM_AUTO_SEQ[this.autoIndex], wasPlaying);
+          } else {
+            this.loadKey(nextMode, wasPlaying);
+          }
+        }
+        restartSequence(autoPlay = true) {
+          if (!this.bgmEl) return;
+          if (this.mode === 'auto15') {
+            this.autoIndex = 0;
+            this.loadKey('phase1', autoPlay);
+          } else {
+            this.loadKey(this.mode, autoPlay);
+          }
+        }
+        updatePhasePill() {
+          if (!this.phasePill || !this.bgmEl) return;
+          if (this.bgmEl.paused && !this.ambientRunning) {
+            this.phasePill.classList.add('hidden');
+            return;
+          }
+          const cur = Math.floor(this.bgmEl.currentTime || 0);
+          const totalOffset = (this.mode === 'auto15') ? this.autoIndex * 300 : 0;
+          const lbl = BGM_PART_LABELS[this.currentKey] || 'BGM';
+          const mmss = fmtMMSS(totalOffset + cur);
+          this.phasePill.textContent = this.mode === 'auto15' ? `${lbl} · ${mmss}/15:00` : `${lbl} · ${fmtMMSS(cur)}`;
+          this.phasePill.classList.remove('hidden');
         }
         syncUI() {
           const btn = document.getElementById('ambient-toggle-btn');
@@ -489,11 +571,12 @@
             btn.textContent = '🔊 스피커 배경음 켜기';
             btn.className = 'px-2.5 py-0.5 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-black transition';
           }
+          this.updatePhasePill();
         }
         startAmbient() {
           if (!this.ambientEnabled || !this.bgmEl) return;
           this.init();
-          this.bgmEl.loop = true;
+          this.bgmEl.loop = (this.mode !== 'auto15') || (this.autoIndex >= BGM_AUTO_SEQ.length - 1);
           this.bgmEl.volume = this.baseVolume;
           if (!this.bgmEl.paused) {
             this.ambientRunning = true;
@@ -1387,12 +1470,16 @@
               };
             },
             onBgm: (bgm, isInitial) => {
-              const trackPath = bgm.pcTrack === 'ambient'
-                ? 'assets/bgm_dark_gallery_ambient.wav'
-                : 'assets/bgm_silent_night_musicbox.wav';
-              if (bgmTrackSel && bgmTrackSel.value !== trackPath) {
-                bgmTrackSel.value = trackPath;
-                audio.setTrack(trackPath);
+              const mode = normalizeBgmMode(bgm.pcTrack);
+              const restartNonce = Number(bgm.restartNonce || 0);
+              const needRestart = !isInitial && restartNonce > 0 && restartNonce !== (audio._lastRestartNonce || 0);
+              if (restartNonce > 0) audio._lastRestartNonce = restartNonce;
+
+              if (bgmTrackSel && bgmTrackSel.value !== mode) {
+                bgmTrackSel.value = mode;
+                audio.setTrack(mode, needRestart);
+              } else if (needRestart) {
+                audio.restartSequence(Boolean(bgm.allEnabled && bgm.pcEnabled));
               }
               if (typeof bgm.pcVolume === 'number') {
                 if (bgmVolRange) bgmVolRange.value = String(bgm.pcVolume);
@@ -1427,7 +1514,10 @@
                 }
               }
             },
-            onReset: () => showLoginScreen(),
+            onReset: () => {
+              showLoginScreen();
+              audio.restartSequence(Boolean(audio.bgmEl && !audio.bgmEl.paused));
+            },
             onCourseMinutes: (m) => {
               SYS.autoResetMinutes = m;
               SYS.courseTimeMinutes = m;

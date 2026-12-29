@@ -407,9 +407,13 @@
           <button type="button" id="rc-bgm-all-btn" class="btn btn-sm btn-purple">🔊 전체 BGM ON</button>
           <button type="button" id="rc-bgm-pc-btn" class="btn btn-sm btn-soft-amber">💻 PC BGM ON</button>
           <select id="rc-pc-track" class="ctrl-select">
-            <option value="musicbox">🎵 오르골</option>
-            <option value="ambient">🌫️ 전시실</option>
+            <option value="auto15">🎬 15분 자동 (1→2→3부)</option>
+            <option value="phase1">🌫️ 1부 도입 (0~5분)</option>
+            <option value="phase2">🎻 2부 고조 (5~10분)</option>
+            <option value="phase3">⏱️ 3부 촉박 (10~15분)</option>
+            <option value="ambient">🕯️ 무멜로디 전시실</option>
           </select>
+          <button type="button" id="rc-bgm-restart-btn" class="btn btn-sm" title="PC 배경음을 1부 00:00부터 다시 시작">⏮ 1부부터</button>
           <label class="vol-chip">PC <input id="rc-pc-vol" type="range" min="0" max="100" value="65"></label>
           <button type="button" id="rc-bgm-rooms-btn" class="btn btn-sm btn-soft-sky">🚪 탈의실 BGM ON</button>
           <label class="vol-chip">방 <input id="rc-room-vol" type="range" min="0" max="100" value="80"></label>
@@ -1087,7 +1091,7 @@
         });
 
         let latestAdmin = {
-          bgm: { allEnabled: true, pcEnabled: true, pcTrack: 'musicbox', pcVolume: 65, roomsEnabled: true, roomVolume: 80 }
+          bgm: { allEnabled: true, pcEnabled: true, pcTrack: 'auto15', pcVolume: 65, roomsEnabled: true, roomVolume: 80 }
         };
         let msgTimer = null;
         function flashMsg(txt) {
@@ -1107,7 +1111,9 @@
           btnPcBgm.className = pcOn ? 'btn btn-sm btn-soft-amber' : 'btn btn-sm';
           btnRoomsBgm.textContent = roomsOn ? '🚪 탈의실 BGM ON' : '🚪 탈의실 BGM OFF';
           btnRoomsBgm.className = roomsOn ? 'btn btn-sm btn-soft-sky' : 'btn btn-sm';
-          if (document.activeElement !== selPcTrack && bgm.pcTrack) selPcTrack.value = bgm.pcTrack;
+          if (document.activeElement !== selPcTrack && bgm.pcTrack) {
+            selPcTrack.value = (bgm.pcTrack === 'musicbox') ? 'auto15' : bgm.pcTrack;
+          }
           if (document.activeElement !== rngPcVol && typeof bgm.pcVolume === 'number') rngPcVol.value = String(bgm.pcVolume);
           if (document.activeElement !== rngRoomVol && typeof bgm.roomVolume === 'number') rngRoomVol.value = String(bgm.roomVolume);
         }
@@ -1196,7 +1202,13 @@
           const next = !(latestAdmin.bgm && latestAdmin.bgm.pcEnabled);
           sendBgmPatch({ pcEnabled: next }, next ? 'PC BGM ON' : 'PC BGM OFF');
         });
-        selPcTrack.addEventListener('change', () => sendBgmPatch({ pcTrack: selPcTrack.value, pcEnabled: true }, 'PC 트랙 변경'));
+        selPcTrack.addEventListener('change', () => sendBgmPatch({ pcTrack: selPcTrack.value, pcEnabled: true, restartNonce: Date.now() }, 'PC 트랙 변경'));
+        const btnBgmRestart = document.getElementById('rc-bgm-restart-btn');
+        if (btnBgmRestart) {
+          btnBgmRestart.addEventListener('click', () => {
+            sendBgmPatch({ pcTrack: 'auto15', allEnabled: true, pcEnabled: true, restartNonce: Date.now() }, 'PC BGM 1부 00:00부터 시작!');
+          });
+        }
         rngPcVol.addEventListener('change', () => sendBgmPatch({ pcVolume: Number(rngPcVol.value) }, `PC 음량 ${rngPcVol.value}%`));
         btnRoomsBgm.addEventListener('click', () => {
           const next = !(latestAdmin.bgm && latestAdmin.bgm.roomsEnabled);

@@ -151,17 +151,21 @@
 
       <div class="flex flex-wrap items-center gap-1.5">
         <button type="button" id="bgm-toggle-btn" class="px-3 py-1 rounded-lg text-[11px] font-black bg-red-600 hover:bg-red-500 text-white transition">🔊 배경음 켜기</button>
-        <div class="flex items-center gap-0.5 bg-black/70 p-0.5 rounded-lg border border-slate-800">
-          <button type="button" data-track="./assets/bgm_silent_night_musicbox.wav" class="bgm-track-btn px-2 py-1 rounded text-[11px] font-black bg-amber-500 text-black transition">🎵 오르골</button>
-          <button type="button" data-track="./assets/bgm_dark_gallery_ambient.wav" class="bgm-track-btn px-2 py-1 rounded text-[11px] font-bold text-slate-300 hover:text-white transition">🌫️ 전시실</button>
-        </div>
+        <select id="bgm-track-select" class="bg-black/80 text-amber-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 outline-none">
+          <option value="auto15">🎬 15분 3부작 (1→2→3부)</option>
+          <option value="phase1">🌫️ 1부: 도입 (5분)</option>
+          <option value="phase2">🎻 2부: 고조 (5분)</option>
+          <option value="phase3">⏱️ 3부: 촉박 (5분)</option>
+          <option value="ambient">🕯️ 무멜로디 전시실</option>
+        </select>
+        <span id="bgm-phase-status" class="hidden px-2 py-0.5 rounded bg-black/75 border border-amber-500/40 text-amber-300 text-[10px] font-mono font-bold">1부 00:00</span>
         <input id="bgm-volume" type="range" min="0" max="100" value="65" class="w-16 accent-amber-400">
         <span id="bgm-vol-val" class="hidden">65%</span>
-        <a id="bgm-download" href="./assets/bgm_silent_night_musicbox.wav" download class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 transition">💾</a>
+        <a id="bgm-download" href="./assets/bgm_phase1_intro.mp3" download class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 transition" title="현재 트랙 다운로드">💾</a>
         <button type="button" id="btn-fullscreen" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition">⛶ 전체</button>
         <button type="button" id="btn-quick-b4" class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-amber-500 hover:bg-amber-400 text-black transition">🖨️ B4 포스터</button>
       </div>
-      <audio id="briefing-bgm" src="./assets/bgm_silent_night_musicbox.wav" loop preload="auto"></audio>
+      <audio id="briefing-bgm" src="./assets/bgm_phase1_intro.mp3" preload="auto"></audio>
     </nav>
 
     <!-- 컴팩트 타이틀 배너 + 탭 전환 (탭 S6 Lite 가로 1화면 맞춤!) -->
@@ -730,25 +734,84 @@
         }
       });
 
-      // 호러 배경음 플레이어 컨트롤
+      // 《기이한 전시관》 15분 3부작 호러 배경음 플레이어 컨트롤
+      const BGM_FILES = {
+        phase1: './assets/bgm_phase1_intro.mp3',
+        phase2: './assets/bgm_phase2_rising.mp3',
+        phase3: './assets/bgm_phase3_urgent.mp3',
+        ambient: './assets/bgm_dark_gallery_ambient.wav'
+      };
+      const BGM_SEQ = ['phase1', 'phase2', 'phase3'];
+      const BGM_LBL = { phase1: '1부 도입', phase2: '2부 고조', phase3: '3부 촉박', ambient: '전시실' };
+
       const bgmAudio = document.getElementById('briefing-bgm');
       const bgmBtn = document.getElementById('bgm-toggle-btn');
+      const bgmSel = document.getElementById('bgm-track-select');
+      const bgmPhaseEl = document.getElementById('bgm-phase-status');
       const bgmVol = document.getElementById('bgm-volume');
       const bgmVolVal = document.getElementById('bgm-vol-val');
       const bgmDownload = document.getElementById('bgm-download');
-      const trackBtns = document.querySelectorAll('.bgm-track-btn');
 
+      let bgmMode = 'auto15';
+      let bgmAutoIdx = 0;
+      let bgmCurKey = 'phase1';
       bgmAudio.volume = 0.65;
+      bgmAudio.loop = false;
+
+      function fmtSec(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function updateBgmStatus() {
+        if (!bgmPhaseEl) return;
+        if (bgmAudio.paused) {
+          bgmPhaseEl.classList.add('hidden');
+          return;
+        }
+        const cur = Math.floor(bgmAudio.currentTime || 0);
+        const offset = bgmMode === 'auto15' ? bgmAutoIdx * 300 : 0;
+        bgmPhaseEl.textContent = bgmMode === 'auto15'
+          ? `${BGM_LBL[bgmCurKey]} · ${fmtSec(offset + cur)}/15:00`
+          : `${BGM_LBL[bgmCurKey]} · ${fmtSec(cur)}`;
+        bgmPhaseEl.classList.remove('hidden');
+      }
 
       function syncBgmBtn() {
         if (!bgmAudio.paused) {
-          bgmBtn.textContent = '⏸ 배경음 끄기 (재생 중)';
-          bgmBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow transition';
+          bgmBtn.textContent = '⏸ 배경음 끄기';
+          bgmBtn.className = 'px-3 py-1 rounded-lg text-[11px] font-black bg-emerald-600 hover:bg-emerald-500 text-white transition';
         } else {
           bgmBtn.textContent = '🔊 배경음 켜기';
-          bgmBtn.className = 'px-4 py-2 rounded-xl text-xs font-black bg-red-600 hover:bg-red-500 text-white shadow transition';
+          bgmBtn.className = 'px-3 py-1 rounded-lg text-[11px] font-black bg-red-600 hover:bg-red-500 text-white transition';
+        }
+        updateBgmStatus();
+      }
+
+      function loadBriefingTrack(key, autoPlay) {
+        bgmCurKey = key;
+        const src = BGM_FILES[key] || BGM_FILES.phase1;
+        bgmAudio.loop = (bgmMode !== 'auto15') || (bgmAutoIdx >= BGM_SEQ.length - 1);
+        bgmAudio.src = src;
+        bgmAudio.currentTime = 0;
+        bgmDownload.href = src;
+        if (autoPlay) {
+          bgmAudio.play().then(syncBgmBtn).catch(syncBgmBtn);
+        } else {
+          syncBgmBtn();
         }
       }
+
+      bgmAudio.addEventListener('ended', () => {
+        if (bgmMode === 'auto15' && bgmAutoIdx < BGM_SEQ.length - 1) {
+          bgmAutoIdx += 1;
+          loadBriefingTrack(BGM_SEQ[bgmAutoIdx], true);
+        } else {
+          bgmAudio.currentTime = 0;
+          bgmAudio.play().catch(() => {});
+        }
+      });
+      bgmAudio.addEventListener('timeupdate', updateBgmStatus);
 
       bgmBtn.addEventListener('click', () => {
         if (bgmAudio.paused) {
@@ -765,23 +828,15 @@
         bgmVolVal.textContent = `${v}%`;
       });
 
-      trackBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const src = btn.dataset.track;
-          const wasPlaying = !bgmAudio.paused;
-          bgmAudio.src = src;
-          bgmDownload.href = src;
-          trackBtns.forEach((b) => {
-            if (b === btn) {
-              b.className = 'bgm-track-btn px-3 py-1.5 rounded-lg text-xs font-black bg-amber-500 text-black transition';
-            } else {
-              b.className = 'bgm-track-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
-            }
-          });
-          if (wasPlaying) {
-            bgmAudio.play().then(syncBgmBtn).catch(() => {});
-          }
-        });
+      bgmSel.addEventListener('change', () => {
+        const wasPlaying = !bgmAudio.paused;
+        bgmMode = bgmSel.value || 'auto15';
+        if (bgmMode === 'auto15') {
+          bgmAutoIdx = 0;
+          loadBriefingTrack('phase1', wasPlaying);
+        } else {
+          loadBriefingTrack(bgmMode, wasPlaying);
+        }
       });
     })();
   </script>
