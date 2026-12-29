@@ -72,10 +72,60 @@
       height: min(79vh, 46vw, 820px);
       max-width: 100%;
     }
+
+    /* 살아있는 초상화 대기 화면보호기 (21인치 모니터 풀스크린 고딕 액자) */
+    #portrait-screensaver {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: #020104;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    #portrait-screensaver.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #screensaver-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #screensaver-hint {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 36;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(6, 4, 10, 0.72);
+      border: 1px solid rgba(217, 173, 102, 0.35);
+      color: rgba(243, 226, 193, 0.78);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.5s ease;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <div class="crt-overlay"></div>
+
+  <!-- 살아있는 초상화 대기 화면보호기 (눈동자 추적 · 깜박임 · 촛불 일렁임 · 찰나의 기괴 변형) -->
+  <div id="portrait-screensaver" aria-hidden="true">
+    <canvas id="screensaver-canvas"></canvas>
+    <div id="screensaver-hint">👁️ 《기이한 전시관》 보안 터미널 대기 중 · 클릭하거나 아무 키나 누르면 로그인</div>
+  </div>
 
   <!-- 오답 클릭 시 즉각 9분할 칸 한정 점프스케어 오버레이 -->
   <div id="jumpscare-overlay">
@@ -107,6 +157,9 @@
         <span id="pc-bgm-phase-pill" class="hidden px-2 py-0.5 rounded bg-black/75 border border-amber-500/40 text-amber-300 text-[10px] font-mono font-bold">1부 00:00</span>
         <input id="pc-bgm-volume" type="range" min="0" max="100" value="70" title="배경음 볼륨" class="w-16 accent-amber-400">
       </div>
+      <button id="screensaver-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-200 text-xs font-bold" title="살아있는 초상화 대기 화면보호기 즉시 켜기">
+        🖼️ 초상화 대기
+      </button>
       <button id="fullscreen-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-xs font-bold">
         ⛶ 전체화면
       </button>
@@ -1421,8 +1474,11 @@
         loadImage('assets/marker_07.jpg'),
         loadImage('assets/marker_09.jpg'),
         loadImage('assets/marker_10.jpg'),
-        loadImage('assets/marker_02.jpg')
-      ]).then(([pImg1, pImg2, sImg, zA, zB, bossImg, dollImg, angelImg, porcelainDollImg]) => {
+        loadImage('assets/marker_02.jpg'),
+        loadImage('assets/portrait_lady.jpg'),
+        loadImage('assets/portrait_dummy.jpg'),
+        loadImage('assets/portrait_mirror.jpg')
+      ]).then(([pImg1, pImg2, sImg, zA, zB, bossImg, dollImg, angelImg, porcelainDollImg, ssLady, ssDummy, ssMirror]) => {
         portraitImg = pImg1;
         stageImages.stage1 = pImg1;
         stageImages.stage2 = pImg2 || pImg1;
@@ -1443,6 +1499,472 @@
         spiritSprites.angel = buildSpiritLumaSprite(angelImg);
         showLoginScreen();
 
+        /* =====================================================================
+         * 🖼️ 《기이한 전시관》 살아있는 초상화 화면보호기 (눈동자 이동 · 깜박임 · 촛불 · 찰나의 변형)
+         * ===================================================================== */
+        const ssEl = document.getElementById('portrait-screensaver');
+        const ssCanvas = document.getElementById('screensaver-canvas');
+        const ssCtx = ssCanvas ? ssCanvas.getContext('2d') : null;
+        const ssBtn = document.getElementById('screensaver-btn');
+
+        const SS_PORTRAITS = [
+          {
+            id: 'lady',
+            title: '《곁눈질하는 귀부인》',
+            img: ssLady || pImg1,
+            sclera: '#cfc3b4',
+            irisOuter: '#2d1c12',
+            irisInner: '#4f3524',
+            lidColor: '#84705e',
+            lidShadow: '#231712',
+            eyes: [
+              { x: 0.440, y: 0.244, rx: 0.029, ry: 0.0115, irisR: 0.0115 },
+              { x: 0.556, y: 0.244, rx: 0.029, ry: 0.0115, irisR: 0.0115 }
+            ],
+            candle: null,
+            jaw: null
+          },
+          {
+            id: 'dummy',
+            title: '《붉은 커튼 뒤의 복화술사 인형》',
+            img: ssDummy || dollImg || pImg1,
+            sclera: '#d8d0c4',
+            irisOuter: '#2d3a42',
+            irisInner: '#566b75',
+            lidColor: '#a8927c',
+            lidShadow: '#2a1c14',
+            eyes: [
+              { x: 0.463, y: 0.321, rx: 0.0185, ry: 0.0095, irisR: 0.0085 },
+              { x: 0.519, y: 0.330, rx: 0.0180, ry: 0.0092, irisR: 0.0083 }
+            ],
+            candle: null,
+            jaw: { x: 0.435, y: 0.352, w: 0.095, h: 0.044 }
+          },
+          {
+            id: 'mirror',
+            title: '《거울 너머의 미소》',
+            img: ssMirror || pImg1,
+            sclera: '#c7beb2',
+            irisOuter: '#1c1512',
+            irisInner: '#3b2b22',
+            lidColor: '#7a685b',
+            lidShadow: '#1b120e',
+            eyes: [
+              { x: 0.635, y: 0.323, rx: 0.0145, ry: 0.0072, irisR: 0.0068 },
+              { x: 0.673, y: 0.323, rx: 0.0145, ry: 0.0072, irisR: 0.0068 }
+            ],
+            candle: { x: 0.742, y: 0.505 },
+            jaw: null
+          }
+        ].filter((p) => p.img);
+
+        const ssState = {
+          active: false,
+          rafId: null,
+          idleTimer: null,
+          idx: 0,
+          switchedAt: performance.now(),
+          gazeX: 0,
+          gazeY: 0,
+          targetX: -0.55,
+          targetY: 0.05,
+          nextGazeAt: 0,
+          mouseAt: 0,
+          mouseNormX: 0,
+          mouseNormY: 0,
+          blinkAt: performance.now() + 3400,
+          blinkDur: 230,
+          glitchAt: performance.now() + 9500,
+          glitchDur: 290,
+          jawAt: performance.now() + 6200,
+          jawDur: 520
+        };
+
+        function resizeScreensaverCanvas() {
+          if (!ssCanvas) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const w = Math.max(640, Math.floor(window.innerWidth * dpr));
+          const h = Math.max(360, Math.floor(window.innerHeight * dpr));
+          if (ssCanvas.width !== w || ssCanvas.height !== h) {
+            ssCanvas.width = w;
+            ssCanvas.height = h;
+          }
+        }
+
+        function drawLivingEye(ctx, eye, drawX, drawY, drawW, drawH, p, gazeX, gazeY, blinkAmt, isGlitch) {
+          const cx = drawX + eye.x * drawW;
+          const cy = drawY + eye.y * drawH;
+          const rx = eye.rx * drawW;
+          const ry = eye.ry * drawH;
+          const irisR = eye.irisR * drawW;
+
+          ctx.save();
+          // 1) 눈 타원 클리핑 영역
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.clip();
+
+          // 2) 자연스러운 유화 톤 공막(흰자) + 가장자리 음영
+          const scleraGrad = ctx.createRadialGradient(cx, cy - ry * 0.15, rx * 0.1, cx, cy, rx * 1.05);
+          if (isGlitch) {
+            scleraGrad.addColorStop(0, '#140507');
+            scleraGrad.addColorStop(0.75, '#070203');
+            scleraGrad.addColorStop(1, '#000000');
+          } else {
+            scleraGrad.addColorStop(0, p.sclera);
+            scleraGrad.addColorStop(0.72, '#a79989');
+            scleraGrad.addColorStop(1, '#58493f');
+          }
+          ctx.fillStyle = scleraGrad;
+          ctx.fillRect(cx - rx - 2, cy - ry - 2, rx * 2 + 4, ry * 2 + 4);
+
+          // 3) 움직이는 홍채 & 동공 (시선 방향에 따라 3D 구면 이동)
+          const maxOffX = rx * 0.56;
+          const maxOffY = ry * 0.42;
+          const ix = cx + gazeX * maxOffX;
+          const iy = cy + gazeY * maxOffY;
+
+          if (isGlitch) {
+            // 찰나의 변형: 칠흑 속 작게 번뜩이는 붉은/창백한 동공!
+            const gGlow = ctx.createRadialGradient(ix, iy, 0.5, ix, iy, irisR * 0.9);
+            gGlow.addColorStop(0, '#ffedea');
+            gGlow.addColorStop(0.35, '#dc2626');
+            gGlow.addColorStop(1, 'rgba(127, 29, 29, 0)');
+            ctx.fillStyle = gGlow;
+            ctx.beginPath();
+            ctx.arc(ix, iy, irisR * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // 짙은 고딕 유화 홍채
+            const irisGrad = ctx.createRadialGradient(ix - irisR * 0.15, iy - irisR * 0.15, irisR * 0.15, ix, iy, irisR);
+            irisGrad.addColorStop(0, p.irisInner);
+            irisGrad.addColorStop(0.75, p.irisOuter);
+            irisGrad.addColorStop(1, '#0d0806');
+            ctx.fillStyle = irisGrad;
+            ctx.beginPath();
+            ctx.arc(ix, iy, irisR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 동공
+            ctx.fillStyle = '#050303';
+            ctx.beginPath();
+            ctx.arc(ix, iy, irisR * 0.48, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 은은한 촛불 캐치라이트 (살아있는 눈빛 핵심!)
+            ctx.fillStyle = 'rgba(255, 241, 214, 0.78)';
+            ctx.beginPath();
+            ctx.arc(ix - irisR * 0.28, iy - irisR * 0.26, Math.max(1.2, irisR * 0.17), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 4) 윗눈꺼풀 그림자 (유화 속 자연스러운 깊이감)
+          const topShade = ctx.createLinearGradient(cx, cy - ry, cx, cy + ry * 0.3);
+          topShade.addColorStop(0, 'rgba(18, 11, 8, 0.72)');
+          topShade.addColorStop(0.45, 'rgba(18, 11, 8, 0.18)');
+          topShade.addColorStop(1, 'rgba(18, 11, 8, 0)');
+          ctx.fillStyle = topShade;
+          ctx.fillRect(cx - rx - 2, cy - ry - 2, rx * 2 + 4, ry * 2 + 4);
+
+          // 5) 눈 깜박임 (Blink) 윗·아랫눈꺼풀 덮기
+          if (blinkAmt > 0.01) {
+            const topH = ry * 2.15 * blinkAmt;
+            const botH = ry * 0.65 * blinkAmt;
+            ctx.fillStyle = p.lidColor;
+            ctx.fillRect(cx - rx - 2, cy - ry - 2, rx * 2 + 4, topH);
+            ctx.fillStyle = p.lidShadow;
+            ctx.fillRect(cx - rx - 2, cy - ry - 2 + topH - Math.max(1.5, ry * 0.18), rx * 2 + 4, Math.max(1.8, ry * 0.22));
+            ctx.fillStyle = p.lidColor;
+            ctx.fillRect(cx - rx - 2, cy + ry + 2 - botH, rx * 2 + 4, botH + 2);
+          }
+          ctx.restore();
+
+          // 6) 눈 테두리 부드러운 블렌딩 링
+          ctx.save();
+          ctx.strokeStyle = 'rgba(28, 18, 14, 0.42)';
+          ctx.lineWidth = Math.max(1.2, ry * 0.2);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function renderScreensaver(now) {
+          if (!ssState.active || !ssCtx || !SS_PORTRAITS.length) return;
+          resizeScreensaverCanvas();
+          const W = ssCanvas.width;
+          const H = ssCanvas.height;
+
+          // 28초마다 다음 초상화로 암전 크로스 전환
+          const CYCLE_MS = 28000;
+          const elapsedCycle = now - ssState.switchedAt;
+          if (elapsedCycle > CYCLE_MS) {
+            ssState.idx = (ssState.idx + 1) % SS_PORTRAITS.length;
+            ssState.switchedAt = now;
+          }
+          const fadeIn = Math.min(1, elapsedCycle / 1400);
+          const fadeOut = Math.min(1, (CYCLE_MS - elapsedCycle) / 1400);
+          const sceneAlpha = Math.max(0, Math.min(1, Math.min(fadeIn, fadeOut)));
+
+          const p = SS_PORTRAITS[ssState.idx];
+
+          // 자율 시선 타겟 업데이트 (최근 3.5초 내 마우스 움직임이 있으면 마우스 추적!)
+          if (now - ssState.mouseAt < 3500) {
+            ssState.targetX = ssState.mouseNormX;
+            ssState.targetY = ssState.mouseNormY;
+          } else if (now >= ssState.nextGazeAt) {
+            const r = Math.random();
+            if (r < 0.36) {
+              // 갑자기 관람객 정면 응시!
+              ssState.targetX = (Math.random() - 0.5) * 0.12;
+              ssState.targetY = (Math.random() - 0.5) * 0.08;
+              ssState.nextGazeAt = now + 2600 + Math.random() * 2400;
+            } else if (r < 0.68) {
+              // 왼쪽 끝으로 곁눈질
+              ssState.targetX = -0.82 + Math.random() * 0.25;
+              ssState.targetY = (Math.random() - 0.5) * 0.35;
+              ssState.nextGazeAt = now + 2200 + Math.random() * 2600;
+            } else {
+              // 오른쪽 끝으로 곁눈질
+              ssState.targetX = 0.58 + Math.random() * 0.26;
+              ssState.targetY = (Math.random() - 0.5) * 0.35;
+              ssState.nextGazeAt = now + 2200 + Math.random() * 2600;
+            }
+          }
+          // 스르륵 따라오는 자연스러운 안구 보간
+          ssState.gazeX += (ssState.targetX - ssState.gazeX) * 0.075;
+          ssState.gazeY += (ssState.targetY - ssState.gazeY) * 0.075;
+
+          // 눈 깜박임 계산
+          let blinkAmt = 0;
+          if (now >= ssState.blinkAt) {
+            const bt = (now - ssState.blinkAt) / ssState.blinkDur;
+            if (bt < 1) {
+              blinkAmt = Math.sin(bt * Math.PI);
+            } else {
+              ssState.blinkAt = now + 3200 + Math.random() * 3800;
+            }
+          }
+
+          // 찰나의 기이한 변형 (11~17초마다 0.29초)
+          let isGlitch = false;
+          let glitchIntensity = 0;
+          if (now >= ssState.glitchAt) {
+            const gt = (now - ssState.glitchAt) / ssState.glitchDur;
+            if (gt < 1) {
+              isGlitch = true;
+              glitchIntensity = Math.sin(gt * Math.PI);
+            } else {
+              ssState.glitchAt = now + 11000 + Math.random() * 7000;
+            }
+          }
+
+          // 배경 어두운 갤러리 벽
+          ssCtx.fillStyle = '#030205';
+          ssCtx.fillRect(0, 0, W, H);
+
+          const bgGrad = ssCtx.createRadialGradient(W * 0.5, H * 0.44, H * 0.05, W * 0.5, H * 0.5, Math.max(W, H) * 0.65);
+          bgGrad.addColorStop(0, 'rgba(42, 26, 18, 0.42)');
+          bgGrad.addColorStop(0.55, 'rgba(12, 8, 12, 0.85)');
+          bgGrad.addColorStop(1, '#020103');
+          ssCtx.fillStyle = bgGrad;
+          ssCtx.fillRect(0, 0, W, H);
+
+          // 초상화 액자 크기 (21인치 16:9 화면 높이의 88% 채움 + 미세 숨결 애니메이션)
+          const breath = 1 + 0.006 * Math.sin(now * 0.0014);
+          const imgRatio = p.img.width / p.img.height;
+          const frameH = H * 0.86;
+          const frameW = frameH * imgRatio;
+          const fx = (W - frameW) * 0.5;
+          const fy = (H - frameH) * 0.47;
+
+          ssCtx.save();
+          ssCtx.globalAlpha = sceneAlpha;
+
+          // 고딕 금박/흑단 액자 테두리
+          const pad = Math.max(14, H * 0.022);
+          ssCtx.fillStyle = '#140d09';
+          ssCtx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+          ssCtx.shadowBlur = 45;
+          ssCtx.fillRect(fx - pad, fy - pad, frameW + pad * 2, frameH + pad * 2);
+          ssCtx.shadowBlur = 0;
+
+          ssCtx.strokeStyle = 'rgba(186, 141, 74, 0.65)';
+          ssCtx.lineWidth = Math.max(2, pad * 0.18);
+          ssCtx.strokeRect(fx - pad + 4, fy - pad + 4, frameW + (pad - 4) * 2, frameH + (pad - 4) * 2);
+          ssCtx.strokeStyle = 'rgba(110, 78, 36, 0.55)';
+          ssCtx.lineWidth = 1.5;
+          ssCtx.strokeRect(fx - 3, fy - 3, frameW + 6, frameH + 6);
+
+          // 액자 내부 클리핑
+          ssCtx.save();
+          ssCtx.beginPath();
+          ssCtx.rect(fx, fy, frameW, frameH);
+          ssCtx.clip();
+
+          const drawW = frameW * breath;
+          const drawH = frameH * breath;
+          const jx = isGlitch ? (Math.random() - 0.5) * 8 * glitchIntensity : 0;
+          const jy = isGlitch ? (Math.random() - 0.5) * 5 * glitchIntensity : 0;
+          const drawX = fx - (drawW - frameW) * 0.5 + jx;
+          const drawY = fy - (drawH - frameH) * 0.5 + jy;
+
+          if (isGlitch) {
+            ssCtx.filter = 'contrast(1.45) saturate(0.45) brightness(0.86)';
+          }
+          ssCtx.drawImage(p.img, drawX, drawY, drawW, drawH);
+          ssCtx.filter = 'none';
+
+          // 복화술사 인형 미세 턱 떨림 기믹
+          if (p.jaw && now >= ssState.jawAt) {
+            const jt = (now - ssState.jawAt) / ssState.jawDur;
+            if (jt < 1) {
+              const drop = Math.sin(jt * Math.PI) * drawH * 0.009;
+              const sx = p.jaw.x * p.img.width;
+              const sy = p.jaw.y * p.img.height;
+              const sw = p.jaw.w * p.img.width;
+              const sh = p.jaw.h * p.img.height;
+              const dx = drawX + p.jaw.x * drawW;
+              const dy = drawY + p.jaw.y * drawH;
+              const dw = p.jaw.w * drawW;
+              const dh = p.jaw.h * drawH;
+              // 입 안 어둠 틈
+              ssCtx.fillStyle = '#0c0506';
+              ssCtx.fillRect(dx + dw * 0.16, dy + dh * 0.1, dw * 0.68, drop + 3);
+              // 턱 조각 살짝 아래로 이동
+              ssCtx.drawImage(p.img, sx, sy, sw, sh, dx, dy + drop, dw, dh);
+            } else {
+              ssState.jawAt = now + 7000 + Math.random() * 5500;
+            }
+          }
+
+          // 살아 움직이는 눈동자 렌더링!
+          p.eyes.forEach((eye) => {
+            drawLivingEye(ssCtx, eye, drawX, drawY, drawW, drawH, p, ssState.gazeX, ssState.gazeY, blinkAmt, isGlitch);
+          });
+
+          // 찰나의 환영: 어둠 속 유령 실루엣 살짝 스침
+          if (isGlitch && spiritSprites.ghost) {
+            ssCtx.save();
+            ssCtx.globalAlpha = 0.24 * glitchIntensity;
+            ssCtx.globalCompositeOperation = 'screen';
+            ssCtx.drawImage(spiritSprites.ghost, drawX + drawW * 0.08, drawY + drawH * 0.04, drawW * 0.84, drawH * 0.84);
+            ssCtx.restore();
+          }
+
+          // 거울 촛불 일렁임 광원
+          const flicker = 0.88 + 0.12 * Math.sin(now * 0.011) + 0.06 * Math.sin(now * 0.027);
+          if (p.candle) {
+            const lx = drawX + p.candle.x * drawW;
+            const ly = drawY + p.candle.y * drawH;
+            const cg = ssCtx.createRadialGradient(lx, ly, 2, lx, ly, drawW * 0.34 * flicker);
+            cg.addColorStop(0, 'rgba(255, 224, 150, 0.38)');
+            cg.addColorStop(0.35, 'rgba(255, 165, 65, 0.14)');
+            cg.addColorStop(1, 'rgba(255, 120, 30, 0)');
+            ssCtx.fillStyle = cg;
+            ssCtx.fillRect(fx, fy, frameW, frameH);
+          }
+
+          // 전체 촛불 그림자 비네팅
+          const vig = ssCtx.createRadialGradient(
+            fx + frameW * 0.5, fy + frameH * 0.34, frameW * 0.18 * flicker,
+            fx + frameW * 0.5, fy + frameH * 0.5, frameH * 0.68
+          );
+          vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          vig.addColorStop(0.68, 'rgba(5, 2, 8, 0.24)');
+          vig.addColorStop(1, 'rgba(2, 1, 4, 0.78)');
+          ssCtx.fillStyle = vig;
+          ssCtx.fillRect(fx, fy, frameW, frameH);
+
+          ssCtx.restore(); // 액자 내부 클립 해제
+
+          // 액자 하단 작은 박물관 명판
+          ssCtx.fillStyle = 'rgba(218, 179, 114, 0.72)';
+          ssCtx.font = `700 ${Math.max(12, Math.round(H * 0.016))}px "Noto Serif KR", serif`;
+          ssCtx.textAlign = 'center';
+          ssCtx.fillText(`THE UNCANNY GALLERY · ${p.title}`, W * 0.5, fy + frameH + pad + Math.max(18, H * 0.024));
+
+          ssCtx.restore();
+
+          ssState.rafId = requestAnimationFrame(renderScreensaver);
+        }
+
+        function showScreensaver() {
+          if (!ssEl || !SS_PORTRAITS.length) return;
+          if (screenLogin.classList.contains('hidden')) return;
+          if (cfgModal && !cfgModal.classList.contains('hidden')) return;
+          if (ssState.active) return;
+          ssState.active = true;
+          ssState.switchedAt = performance.now();
+          ssState.blinkAt = performance.now() + 2600;
+          ssState.glitchAt = performance.now() + 8500;
+          ssEl.classList.add('active');
+          ssEl.setAttribute('aria-hidden', 'false');
+          ssState.rafId = requestAnimationFrame(renderScreensaver);
+        }
+
+        function hideScreensaver(focusLogin = true) {
+          if (!ssEl || !ssState.active) return;
+          ssState.active = false;
+          if (ssState.rafId) { cancelAnimationFrame(ssState.rafId); ssState.rafId = null; }
+          ssEl.classList.remove('active');
+          ssEl.setAttribute('aria-hidden', 'true');
+          if (focusLogin && !screenLogin.classList.contains('hidden')) {
+            const inp = document.getElementById('login-input');
+            if (inp && !inp.disabled) setTimeout(() => inp.focus(), 80);
+          }
+          armScreensaverIdle(18000);
+        }
+
+        function armScreensaverIdle(delayMs = 18000) {
+          if (ssState.idleTimer) { clearTimeout(ssState.idleTimer); ssState.idleTimer = null; }
+          if (screenLogin.classList.contains('hidden')) return;
+          ssState.idleTimer = setTimeout(() => {
+            if (!screenLogin.classList.contains('hidden') && (!cfgModal || cfgModal.classList.contains('hidden'))) {
+              showScreensaver();
+            }
+          }, delayMs);
+        }
+
+        // 마우스 이동만으로는 화면보호기를 끄지 않고, 초상화 눈동자가 마우스를 실시간 추적!
+        window.addEventListener('pointermove', (e) => {
+          if (ssState.active) {
+            ssState.mouseNormX = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2.2));
+            ssState.mouseNormY = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, window.innerHeight) - 0.42) * 2.2));
+            ssState.mouseAt = performance.now();
+          } else if (!screenLogin.classList.contains('hidden')) {
+            armScreensaverIdle(18000);
+          }
+        }, { passive: true });
+
+        // 클릭/터치 또는 키보드 입력 시 즉시 로그인 화면으로 전환!
+        if (ssEl) {
+          ssEl.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            hideScreensaver(true);
+          });
+        }
+        window.addEventListener('keydown', (e) => {
+          if (ssState.active) {
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's') {
+              hideScreensaver(false);
+              return;
+            }
+            hideScreensaver(true);
+          } else if (!screenLogin.classList.contains('hidden')) {
+            armScreensaverIdle(18000);
+          }
+        });
+        if (ssBtn) {
+          ssBtn.addEventListener('click', () => {
+            if (screenLogin.classList.contains('hidden')) return;
+            showScreensaver();
+          });
+        }
+
+        // 페이지 첫 진입 시 3.5초 뒤 살아있는 초상화 대기 모드 자동 시작!
+        armScreensaverIdle(3500);
+
         // 실시간 중앙 관제 연동 (좌측 하단 보안 PC)
         if (window.BoothSync) {
           window.BoothSync.startClient({
@@ -1453,7 +1975,7 @@
               const inClear = !screenClear.classList.contains('hidden');
               const totalAll = getTotalSpotsCount();
               const st = getCurrentStage();
-              let phase = `🔒 ${loginPassword} 로그인 대기`;
+              let phase = ssState.active ? `🖼️ 초상화 대기 (${loginPassword})` : `🔒 ${loginPassword} 로그인 대기`;
               let progress = 0;
               if (pcFailed) { phase = '실패 (10회 오답)'; progress = 0; }
               else if (inClear) { phase = `🏆 완료 · 키 보관함 [${finalBoxCode}] 공개`; progress = 100; }
@@ -1498,6 +2020,7 @@
               }
             },
             onUnlock: () => {
+              hideScreensaver(false);
               if (!screenLogin.classList.contains('hidden')) {
                 showDiffScreen();
               } else if (!screenDiff.classList.contains('hidden')) {
@@ -1518,6 +2041,7 @@
             onReset: () => {
               showLoginScreen();
               audio.restartSequence(Boolean(audio.bgmEl && !audio.bgmEl.paused));
+              armScreensaverIdle(2500);
             },
             onCourseMinutes: (m) => {
               SYS.autoResetMinutes = m;
