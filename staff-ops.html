@@ -521,7 +521,7 @@
         system: { entryCode: '0202', courseTimeMinutes: 15, autoResetMinutes: 15, staffPin: '0000' },
         phone1: { pattern: [7, 4, 5, 2, 3, 6] },
         rooms: { room1: { pin: '263' }, room2: { pin: '5630' }, room3: { pin: '48262' }, room4: { pin: '674285' } },
-        pcTerminal: { password: 'GHOST', finalSafeCode: '770' },
+        pcTerminal: { password: 'SOUL', finalSafeCode: '770' },
         operations: { startTime: '13:00', turnoverMinutes: 10, maxTeams: 6 }
       };
 
@@ -532,7 +532,7 @@
         '소파 앞 [모형책] 입장폰 초기화 & 옆 [책 모형 금고] 간식·도장 보충 후 잠금',
         '책장 태블릿 4대 원위치 & 3×3 촛불 18개(9 ON · 9 OFF · 2/4/6 오른쪽 초 ON) 확인',
         '2×2 커튼 탈의실 정리 & 벽면 그림·표식 부착 상태 확인',
-        '좌측 하단 PC [GHOST] 대기 & PC 옆 키 보관함(3자리 770 · 열쇠 투입·다이얼 섞기)',
+        '좌측 하단 PC [SOUL] 대기 & PC 옆 키 보관함(3자리 770 · 열쇠 투입·다이얼 섞기)',
         '상단 [🔄 6대 전체 리셋] 클릭 후 6대 기기 초기화·BGM 확인',
         '이전 팀 분실물 확인 & 출구 체험 완료 도장 준비'
       ];
@@ -1013,7 +1013,7 @@
       document.getElementById('cs-entry').textContent = (CFG.system && CFG.system.entryCode) || '0202';
       const r = CFG.rooms || {};
       document.getElementById('cs-pins').textContent = [r.room1, r.room2, r.room3, r.room4].map((x, i) => `방${i + 1}:${x ? x.pin : '-'}`).join(' / ');
-      document.getElementById('cs-pc').textContent = (CFG.pcTerminal && CFG.pcTerminal.password) || 'GHOST';
+      document.getElementById('cs-pc').textContent = (CFG.pcTerminal && CFG.pcTerminal.password) || 'SOUL';
       document.getElementById('cs-safe').textContent = (CFG.pcTerminal && CFG.pcTerminal.finalSafeCode) || '770';
       document.getElementById('cs-staff').textContent = (CFG.system && CFG.system.staffPin) || '0000';
       document.getElementById('btn-toggle-cheat').addEventListener('click', () => {
@@ -1039,7 +1039,7 @@
           { id: 'room2',  name: '🚪 방② 초상화', sub: '숫자 1~12 · 산탄총 [H]' },
           { id: 'room3',  name: '🚪 방③ 오르골', sub: '4×4 퍼즐 · 은석궁 [O]' },
           { id: 'room4',  name: '🚪 방④ 종탑', sub: '보석 기억 · 은도끼 [S,T]' },
-          { id: 'pc',     name: '💻 보안 PC', sub: 'GHOST · 10곳 → [770]' }
+          { id: 'pc',     name: '💻 보안 PC', sub: 'SOUL · 10곳 → [770]' }
         ];
 
         const elBadge = document.getElementById('rc-sync-badge');

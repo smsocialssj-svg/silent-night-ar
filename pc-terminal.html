@@ -137,7 +137,7 @@
       <div class="text-xs font-black tracking-widest text-red-400 mb-1">GALLERY SECURITY TERMINAL</div>
       <h1 id="login-title" class="title-font text-3xl text-white mb-2">전시실 보안 터미널 잠김</h1>
       <p id="login-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
-        커튼 탈의실 4칸(A조·B조)에서 모은 영문 5글자를 조합해<br>
+        커튼 탈의실 4칸(방①~④)에서 1글자씩 모은 영문 4글자를 조합해<br>
         <strong class="text-amber-300">컴퓨터 로그인 비밀번호</strong>를 입력하세요.
       </p>
 
@@ -148,7 +148,7 @@
       </div>
 
       <form id="login-form" class="space-y-3">
-        <input id="login-input" type="password" autocomplete="off" placeholder="5글자 영문 비밀번호 입력"
+        <input id="login-input" type="password" autocomplete="off" placeholder="4글자 영문 비밀번호 입력"
                class="w-full text-center tracking-[0.25em] uppercase bg-black/85 border-2 border-slate-600 focus:border-amber-400 rounded-2xl px-4 py-3.5 text-lg font-mono font-black text-white focus:outline-none" />
         <div id="login-error" class="text-xs font-bold text-red-400 min-h-[18px]"></div>
         <button id="login-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white font-black text-base border border-amber-300/50 shadow-xl transition active:scale-95">
@@ -287,7 +287,7 @@
       const SYS = GCFG.system || { autoResetMinutes: 20, autoHintSeconds: 90, maxAttemptsPerLock: 5, lockoutSeconds: 60, maxTotalAttempts: 10 };
       const PCCFG = GCFG.pcTerminal || {};
 
-      let loginPassword = (localStorage.getItem('sn_pc_pw_v2') || PCCFG.password || 'GHOST').toUpperCase();
+      let loginPassword = (localStorage.getItem('sn_pc_pw_v3') || PCCFG.password || 'SOUL').toUpperCase();
       let finalBoxCode = localStorage.getItem('sn_box_code_v4') || PCCFG.finalSafeCode || '770';
       let spiritIntensity = Number(localStorage.getItem('sn_spirit_int_v1') || PCCFG.spiritIntensity || 1.0);
       if (!Number.isFinite(spiritIntensity)) spiritIntensity = 1.0;
@@ -403,7 +403,7 @@
           if (mode === 'login' && !screenLogin.classList.contains('hidden') && !pcFailed) {
             showPcHintPopup(
               PCCFG.loginAutoHintTitle || '💡 1분 30초 자동 힌트 — PC 비밀번호',
-              PCCFG.loginAutoHintText || '탈의실 4칸에서 모은 영문 5글자(G, H, O, S, T)를 조합해 입력해 보세요!'
+              PCCFG.loginAutoHintText || '탈의실 4칸에서 1글자씩 모은 영문 4글자(O, S, L, U)를 조합해 "영혼"을 뜻하는 단어를 입력해 보세요!'
             );
           } else if (mode.startsWith('diff') && !screenDiff.classList.contains('hidden')) {
             const st = getCurrentStage();
@@ -1265,7 +1265,7 @@
           loginFails += 1;
           updateLoginAttemptUI();
           document.getElementById('login-input').value = '';
-          document.getElementById('login-error').textContent = '❌ 비밀번호가 일치하지 않습니다. 탈의실 4칸에서 모은 5글자를 다시 확인하세요!';
+          document.getElementById('login-error').textContent = '❌ 비밀번호가 일치하지 않습니다. 탈의실 4칸에서 모은 4글자를 다시 확인하세요!';
           if (!pcAutoResetTimer) startPcAutoReset();
 
           if (loginFails >= maxT) {
@@ -1384,11 +1384,12 @@
       });
       document.getElementById('cfg-reset-default-btn').addEventListener('click', () => {
         localStorage.removeItem('sn_pc_pw_v2');
+        localStorage.removeItem('sn_pc_pw_v3');
         localStorage.removeItem('sn_box_code_v2');
         localStorage.removeItem('sn_box_code_v3');
         localStorage.removeItem('sn_box_code_v4');
         localStorage.removeItem('sn_spirit_int_v1');
-        loginPassword = (PCCFG.password || 'GHOST').toUpperCase();
+        loginPassword = (PCCFG.password || 'SOUL').toUpperCase();
         finalBoxCode = PCCFG.finalSafeCode || '770';
         spiritIntensity = Number(PCCFG.spiritIntensity || 1.0);
         document.getElementById('cfg-login-pw').value = loginPassword;
@@ -1402,7 +1403,7 @@
         const np = document.getElementById('cfg-login-pw').value.trim().toUpperCase();
         const nb = document.getElementById('cfg-box-code').value.trim();
         const ni = Number(cfgIntensity.value);
-        if (np) { loginPassword = np; localStorage.setItem('sn_pc_pw_v2', np); }
+        if (np) { loginPassword = np; localStorage.setItem('sn_pc_pw_v3', np); }
         if (nb) { finalBoxCode = nb; localStorage.setItem('sn_box_code_v4', nb); }
         if (Number.isFinite(ni)) { spiritIntensity = ni; localStorage.setItem('sn_spirit_int_v1', String(ni)); }
         document.getElementById('final-box-code').textContent = finalBoxCode;
@@ -1452,7 +1453,7 @@
               const inClear = !screenClear.classList.contains('hidden');
               const totalAll = getTotalSpotsCount();
               const st = getCurrentStage();
-              let phase = '🔒 GHOST 로그인 대기';
+              let phase = `🔒 ${loginPassword} 로그인 대기`;
               let progress = 0;
               if (pcFailed) { phase = '실패 (10회 오답)'; progress = 0; }
               else if (inClear) { phase = `🏆 완료 · 키 보관함 [${finalBoxCode}] 공개`; progress = 100; }
