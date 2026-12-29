@@ -134,8 +134,8 @@
         { id: 'entry',  label: '📖📱 모형책 속 입장폰 (S20 FE)', way: '안내문 숙지 + 할로윈 캔들 18개 패턴(6칸) → 입장코드 [0202]' },
         { id: 'tabs',   label: '📚 책장 태블릿 4대 (탭 S6 Lite)', way: '① 입장코드 [0202] → ② 사칙연산 3~6자리 (1분30초 힌트)' },
         { id: 'booths', label: '🚪 커튼 탈의실 4칸 AR 퇴마', way: '정면 무기(“뒤돌지마”) → 좌·우 5초 시련 → 문쪽 전투 → O·S·L·U' },
-        { id: 'pc',     label: '💻 좌측 하단 21" PC 터미널', way: '로그인 [SOUL] → 대형 양분할 틀린그림 2장(숨은 유령 10곳)' },
-        { id: 'safe',   label: '🔑 PC 옆 키 보관함 → 📖 시작 테이블 책 금고', way: '키 보관함 [770] 열쇠 → 소파 앞 책 금고 (스탬프·금화초콜릿·젤리!)' }
+        { id: 'pc',     label: '💻 좌측 하단 21" PC 터미널', way: '로그인 [SOUL] → 3스테이지 틀린그림 (15곳: 심령5 · 틀린5 · 복합5)' },
+        { id: 'safe',   label: '📚 책장 속 3자리 책 모형 금고', way: '책장 금고 [770] → 🍫 금괴 초콜릿 → 출구 선생님 🏆 탈출 스탬프!' }
       ];
 
       // markers.html의 최신 명판 제목 8종과 100% 동기화
@@ -256,7 +256,7 @@
                       <div>① 3×3 촛불 18개(“하나면 누워 가고, 둘이면 서서 가라”)로 패턴 해제</div>
                       <div>② 책장 속 태블릿 4대(1인 1대) 입장코드 + 숫자 암호 풀기</div>
                       <div>③ 탈의실 4칸 AR 무기 장착 → 문쪽 괴물 퇴치(알파벳 4글자)</div>
-                      <div>④ 좌측 하단 PC 로그인 → 틀린그림 2장(10곳) → 키 보관함 [770] → 책 금고!</div>
+                      <div>④ 좌측 하단 PC 로그인 → 틀린그림 3장(15곳) → 책장 책 금고 [770] → 금괴 초콜릿!</div>
                     </div>
                     <div class="p-2 rounded-xl border border-[var(--error)] bg-[var(--card)] text-[11px] text-[var(--error)] font-bold">
                       ⚠️ 뛰지 않기 · 기기 소중히 · 5회 오답=1분 잠금 / 10회=실패 (1분 30초 자동 힌트)
@@ -350,7 +350,7 @@
                       </div>
                       <p class="leading-relaxed">1) B구간 9칸 책장에 꽂힌 <strong>태블릿 4대(하·중·상·최상)</strong>를 1인 1대씩 꺼내 <strong>입장코드 [0202]</strong>를 입력하세요.</p>
                       <p class="leading-relaxed">2) 숫자 규칙 암호를 푼 뒤 <strong>2×2 커튼 탈의실 4칸</strong>으로 들어가 정면 무기 → 문쪽 괴물 퇴치로 4글자를 모으세요!</p>
-                      <p class="leading-relaxed">3) 모은 4글자로 <strong>좌측 하단 PC</strong> 로그인 → 틀린그림 2장(10곳) → PC 옆 키 보관함 열쇠로 <strong>시작 테이블 책 금고</strong> 개봉!</p>
+                      <p class="leading-relaxed">3) 모은 4글자로 <strong>좌측 하단 PC</strong> 로그인 → 틀린그림 3장(15곳) → 책장 속 <strong>3자리 책 모형 금고</strong> 개봉!</p>
                     </div>
                     <button id="go-next" type="button" class="w-full py-3 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">
                       📚 입장코드 [0202] 들고 책장 태블릿 4대 해제하러 가기 →
@@ -645,40 +645,45 @@
           }
         },
         {
-          tab: '5. PC 틀린그림 2장(10곳)',
+          tab: '5. PC 틀린그림 3장(15곳)',
           rangeFrac: [0.725, 0.90],
           zone: '좌측 하단 21인치 PC 데스크',
-          devTitle: '👁️ 배너 없는 대형 양분할 심령 틀린그림 2장 · 숨은 유령 10곳 (3×3 원혼 반응)',
-          devBadge: 'PC DIFF 2 STAGES',
+          devTitle: '👁️ 대형 양분할 틀린그림 3장 · 총 15곳 (①심령5 · ②실제 틀린5 · ③복합5)',
+          devBadge: 'PC DIFF 3 STAGES',
           hudDev: '좌측 하단 PC',
           hudAlpha: () => 'SOUL',
           unlocked: ['entry', 'tabs', 'booths', 'pc'],
-          title: '21인치 전체화면 양분할 심령사진 2장(숨은 유령 10곳) 봉인 → PC 옆 키 보관함 [770]!',
-          desc: '1장 《웃는 가족 초상화》(5곳) + 2장 《빈 의자의 심야 만찬》(5곳) = 총 10곳에 점프스케어 유령 6종이 곳곳에 숨어 있습니다! 수동 힌트 버튼 없이 1분 30초 경과 시 자동으로 힌트 팝업이 뜹니다.',
-          offline: '4명이 21인치 대형 화면을 함께 보며 2장의 어두운 구석에 숨은 유령 10곳을 찾아 봉인하면 PC 옆 키 보관함 3자리 암호 [770]이 공개됩니다.',
+          title: '21인치 양분할 3스테이지(총 15곳) 봉인 → 책장 책 모형 금고 [770]!',
+          desc: '1장 《주인 없는 자정의 연주》(심령 5곳) → 2장 《계단 위의 쌍둥이 자매》(표정·눈감기·촛불·빨간구두 실제 틀린그림 5곳) → 3장 《거울 너머의 미소》(틀린그림 3곳 + 심령 2곳)!',
+          offline: '4명이 21인치 대형 화면을 함께 보며 3장의 서로 다른 그림에서 총 15곳을 모두 찾으면 책장 속 3자리 책 모형 금고 암호 [770]이 공개됩니다.',
           render(el, next) {
             const spots = [
-              { name: '[1/2장] 벽면 그림 속 서리 유령', hint: '1번째 그림 왼쪽 위 벽면 그림 안쪽!' },
-              { name: '[1/2장] 부모님 사이 서리 좀비', hint: '1번째 그림 부모님 머리 사이 어두운 틈!' },
-              { name: '[1/2장] 트리 뒤 석조 천사', hint: '1번째 그림 트리 오른쪽 뒤 어두운 틈!' },
-              { name: '[1/2장] 어깨 위 뻗는 손 좀비', hint: '1번째 그림 남자아이 오른쪽 어깨 위!' },
-              { name: '[1/2장] 벽난로 속 도자기 인형', hint: '1번째 그림 오른쪽 끝 벽난로 아궁이!' },
-              { name: '[2/2장] 창문 너머 서리 유령', hint: '2번째 그림 왼쪽 서리 창문 유리 너머!' },
-              { name: '[2/2장] 커튼 틈새 서리 좀비', hint: '2번째 그림 가운데 두 촛대 사이 커튼 틈!' },
-              { name: '[2/2장] 액자 속 도자기 인형', hint: '2번째 그림 오른쪽 위 어두운 액자 안쪽!' },
-              { name: '[2/2장] 벽난로 연기 속 대악령', hint: '2번째 그림 오른쪽 벽난로 연기 너머!' },
-              { name: '[2/2장] 식탁 아래 뻗는 손 좀비', hint: '2번째 그림 왼쪽 아래 식탁 밑 그림자!' }
+              { name: '[1장·심령] 창문 서리 유령' },
+              { name: '[1장·심령] 피아노 덮개 대악령' },
+              { name: '[1장·심령] 샹들리에 석조 천사' },
+              { name: '[1장·심령] 커튼 도자기 인형' },
+              { name: '[1장·심령] 피아노 아래 손 좀비' },
+              { name: '[2장·틀린] 왼쪽 쌍둥이 감은 눈' },
+              { name: '[2장·틀린] 오른쪽 쌍둥이 미소' },
+              { name: '[2장·틀린] 꺼진 왼쪽 위 촛불' },
+              { name: '[2장·틀린] 푸른 도깨비불 촛대' },
+              { name: '[2장·틀린] 핏빛 빨간 구두' },
+              { name: '[3장·틀린] 거울 속 감은 눈·미소' },
+              { name: '[3장·틀린] 거울 속 꺼진 촛불' },
+              { name: '[3장·틀린] 사라진 나무 빗' },
+              { name: '[3장·심령] 거울 위 서리 유령' },
+              { name: '[3장·심령] 커튼 아래 인형' }
             ];
             const found = new Set();
             let miss = 0;
             let scare = false;
-            let hintMsg = '🕯️ 2장의 저주받은 그림 곳곳에 숨은 점프스케어 유령 10곳을 찾으세요! (수동 힌트 UI 없음 · 1분 30초 자동 팝업)';
+            let hintMsg = '🕯️ 3장의 서로 다른 그림에서 심령·틀린그림 총 15곳을 모두 찾으세요! (수동 힌트 UI 없음 · 1분 30초 자동 팝업)';
             const draw = () => {
               el.innerHTML = `
                 <div class="space-y-2 ${scare ? 'shake-now' : ''}">
                   <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold">
                     <div class="flex items-center gap-1.5">
-                      <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--warning)] text-[var(--warning)]">발견 ${found.size}/10 (2장)</span>
+                      <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--warning)] text-[var(--warning)]">발견 ${found.size}/15 (3장)</span>
                       <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--error)] text-[var(--error)]">오답 ${miss}</span>
                     </div>
                     <button id="wrong-spot" type="button" class="px-2.5 py-0.5 rounded-lg border border-[var(--error)] text-[var(--error)]">😱 오답 원혼 반응 테스트</button>
@@ -690,10 +695,10 @@
                       <div class="text-sm font-bold text-[var(--error)]">거기가 아니야...!! (클릭 방향 3×3 전체화면 반투명 원혼 반응!)</div>
                     </div>
                   ` : `
-                    <div class="grid grid-cols-2 gap-1.5">
+                    <div class="grid grid-cols-3 gap-1">
                       ${spots.map((s, i) => `
-                        <button type="button" data-si="${i}" class="spot-btn p-2 rounded-xl border text-left text-[11px] font-bold truncate ${found.has(i) ? 'border-[var(--success)] text-[var(--success)] bg-[var(--card)]' : 'border-[var(--border)] bg-[var(--card)]'}">
-                          ${found.has(i) ? '✓ ' : '👻 '}${s.name}
+                        <button type="button" data-si="${i}" class="spot-btn p-1.5 rounded-lg border text-left text-[10px] font-bold truncate ${found.has(i) ? 'border-[var(--success)] text-[var(--success)] bg-[var(--card)]' : 'border-[var(--border)] bg-[var(--card)]'}">
+                          ${found.has(i) ? '✓ ' : '🔍 '}${s.name}
                         </button>
                       `).join('')}
                     </div>
@@ -701,14 +706,14 @@
 
                   <div class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[11px] font-bold text-[var(--warning)]">${hintMsg}</div>
 
-                  ${found.size === 10 ? `
+                  ${found.size === 15 ? `
                     <div class="p-3 rounded-xl border-2 border-[var(--success)] bg-[var(--card)] text-center space-y-1">
-                      <div class="text-xs font-bold text-[var(--success)]">✨ 2장 10곳 봉인 완료! PC 바로 옆 키 보관함 3자리 암호 공개!</div>
+                      <div class="text-xs font-bold text-[var(--success)]">✨ 3장 15곳 봉인 완료! 책장 속 3자리 책 모형 금고 암호 공개!</div>
                       <div class="text-2xl font-mono font-bold tracking-[0.3em] text-[var(--warning)]">7 7 0</div>
                     </div>
-                    <button id="go-next" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">🔑 PC 옆 키 보관함 [770] → 시작 테이블 책 금고 열기 →</button>
+                    <button id="go-next" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">📚 책장 속 책 모형 금고 [770] 열러 가기 →</button>
                   ` : `
-                    <button id="auto-diff" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--card)]">⚡ 2장 10곳 모두 봉인한 상태로 넘어가기</button>
+                    <button id="auto-diff" type="button" class="w-full py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--card)]">⚡ 3장 15곳 모두 찾은 상태로 넘어가기</button>
                   `}
                 </div>
               `;
@@ -722,12 +727,12 @@
                 b.onclick = () => {
                   const idx = Number(b.dataset.si);
                   found.add(idx);
-                  hintMsg = `✨ 봉인 완료 (${found.size}/10): ${spots[idx].name}`;
+                  hintMsg = `✨ 발견 완료 (${found.size}/15): ${spots[idx].name}`;
                   draw();
                 };
               });
               const ad = el.querySelector('#auto-diff');
-              if (ad) ad.onclick = () => { [0,1,2,3,4,5,6,7,8,9].forEach(i => found.add(i)); draw(); };
+              if (ad) ad.onclick = () => { for (let i = 0; i < 15; i++) found.add(i); draw(); };
               const gn = el.querySelector('#go-next');
               if (gn) gn.onclick = next;
             };
@@ -735,39 +740,39 @@
           }
         },
         {
-          tab: '6. 키 보관함 & 책 금고',
+          tab: '6. 책장 책 금고 & 도장',
           rangeFrac: [0.90, 1.0],
-          zone: 'PC 옆 키 보관함 → 소파 앞 시작 테이블 책 모형 금고',
-          devTitle: '🔑 키 보관함 [770] 열쇠 → 📖 시작 테이블 책 모형 금고 개봉!',
-          devBadge: 'KEY BOX & BOOK SAFE',
-          hudDev: '키 보관함 & 책 금고',
+          zone: 'B구간 9칸 책장 속 3자리 번호키 책 모형 금고 → 출구 선생님',
+          devTitle: '📚 책장 속 [책 모형 금고 · 770] 개봉 → 🍫 금괴 초콜릿 & 🏆 선생님 스탬프!',
+          devBadge: 'BOOK SAFE & STAMP',
+          hudDev: '책장 책 모형 금고',
           hudAlpha: () => '770',
           unlocked: ['entry', 'tabs', 'booths', 'pc', 'safe'],
-          title: '키 보관함 [770] 열쇠 획득 → 시작 테이블 책 금고 개봉 & 도장!',
-          desc: 'PC 바로 옆 작은 키 보관함에 [770]을 입력해 열쇠를 꺼낸 뒤, 처음 시작했던 소파 앞 테이블의 [책 모형 금고]를 엽니다! 🏆 탈출 성공 스탬프와 🪙 금화 초콜릿 · 🍬 젤리를 챙겨 퇴장합니다!',
-          offline: '체험 종료 후 모든 기기는 자동 초기화되며, 선생님은 PC 옆 키 보관함(열쇠 투입·770 잠금) + 시작 테이블 책 금고(간식·도장 보충·잠금) + 태블릿·모형책 원위치만 하면 다음 팀 바로 입장 가능합니다!',
+          title: '책장 책 모형 금고 [770] 개봉 → 금괴 초콜릿 획득 → 선생님께 성공 스탬프!',
+          desc: '9칸 책장에 꽂혀 있는 [3자리 번호키 책 모형 금고]에 [770]을 입력해 엽니다! 안의 🍫 금괴(초콜릿)를 참여 인원수대로 챙겨 출구 선생님께 보여드리면 🏆 탈출 성공 스탬프를 찍어드립니다!',
+          offline: '체험 종료 후 선생님은 책장 책 모형 금고에 다음 팀 인원수만큼 금괴 초콜릿을 보충해 770 잠금(다이얼 섞기)하고 태블릿·모형책만 원위치하면 끝!',
           render(el) {
             let opened = false;
             const draw = () => {
               el.innerHTML = `
                 <div class="my-auto space-y-3 text-center">
                   ${!opened ? `
-                    <div class="text-5xl">🔑📖</div>
-                    <h3 class="text-base font-bold">PC 옆 키 보관함 → 시작 테이블 책 모형 금고</h3>
-                    <p class="text-xs text-[var(--muted-foreground)]">PC 옆 작은 키 보관함에 <strong class="font-mono text-[var(--warning)]">[ 7 7 0 ]</strong> 입력 → 열쇠를 꺼내 <strong>소파 앞 시작 테이블의 책 모형 금고</strong>를 여세요!</p>
+                    <div class="text-5xl">📚🔐</div>
+                    <h3 class="text-base font-bold">책장 속 3자리 번호키 책 모형 금고</h3>
+                    <p class="text-xs text-[var(--muted-foreground)]">책장에 꽂힌 책 모형 금고에 <strong class="font-mono text-[var(--warning)]">[ 7 7 0 ]</strong>을 입력해 열고 <strong>🍫 금괴 초콜릿</strong>을 챙겨 선생님께 가세요!</p>
                     <button id="open-safe" type="button" class="w-full py-3 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">
-                      🔓 키 보관함 [770] 열쇠로 책 모형 금고 개봉하기!
+                      🔓 책장 책 모형 금고 [770] 개봉하기!
                     </button>
                   ` : `
                     <div class="p-4 rounded-2xl border-2 border-[var(--success)] bg-[var(--card)] space-y-2">
                       <div class="stamp-pop inline-block px-4 py-1.5 rounded-xl border-2 border-[var(--warning)] text-sm font-bold text-[var(--warning)]">
-                        🏆 탈출 성공 스탬프 쾅!!
+                        🏆 탈출 성공 스탬프 쾅!! (선생님 수령)
                       </div>
-                      <div class="text-sm font-bold text-[var(--success)]">🎉 버려진 성에서의 하룻밤 (${courseMinutes}분 코스) 완벽 탈출!</div>
+                      <div class="text-sm font-bold text-[var(--success)]">🎉 기이한 전시관 (${courseMinutes}분 코스) 완벽 탈출!</div>
                       <div class="grid grid-cols-2 gap-2 text-xs text-left pt-2">
                         <div class="p-2.5 rounded-xl border border-[var(--success)] bg-[var(--content)]">
                           <div class="font-bold text-[var(--success)]">🏆 성공 팀</div>
-                          <div class="text-[var(--muted-foreground)]">책 금고 속 성공 스탬프 + 🪙 금화 초콜릿 & 🍬 젤리</div>
+                          <div class="text-[var(--muted-foreground)]">책장 금고 속 🍫 금괴 초콜릿(인원수) + 선생님 🏆 탈출 성공 스탬프</div>
                         </div>
                         <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)]">
                           <div class="font-bold">👻 시간초과·실패 팀</div>

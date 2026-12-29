@@ -149,10 +149,10 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <button type="button" data-url="./pc-terminal.html" class="hub-card block p-5 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-red-500/40 transition">
           <div class="font-black text-base text-white mb-1">💻 PC 보안 터미널</div>
-          <p class="text-xs text-slate-300 mb-3">4글자 로그인 + 전체화면 양분할 심령 틀린그림찾기 2장(10곳)</p>
+          <p class="text-xs text-slate-300 mb-3">4글자 로그인 + 3스테이지 틀린그림찾기 (총 15곳 · 심령/틀린/복합)</p>
           <div class="flex flex-wrap gap-1.5 text-xs font-mono">
             <span id="pc-pw" class="px-2 py-1 rounded bg-red-950 text-red-200 border border-red-500/40">로그인: SOUL</span>
-            <span id="pc-safe" class="px-2 py-1 rounded bg-amber-950 text-amber-200 border border-amber-500/40">키 보관함: 770</span>
+            <span id="pc-safe" class="px-2 py-1 rounded bg-amber-950 text-amber-200 border border-amber-500/40">책장 금고: 770</span>
           </div>
         </button>
 
@@ -219,7 +219,7 @@
       document.getElementById('p1-reveal').textContent = `입장코드: ${CFG.system.entryCode || CFG.phone1.revealCode}`;
 
       document.getElementById('pc-pw').textContent = `로그인: ${CFG.pcTerminal.password}`;
-      document.getElementById('pc-safe').textContent = `키 보관함: ${CFG.pcTerminal.finalSafeCode}`;
+      document.getElementById('pc-safe').textContent = `책장 금고: ${CFG.pcTerminal.finalSafeCode}`;
 
       const grid = document.getElementById('rooms-grid');
       ['room1', 'room2', 'room3', 'room4'].forEach((key) => {

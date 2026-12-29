@@ -66,11 +66,12 @@
       cursor: crosshair;
       touch-action: manipulation;
     }
-    /* 21인치 PC(16:9 FHD)에서 제목 배너 없이 좌·우 정사각형 캔버스가 화면을 양분할로 최대 크기 채움 */
+    /* 21인치 PC(16:9 FHD)에서 제목 배너 없이 좌·우 6:7 고딕 유화 캔버스가 양분할로 최대 크기 채움 */
     .pc-canvas-fit {
-      width: min(79vh, 46vw, 820px);
-      height: min(79vh, 46vw, 820px);
-      max-width: 100%;
+      height: min(76vh, 52vw, 760px);
+      width: auto;
+      aspect-ratio: 6 / 7;
+      max-width: 46vw;
     }
 
     /* 살아있는 초상화 대기 화면보호기 (21인치 모니터 풀스크린 고딕 액자) */
@@ -224,25 +225,25 @@
     </div>
   </main>
 
-  <!-- 2단계: 최종 미션 — 심령 틀린그림찾기 2장 × 5곳 = 총 10곳 (배너 없이 양분할 초대형 그림 중심!) -->
+  <!-- 2단계: 최종 미션 — 3스테이지(총 15곳: ① 심령 5곳 · ② 실제 틀린그림 5곳 · ③ 심령 2 + 틀린그림 3) -->
   <main id="screen-diff" class="relative z-10 flex-1 flex flex-col items-center justify-center px-3 py-1.5 sm:px-4 sm:py-2 hidden">
     <div class="max-w-[1760px] w-full space-y-2">
-      <!-- 좌/우 양분할 초대형 캔버스 -->
+      <!-- 좌/우 양분할 초대형 캔버스 (6:7 고딕 유화 비율) -->
       <div class="flex flex-col md:flex-row items-center justify-center gap-3">
         <div class="bg-black/80 border-2 border-slate-700 rounded-2xl p-2">
           <div class="flex justify-between items-center text-[11px] font-bold mb-1 px-1">
-            <span id="orig-caption" class="text-slate-300">🖼️ 원본 그림 (1/2 · 《웃는 가족 초상화》)</span>
+            <span id="orig-caption" class="text-slate-300">🖼️ 원본 그림 (1/3 · 《주인 없는 자정의 연주》)</span>
             <span class="text-slate-500">ORIGINAL</span>
           </div>
-          <canvas id="canvas-orig" width="600" height="600" class="pc-canvas-fit aspect-square rounded-xl block bg-black mx-auto"></canvas>
+          <canvas id="canvas-orig" width="720" height="840" class="pc-canvas-fit rounded-xl block bg-black mx-auto"></canvas>
         </div>
 
         <div class="bg-black/80 border-2 border-red-500/60 rounded-2xl p-2 shadow-[0_0_30px_rgba(220,38,38,0.2)]">
           <div class="flex justify-between items-center text-[11px] font-bold mb-1 px-1">
-            <span id="cursed-caption" class="text-red-300">👻 저주받은 그림 (숨은 유령 5곳 클릭! · 1/2장)</span>
+            <span id="cursed-caption" class="text-red-300">👻 저주받은 그림 (다른 곳 5군데 클릭! · 1/3장)</span>
             <span class="text-amber-300">오답 클릭 시 원혼 반응</span>
           </div>
-          <canvas id="canvas-cursed" width="600" height="600" class="diff-canvas pc-canvas-fit aspect-square rounded-xl block bg-black mx-auto"></canvas>
+          <canvas id="canvas-cursed" width="720" height="840" class="diff-canvas pc-canvas-fit rounded-xl block bg-black mx-auto"></canvas>
         </div>
       </div>
 
@@ -250,24 +251,24 @@
       <div id="diff-status-bar" class="bg-black/85 border border-slate-700 rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 shrink-0">
           <span id="stage-badge" class="px-2.5 py-1 rounded-lg bg-purple-950/90 border border-purple-400/60 text-purple-200 font-black">
-            그림 1 / 2
+            그림 1 / 3 · 심령
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-amber-400/50 text-amber-300 font-bold">
-            발견 <strong id="found-counter" class="text-white font-mono text-sm ml-1">0 / 5 (총 0/10)</strong>
+            발견 <strong id="found-counter" class="text-white font-mono text-sm ml-1">0 / 5 (총 0/15)</strong>
           </span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-red-500/40 text-red-400 font-bold">
             오답 <strong id="miss-counter" class="text-red-200 font-mono text-sm ml-1">0</strong>
           </span>
         </div>
         <div id="diff-message" class="font-bold text-amber-200 text-xs truncate">
-          🕯️ 왼쪽 원본과 비교해 오른쪽 그림 곳곳에 숨은 점프스케어 유령 5곳을 클릭하세요! (총 2장 · 10곳)
+          🕯️ [1/3장 · 심령] 왼쪽 원본과 비교해 오른쪽 그림 어둠 속에 숨은 유령 5곳을 클릭하세요! (총 3장 · 15곳)
         </div>
         <div id="found-pills" class="flex flex-wrap gap-1"></div>
       </div>
     </div>
   </main>
 
-  <!-- 3단계: 최종 해독 성공 (PC 옆 키 보관함 770 열쇠 → 시작 테이블 책 모형 금고 안내) -->
+  <!-- 3단계: 최종 해독 성공 (책장 속 3자리 번호키 책 모형 금고 770 → 금괴 초콜릿 → 선생님께 탈출 성공 스탬프!) -->
   <main id="screen-clear" class="relative z-10 flex-1 flex items-center justify-center p-6 hidden">
     <div class="max-w-lg w-full bg-gradient-to-b from-[#1a1019]/95 to-[#09050e]/95 border-2 border-amber-400/70 rounded-3xl p-8 text-center shadow-[0_0_70px_rgba(251,191,36,0.3)] space-y-5">
       <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black">
@@ -275,15 +276,15 @@
       </div>
       <h2 id="final-title" class="title-font text-4xl text-white">저주의 그림 봉인 완료!</h2>
       <p id="final-subtitle" class="serif-font text-sm text-amber-100/90 leading-relaxed">
-        PC 바로 옆 작은 <strong>키 보관함</strong>에 아래 3자리 암호를 입력해 열쇠를 꺼낸 뒤,<br>
-        처음 시작했던 <strong>소파 앞 테이블의 [책 모형 금고]</strong>를 여세요!
+        <strong>책장</strong>에 꽂혀 있는 <strong>[3자리 번호키 책 모형 금고]</strong>에 아래 암호를 입력해 여세요!<br>
+        금고 속 <strong>금괴 초콜릿</strong>을 인원수대로 챙겨 <strong>선생님께 탈출 성공 스탬프</strong>를 받으세요!
       </p>
 
       <div class="py-5 px-6 rounded-2xl bg-gradient-to-r from-amber-950/95 via-red-950/95 to-amber-950/95 border-2 border-amber-400 shadow-2xl">
-        <div class="text-xs font-bold text-amber-300 tracking-widest">🔑 PC 바로 옆 키 보관함 암호 (3자리)</div>
+        <div class="text-xs font-bold text-amber-300 tracking-widest">📖 책장 속 책 모형 금고 번호키 암호 (3자리)</div>
         <div id="final-box-code" class="title-font text-6xl text-white tracking-[0.28em] mt-2">770</div>
         <div id="stamp-success-guide" class="text-xs text-amber-100 mt-3 leading-relaxed">
-          🔑 PC 옆 키 보관함[770] 열쇠 획득 → 📖 시작 테이블 책 모형 금고 개봉 → 🏆 탈출 성공 스탬프 + 🪙 금화 초콜릿 &amp; 🍬 젤리!
+          📚 책장 속 [책 모형 금고 · 770] 개봉 → 🍫 금괴(초콜릿) 인원수대로 획득 → 🏁 출구 선생님께 🏆 탈출 성공 스탬프 수령!
         </div>
       </div>
 
@@ -301,7 +302,7 @@
           <input id="cfg-login-pw" type="text" class="w-full bg-black border border-slate-600 rounded-xl px-3 py-2 text-white font-mono font-bold uppercase" />
         </div>
         <div>
-          <label class="block text-slate-300 font-bold mb-1">PC 옆 키 보관함 암호 (3자리)</label>
+          <label class="block text-slate-300 font-bold mb-1">책장 책 모형 금고 번호키 암호 (3자리)</label>
           <input id="cfg-box-code" type="text" class="w-full bg-black border border-slate-600 rounded-xl px-3 py-2 text-white font-mono font-bold" />
         </div>
         <div>
@@ -355,32 +356,57 @@
       if (PCCFG.finalSubtitle) document.getElementById('final-subtitle').textContent = PCCFG.finalSubtitle;
       if (PCCFG.stampSuccessText) document.getElementById('stamp-success-guide').textContent = PCCFG.stampSuccessText;
 
-      // 2장 × 5곳 = 총 10곳! 보유 중인 점프스케어 유령 6종(ghost, zombie_a, zombie_b, boss, doll, angel)을 곳곳에 심령 합성!
+      // 3스테이지 × 5곳 = 총 15곳! (서로 다른 3개 전시관 유화: ① 심령 5곳 · ② 실제 틀린그림 5곳 · ③ 실제 틀린그림 3곳 + 심령 2곳!)
       const DIFF_STAGES = [
         {
           id: 1,
-          title: '《웃는 가족 초상화》',
-          imgKey: 'stage1',
-          autoHintText: '1번째 그림(《웃는 가족 초상화》)의 어두운 5곳을 보세요! ① 왼쪽 위 벽면 그림 속 ② 부모님 머리 사이 어둠 ③ 트리 오른쪽 뒤 틈 ④ 남자아이 오른쪽 어깨 위 ⑤ 오른쪽 끝 벽난로 안쪽에 점프스케어 유령이 숨어 있습니다!',
+          title: '《주인 없는 자정의 연주》',
+          modeTag: '심령 5곳',
+          cursedHint: '👻 저주받은 그림 (숨은 심령 유령 5곳 클릭! · 1/3장)',
+          introMsg: '👻 [1/3장 · 심령] 왼쪽 원본과 비교해 오른쪽 그림 어둠 속에 숨은 유령 5곳을 클릭하세요!',
+          origKey: 's1_orig',
+          cursedKey: 's1_orig',
+          autoHintText: '1번째 그림(《주인 없는 자정의 연주》)의 어두운 5곳에 유령이 숨어 있습니다! ① 고딕 창문 유리 안쪽 ② 피아노 열린 덮개 속 ③ 오른쪽 위 샹들리에 아래 벽 ④ 왼쪽 붉은 커튼 틈새 ⑤ 피아노 페달 아래 바닥 그림자를 살펴보세요!',
           spots: [
-            { id: 1, name: '벽면 그림 속 서리 유령', sprite: 'ghost',    x: 0.115, y: 0.238, r: 0.072, wFrac: 0.125, hFrac: 0.145, alpha: 0.44, rot: 0.06,  flipX: false },
-            { id: 2, name: '부모님 사이 서리 좀비',  sprite: 'zombie_a', x: 0.340, y: 0.212, r: 0.068, wFrac: 0.112, hFrac: 0.130, alpha: 0.44, rot: -0.05, flipX: false },
-            { id: 3, name: '트리 뒤 석조 천사',     sprite: 'angel',    x: 0.688, y: 0.255, r: 0.068, wFrac: 0.115, hFrac: 0.135, alpha: 0.46, rot: 0.14,  flipX: true  },
-            { id: 4, name: '어깨 위 뻗는 손 좀비',   sprite: 'zombie_b', x: 0.822, y: 0.562, r: 0.068, wFrac: 0.120, hFrac: 0.135, alpha: 0.46, rot: -0.22, flipX: false },
-            { id: 5, name: '벽난로 속 도자기 인형', sprite: 'porcelain_doll', x: 0.928, y: 0.580, r: 0.072, wFrac: 0.125, hFrac: 0.145, alpha: 0.58, rot: -0.05, flipX: false }
+            { id: 1,  kind: 'spirit', name: '창문 너머 서리 유령',     sprite: 'ghost',          x: 0.315, y: 0.305, r: 0.072, wFrac: 0.140, hFrac: 0.140, alpha: 0.48, rot: 0.04,  flipX: false },
+            { id: 2,  kind: 'spirit', name: '피아노 덮개 속 대악령',   sprite: 'boss',           x: 0.655, y: 0.435, r: 0.072, wFrac: 0.145, hFrac: 0.145, alpha: 0.50, rot: -0.05, flipX: false },
+            { id: 3,  kind: 'spirit', name: '샹들리에 아래 석조 천사', sprite: 'angel',          x: 0.835, y: 0.245, r: 0.072, wFrac: 0.140, hFrac: 0.140, alpha: 0.48, rot: 0.08,  flipX: true  },
+            { id: 4,  kind: 'spirit', name: '커튼 틈새 도자기 인형',   sprite: 'porcelain_doll', x: 0.115, y: 0.430, r: 0.072, wFrac: 0.140, hFrac: 0.140, alpha: 0.56, rot: -0.06, flipX: false },
+            { id: 5,  kind: 'spirit', name: '피아노 아래 뻗는 손 좀비', sprite: 'zombie_b',       x: 0.375, y: 0.875, r: 0.074, wFrac: 0.145, hFrac: 0.140, alpha: 0.50, rot: 0.12,  flipX: false }
           ]
         },
         {
           id: 2,
-          title: '《빈 의자의 심야 만찬》',
-          imgKey: 'stage2',
-          autoHintText: '2번째 그림(《빈 의자의 심야 만찬》)의 어두운 5곳을 보세요! ① 왼쪽 서리 창문 유리 너머 ② 가운데 두 촛대 사이 어두운 커튼 틈 ③ 오른쪽 위 액자 안쪽 ④ 오른쪽 벽난로 연기 속 ⑤ 왼쪽 아래 식탁 밑 그림자에 유령이 숨어 있습니다!',
+          title: '《계단 위의 쌍둥이 자매》',
+          modeTag: '실제 틀린그림 5곳',
+          cursedHint: '🔍 달라진 그림 (표정·눈·촛불·구두 등 틀린 5곳 클릭! · 2/3장)',
+          introMsg: '🔍 [2/3장 · 실제 틀린그림] 두 그림의 표정·눈·촛불·신발 등 달라진 5곳을 찾아 클릭하세요!',
+          origKey: 's2_orig',
+          cursedKey: 's2_cursed',
+          autoHintText: '2번째 그림(《계단 위의 쌍둥이 자매》)에서 달라진 5곳을 비교하세요! ① 왼쪽 쌍둥이의 눈(감은 눈) ② 오른쪽 쌍둥이의 입(섬뜩한 미소) ③ 왼쪽 위 벽 촛불(꺼짐) ④ 오른쪽 중간 벽 촛불(푸른 불빛) ⑤ 왼쪽 쌍둥이의 구두(붉은 색)!',
           spots: [
-            { id: 6,  name: '창문 너머 서리 유령',     sprite: 'ghost',    x: 0.135, y: 0.285, r: 0.074, wFrac: 0.130, hFrac: 0.150, alpha: 0.44, rot: 0.05,  flipX: false },
-            { id: 7,  name: '커튼 틈새 서리 좀비',     sprite: 'zombie_a', x: 0.568, y: 0.258, r: 0.072, wFrac: 0.125, hFrac: 0.145, alpha: 0.48, rot: -0.04, flipX: false },
-            { id: 8,  name: '액자 속 도자기 인형',      sprite: 'porcelain_doll', x: 0.895, y: 0.145, r: 0.072, wFrac: 0.130, hFrac: 0.148, alpha: 0.62, rot: 0.04,  flipX: true  },
-            { id: 9,  name: '벽난로 연기 속 대악령',   sprite: 'boss',     x: 0.905, y: 0.435, r: 0.072, wFrac: 0.130, hFrac: 0.148, alpha: 0.46, rot: -0.06, flipX: false },
-            { id: 10, name: '식탁 아래 뻗는 손 좀비',  sprite: 'zombie_b', x: 0.195, y: 0.785, r: 0.074, wFrac: 0.135, hFrac: 0.150, alpha: 0.48, rot: 0.16,  flipX: false }
+            { id: 6,  kind: 'diff', name: '왼쪽 쌍둥이 감은 눈',      x: 0.396, y: 0.393, r: 0.068 },
+            { id: 7,  kind: 'diff', name: '오른쪽 쌍둥이 섬뜩한 미소', x: 0.608, y: 0.423, r: 0.068 },
+            { id: 8,  kind: 'diff', name: '꺼져 버린 왼쪽 위 촛불',    x: 0.331, y: 0.093, r: 0.072 },
+            { id: 9,  kind: 'diff', name: '푸른 도깨비불로 변한 촛대', x: 0.881, y: 0.407, r: 0.072 },
+            { id: 10, kind: 'diff', name: '핏빛으로 물든 빨간 구두',   x: 0.396, y: 0.952, r: 0.074 }
+          ]
+        },
+        {
+          id: 3,
+          title: '《거울 너머의 미소》',
+          modeTag: '틀린그림 3 + 심령 2',
+          cursedHint: '👁️ 최종 복합 그림 (틀린 곳 3 + 숨은 유령 2 = 총 5곳! · 3/3장)',
+          introMsg: '👁️ [3/3장 · 최종 복합] 달라진 부분 3곳(표정·촛불·빗)과 숨은 심령 유령 2곳을 모두 찾으세요!',
+          origKey: 's3_orig',
+          cursedKey: 's3_cursed',
+          autoHintText: '마지막 3번째 그림(《거울 너머의 미소》)은 틀린그림 3곳 + 심령 2곳입니다! [틀린그림 3곳] ① 거울 속 소녀의 감은 눈과 미소 ② 거울 안에 반사된 꺼진 촛불 ③ 등 돌린 소녀 손에서 사라진 나무 빗 · [심령 2곳] ④ 거울 위쪽 어두운 유리 속 유령 ⑤ 왼쪽 커튼 아래 어둠 속 도자기 인형!',
+          spots: [
+            { id: 11, kind: 'diff',   name: '거울 속 감은 눈과 미소',  x: 0.650, y: 0.340, r: 0.070 },
+            { id: 12, kind: 'diff',   name: '거울 속 꺼진 반사 촛불',  x: 0.788, y: 0.531, r: 0.066 },
+            { id: 13, kind: 'diff',   name: '사라져 버린 나무 빗',     x: 0.308, y: 0.326, r: 0.074 },
+            { id: 14, kind: 'spirit', name: '거울 위쪽 서리 유령',     sprite: 'ghost',          x: 0.585, y: 0.195, r: 0.072, wFrac: 0.135, hFrac: 0.135, alpha: 0.48, rot: 0.04,  flipX: false },
+            { id: 15, kind: 'spirit', name: '커튼 아래 도자기 인형',   sprite: 'porcelain_doll', x: 0.105, y: 0.765, r: 0.074, wFrac: 0.145, hFrac: 0.145, alpha: 0.58, rot: -0.05, flipX: true  }
           ]
         }
       ];
@@ -461,7 +487,7 @@
           } else if (mode.startsWith('diff') && !screenDiff.classList.contains('hidden')) {
             const st = getCurrentStage();
             showPcHintPopup(
-              `💡 1분 30초 자동 힌트 — 그림 ${st.id}/2 (${st.title})`,
+              `💡 1분 30초 자동 힌트 — 그림 ${st.id}/${DIFF_STAGES.length} (${st.title})`,
               st.autoHintText
             );
           }
@@ -835,22 +861,23 @@
         const h = canvasOrig.height;
         const I = spiritIntensity;
         const stage = getCurrentStage();
-        const bgImg = stageImages[stage.imgKey] || portraitImg;
+        const origImg = stageImages[stage.origKey] || portraitImg;
+        const cursedImg = stageImages[stage.cursedKey] || origImg;
 
         ctxOrig.fillStyle = '#07040a';
         ctxOrig.fillRect(0, 0, w, h);
         ctxCursed.fillStyle = '#07040a';
         ctxCursed.fillRect(0, 0, w, h);
 
-        if (bgImg) {
-          ctxOrig.drawImage(bgImg, 0, 0, w, h);
-          ctxCursed.drawImage(bgImg, 0, 0, w, h);
-        }
+        if (origImg) ctxOrig.drawImage(origImg, 0, 0, w, h);
+        if (cursedImg) ctxCursed.drawImage(cursedImg, 0, 0, w, h);
 
-        // 오른쪽 저주받은 그림의 5곳에 실제 점프스케어 유령 스프라이트 숨김 합성!
+        // 심령 스팟(kind === 'spirit')만 오른쪽 그림에 유령 스프라이트 실시간 합성 (투명도 슬라이더 연동!)
         ctxCursed.save();
         stage.spots.forEach((spot) => {
-          drawEmbeddedJumpScareGhost(ctxCursed, spot, w, h, I);
+          if (spot.kind === 'spirit') {
+            drawEmbeddedJumpScareGhost(ctxCursed, spot, w, h, I);
+          }
         });
 
         // 찾은 정답 원 표시
@@ -859,16 +886,16 @@
           const py = d.y * h;
           const pr = d.r * w;
           if (foundIds.has(d.id)) {
-            ctxCursed.strokeStyle = '#fbbf24';
+            ctxCursed.strokeStyle = d.kind === 'diff' ? '#38bdf8' : '#fbbf24';
             ctxCursed.lineWidth = 5;
-            ctxCursed.shadowColor = '#f59e0b';
+            ctxCursed.shadowColor = d.kind === 'diff' ? '#0ea5e9' : '#f59e0b';
             ctxCursed.shadowBlur = 16;
             ctxCursed.beginPath();
             ctxCursed.arc(px, py, pr * 0.85, 0, Math.PI * 2);
             ctxCursed.stroke();
             ctxCursed.shadowBlur = 0;
 
-            ctxOrig.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+            ctxOrig.strokeStyle = d.kind === 'diff' ? 'rgba(56, 189, 248, 0.72)' : 'rgba(251, 191, 36, 0.65)';
             ctxOrig.lineWidth = 3;
             ctxOrig.beginPath();
             ctxOrig.arc(px, py, pr * 0.85, 0, Math.PI * 2);
@@ -886,17 +913,18 @@
         const totalAll = getTotalSpotsCount();
 
         document.getElementById('orig-caption').textContent = `🖼️ 원본 그림 (${stage.id}/${DIFF_STAGES.length} · ${stage.title})`;
-        document.getElementById('cursed-caption').textContent = `👻 저주받은 그림 (숨은 유령 ${stage.spots.length}곳 클릭! · ${stage.id}/${DIFF_STAGES.length}장)`;
-        document.getElementById('stage-badge').textContent = `그림 ${stage.id} / ${DIFF_STAGES.length}`;
+        document.getElementById('cursed-caption').textContent = stage.cursedHint || `👻 저주받은 그림 (다른 곳 ${stage.spots.length}곳 클릭! · ${stage.id}/${DIFF_STAGES.length}장)`;
+        document.getElementById('stage-badge').textContent = `그림 ${stage.id}/${DIFF_STAGES.length} · ${stage.modeTag}`;
         document.getElementById('found-counter').textContent = `${stageFound} / ${stage.spots.length} (총 ${totalFound}/${totalAll})`;
         document.getElementById('miss-counter').textContent = String(missCount);
 
         const pills = document.getElementById('found-pills');
         pills.innerHTML = stage.spots.map((d, idx) => {
           const ok = foundIds.has(d.id);
+          const icon = d.kind === 'diff' ? '🔍' : '👻';
           return `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${
             ok ? 'bg-emerald-950/90 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-500'
-          }">${ok ? '✓ ' + d.name : '👻 #' + (idx + 1)}</span>`;
+          }">${ok ? '✓ ' + d.name : icon + ' #' + (idx + 1)}</span>`;
         }).join('');
       }
 
@@ -1185,9 +1213,10 @@
         const nx = (e.clientX - rect.left) / rect.width;
         const ny = (e.clientY - rect.top) / rect.height;
 
+        const aspect = canvasCursed.height / Math.max(1, canvasCursed.width);
         let hit = null;
         for (const d of stage.spots) {
-          if (Math.hypot(nx - d.x, ny - d.y) <= d.r) {
+          if (Math.hypot(nx - d.x, (ny - d.y) * aspect) <= d.r) {
             hit = d;
             break;
           }
@@ -1196,7 +1225,7 @@
         const msgEl = document.getElementById('diff-message');
         if (hit) {
           if (foundIds.has(hit.id)) {
-            msgEl.textContent = `ℹ️ 이미 봉인한 유령입니다: [${hit.name}]`;
+            msgEl.textContent = `ℹ️ 이미 찾아낸 곳입니다: [${hit.name}]`;
             return;
           }
           foundIds.add(hit.id);
@@ -1204,14 +1233,16 @@
           renderDiffCanvases();
           updateDiffStatusUI();
           const stFound = getCurrentStageFoundCount();
-          msgEl.textContent = `✨ 유령 발견 (${stFound}/${stage.spots.length} · 총 ${foundIds.size}/${getTotalSpotsCount()}): [${hit.name}] 봉인!`;
+          const kindTxt = hit.kind === 'diff' ? '🔍 틀린 곳 발견' : '👻 심령 발견';
+          msgEl.textContent = `✨ ${kindTxt} (${stFound}/${stage.spots.length} · 총 ${foundIds.size}/${getTotalSpotsCount()}): [${hit.name}]!`;
           msgEl.className = 'font-bold text-emerald-300 text-xs truncate';
 
           if (stFound === stage.spots.length) {
             if (currentStageIdx < DIFF_STAGES.length - 1) {
               stageTransitioning = true;
               audio.playUnlock();
-              msgEl.textContent = `🔓 그림 ${stage.id}/${DIFF_STAGES.length} 봉인 완료! 두 번째 저주받은 그림이 열립니다...`;
+              const nextNum = stage.id + 1;
+              msgEl.textContent = `🔓 그림 ${stage.id}/${DIFF_STAGES.length} 완료! ${nextNum}번째 그림이 열립니다...`;
               msgEl.className = 'font-bold text-amber-300 text-xs truncate';
               setTimeout(() => {
                 currentStageIdx += 1;
@@ -1221,7 +1252,7 @@
                 updateDiffStatusUI();
                 schedulePcAutoHint(`diff_${currentStageIdx + 1}`);
                 const nextSt = getCurrentStage();
-                msgEl.textContent = `🕯️ 두 번째 그림 (${nextSt.title})! 숨어 있는 유령 5곳을 모두 찾으세요!`;
+                msgEl.textContent = nextSt.introMsg || `🕯️ ${nextSt.id}/${DIFF_STAGES.length}장 (${nextSt.title})! 다른 곳 5군데를 모두 찾으세요!`;
                 msgEl.className = 'font-bold text-amber-200 text-xs truncate';
               }, 1400);
             } else {
@@ -1288,6 +1319,12 @@
         if (relockBtn) relockBtn.classList.remove('hidden');
         renderDiffCanvases();
         updateDiffStatusUI();
+        const st0 = getCurrentStage();
+        const msgEl = document.getElementById('diff-message');
+        if (msgEl && st0 && st0.introMsg) {
+          msgEl.textContent = st0.introMsg;
+          msgEl.className = 'font-bold text-amber-200 text-xs truncate';
+        }
         startPcAutoReset();
         schedulePcAutoHint('diff_1');
         audio.startAmbient();
@@ -1301,7 +1338,7 @@
         screenClear.classList.remove('hidden');
         if (relockBtn) relockBtn.classList.remove('hidden');
         document.getElementById('final-box-code').textContent = finalBoxCode;
-        document.getElementById('clear-stats').textContent = `저주받은 그림 2장 · 숨은 유령 ${getTotalSpotsCount()}/${getTotalSpotsCount()} 봉인 완료 · 오답 원혼 반응 ${missCount}회`;
+        document.getElementById('clear-stats').textContent = `저주받은 그림 ${DIFF_STAGES.length}장 · 총 ${getTotalSpotsCount()}/${getTotalSpotsCount()}곳 해독 완료 · 오답 원혼 반응 ${missCount}회`;
       }
 
       document.getElementById('login-form').addEventListener('submit', (e) => {
@@ -1391,7 +1428,12 @@
       const cfgIntensity = document.getElementById('cfg-intensity');
       const cfgIntensityVal = document.getElementById('cfg-intensity-val');
       cfgIntensity.addEventListener('input', () => {
-        cfgIntensityVal.textContent = Number(cfgIntensity.value).toFixed(2);
+        const val = Number(cfgIntensity.value);
+        cfgIntensityVal.textContent = val.toFixed(2);
+        if (Number.isFinite(val)) {
+          spiritIntensity = val;
+          if (!screenDiff.classList.contains('hidden')) renderDiffCanvases();
+        }
       });
       function openStaffCfgModal() {
         document.getElementById('cfg-login-pw').value = loginPassword;
@@ -1466,8 +1508,11 @@
       });
 
       Promise.all([
-        loadImage('assets/marker_04.jpg'),
-        loadImage('assets/marker_12.jpg'),
+        loadImage('assets/diff_s1_orig.jpg'),
+        loadImage('assets/diff_s2_orig.jpg'),
+        loadImage('assets/diff_s2_cursed.jpg'),
+        loadImage('assets/diff_s3_orig.jpg'),
+        loadImage('assets/diff_s3_cursed.jpg'),
         loadImage('assets/ghost_frost.jpg'),
         loadImage('assets/zombie_scare_a.jpg'),
         loadImage('assets/zombie_scare_b.jpg'),
@@ -1478,10 +1523,13 @@
         loadImage('assets/portrait_lady.jpg'),
         loadImage('assets/portrait_dummy.jpg'),
         loadImage('assets/portrait_mirror.jpg')
-      ]).then(([pImg1, pImg2, sImg, zA, zB, bossImg, dollImg, angelImg, porcelainDollImg, ssLady, ssDummy, ssMirror]) => {
-        portraitImg = pImg1;
-        stageImages.stage1 = pImg1;
-        stageImages.stage2 = pImg2 || pImg1;
+      ]).then(([s1Orig, s2Orig, s2Cursed, s3Orig, s3Cursed, sImg, zA, zB, bossImg, dollImg, angelImg, porcelainDollImg, ssLady, ssDummy, ssMirror]) => {
+        portraitImg = s1Orig;
+        stageImages.s1_orig = s1Orig;
+        stageImages.s2_orig = s2Orig || s1Orig;
+        stageImages.s2_cursed = s2Cursed || s2Orig || s1Orig;
+        stageImages.s3_orig = s3Orig || s1Orig;
+        stageImages.s3_cursed = s3Cursed || s3Orig || s1Orig;
         scareImg = sImg;
         scareAssets.ghost = sImg;
         scareAssets.zombie_a = zA;
@@ -1978,13 +2026,13 @@
               let phase = ssState.active ? `🖼️ 초상화 대기 (${loginPassword})` : `🔒 ${loginPassword} 로그인 대기`;
               let progress = 0;
               if (pcFailed) { phase = '실패 (10회 오답)'; progress = 0; }
-              else if (inClear) { phase = `🏆 완료 · 키 보관함 [${finalBoxCode}] 공개`; progress = 100; }
+              else if (inClear) { phase = `🏆 완료 · 책장 금고 [${finalBoxCode}] 공개`; progress = 100; }
               else if (inDiff) { phase = `👁️ 틀린그림 ${st.id}/${DIFF_STAGES.length}장 (총 ${foundIds.size}/${totalAll})`; progress = 20 + Math.round((foundIds.size / totalAll) * 80); }
               else if (pcLockoutLeft > 0) { phase = `⏳ 1분 잠금 (${pcLockoutLeft}초)`; progress = 10; }
               return {
                 label: '💻 보안 PC (21인치)',
                 phase,
-                detail: inDiff ? `그림 ${st.id}/2 발견 ${getCurrentStageFoundCount()}/${st.spots.length} · 총 ${foundIds.size}/${totalAll} · 오답 ${missCount}회` : (inClear ? `키 보관함 번호 [${finalBoxCode}] 표시 중` : `로그인 오답 ${loginFails}회`),
+                detail: inDiff ? `그림 ${st.id}/${DIFF_STAGES.length} 발견 ${getCurrentStageFoundCount()}/${st.spots.length} · 총 ${foundIds.size}/${totalAll} · 오답 ${missCount}회` : (inClear ? `책장 책 모형 금고 번호 [${finalBoxCode}] 표시 중` : `로그인 오답 ${loginFails}회`),
                 progress,
                 fails: inDiff ? missCount : loginFails,
                 bgmOn: Boolean(audio.bgmEl && !audio.bgmEl.paused),

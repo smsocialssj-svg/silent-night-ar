@@ -428,7 +428,7 @@
           <div class="cheat-item">🔑 1차 입장코드: <strong id="cs-entry" style="color:#6ee7b7;"></strong></div>
           <div class="cheat-item">🚪 방①~④ 암호: <strong id="cs-pins" style="color:#7dd3fc;"></strong></div>
           <div class="cheat-item">💻 PC 로그인: <strong id="cs-pc" style="color:#fca5a5;"></strong></div>
-          <div class="cheat-item">🔐 키 보관함(3자리): <strong id="cs-safe" style="color:#fcd34d;"></strong></div>
+          <div class="cheat-item">🔐 책장 책금고(3자리): <strong id="cs-safe" style="color:#fcd34d;"></strong></div>
           <div class="cheat-item">⚙️ 강제리셋 PIN: <strong id="cs-staff" style="color:#f9a8d4;"></strong></div>
         </div>
       </div>
@@ -529,12 +529,12 @@
       const CHECK_KEY = 'sn_staff_checklist_v1';
 
       const CHECKLIST_DEF = [
-        '소파 앞 [모형책] 입장폰 초기화 & 옆 [책 모형 금고] 간식·도장 보충 후 잠금',
-        '책장 태블릿 4대 원위치 & 3×3 촛불 18개(9 ON · 9 OFF · 2/4/6 오른쪽 초 ON) 확인',
+        '소파 앞 [모형책] 입장폰 초기화 확인',
+        '책장 태블릿 4대 원위치 · 3×3 촛불 18개 확인 · 책장 속 [3자리 책 모형 금고(770)] 금괴 초콜릿 인원수 보충 후 잠금(다이얼 섞기)',
         '2×2 커튼 탈의실 정리 & 벽면 그림·표식 부착 상태 확인',
-        '좌측 하단 PC [SOUL] 대기 & PC 옆 키 보관함(3자리 770 · 열쇠 투입·다이얼 섞기)',
+        '좌측 하단 PC [SOUL] 초상화 대기 화면 & BGM 1부 확인',
         '상단 [🔄 6대 전체 리셋] 클릭 후 6대 기기 초기화·BGM 확인',
-        '이전 팀 분실물 확인 & 출구 체험 완료 도장 준비'
+        '이전 팀 분실물 확인 & 스태프 소지 [🏆 탈출 성공 / 👻 체험 완료 스탬프] 준비'
       ];
 
       function getActiveMinutes() {
@@ -1039,7 +1039,7 @@
           { id: 'room2',  name: '🚪 방② 초상화', sub: '숫자 1~12 · 산탄총 [H]' },
           { id: 'room3',  name: '🚪 방③ 오르골', sub: '4×4 퍼즐 · 은석궁 [O]' },
           { id: 'room4',  name: '🚪 방④ 종탑', sub: '보석 기억 · 은도끼 [S,T]' },
-          { id: 'pc',     name: '💻 보안 PC', sub: 'SOUL · 10곳 → [770]' }
+          { id: 'pc',     name: '💻 보안 PC', sub: 'SOUL · 3장(15곳) → 책금고[770]' }
         ];
 
         const elBadge = document.getElementById('rc-sync-badge');
