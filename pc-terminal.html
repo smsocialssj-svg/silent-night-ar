@@ -1512,14 +1512,14 @@
             id: 'lady',
             title: '《곁눈질하는 귀부인》',
             img: ssLady || pImg1,
-            sclera: '#cfc3b4',
-            irisOuter: '#2d1c12',
-            irisInner: '#4f3524',
-            lidColor: '#84705e',
-            lidShadow: '#231712',
+            sclera: '#b8aa98',
+            irisOuter: '#24160e',
+            irisInner: '#462e1e',
+            lidColor: '#7a6554',
+            lidShadow: '#1e130e',
             eyes: [
-              { x: 0.440, y: 0.244, rx: 0.029, ry: 0.0115, irisR: 0.0115 },
-              { x: 0.556, y: 0.244, rx: 0.029, ry: 0.0115, irisR: 0.0115 }
+              { x: 0.440, y: 0.244, rx: 0.0225, ry: 0.0086, irisR: 0.0102 },
+              { x: 0.556, y: 0.244, rx: 0.0225, ry: 0.0086, irisR: 0.0102 }
             ],
             candle: null,
             jaw: null
@@ -1679,10 +1679,10 @@
           }
           ctx.restore();
 
-          // 6) 눈 테두리 부드러운 블렌딩 링
+          // 6) 눈 테두리 부드러운 유화 그림자 블렌딩
           ctx.save();
-          ctx.strokeStyle = 'rgba(28, 18, 14, 0.42)';
-          ctx.lineWidth = Math.max(1.2, ry * 0.2);
+          ctx.strokeStyle = 'rgba(26, 16, 12, 0.58)';
+          ctx.lineWidth = Math.max(1.5, ry * 0.28);
           ctx.beginPath();
           ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
           ctx.stroke();
@@ -1770,13 +1770,13 @@
           ssCtx.fillStyle = bgGrad;
           ssCtx.fillRect(0, 0, W, H);
 
-          // 초상화 액자 크기 (21인치 16:9 화면 높이의 88% 채움 + 미세 숨결 애니메이션)
+          // 초상화 액자 크기 (21인치 16:9 화면 높이의 80% 채움 + 하단 명판/안내문 여백 완벽 분리)
           const breath = 1 + 0.006 * Math.sin(now * 0.0014);
           const imgRatio = p.img.width / p.img.height;
-          const frameH = H * 0.86;
+          const frameH = H * 0.80;
           const frameW = frameH * imgRatio;
           const fx = (W - frameW) * 0.5;
-          const fy = (H - frameH) * 0.47;
+          const fy = (H - frameH) * 0.36;
 
           ssCtx.save();
           ssCtx.globalAlpha = sceneAlpha;
